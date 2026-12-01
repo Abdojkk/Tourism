@@ -1,0 +1,3630 @@
+const currencies = [
+  { code: "EGP", name: "جنيه مصر", country: "مصر", flag: "🇪🇬", rate: 1 },
+  { code: "USD", name: "دولار أمريكي", country: "الولايات المتحدة", flag: "🇺🇸", rate: 0.021 },
+  { code: "EUR", name: "يورو", country: "أوروبا", flag: "🇪🇺", rate: 0.019 },
+  { code: "GBP", name: "جنيه إسترليني", country: "المملكة المتحدة", flag: "🇬🇧", rate: 0.016 },
+  { code: "SAR", name: "ريال سعودي", country: "السعودية", flag: "🇸🇦", rate: 0.079 },
+  { code: "AED", name: "درهم إماراتي", country: "الإمارات", flag: "🇦🇪", rate: 0.077 },
+  { code: "KWD", name: "دينار كويتي", country: "الكويت", flag: "🇰🇼", rate: 0.0064 },
+  { code: "QAR", name: "ريال قطري", country: "قطر", flag: "🇶🇦", rate: 0.076 },
+  { code: "BHD", name: "دينار بحريني", country: "البحرين", flag: "🇧🇭", rate: 0.0079 },
+  { code: "OMR", name: "ريال عماني", country: "عُمان", flag: "🇴🇲", rate: 0.0081 },
+  { code: "JOD", name: "دينار أردني", country: "الأردن", flag: "🇯🇴", rate: 0.015 },
+  { code: "IQD", name: "دينار عراقي", country: "العراق", flag: "🇮🇶", rate: 27.5 },
+  { code: "TRY", name: "ليرة تركية", country: "تركيا", flag: "🇹🇷", rate: 0.92 },
+  { code: "RUB", name: "روبل روسي", country: "روسيا", flag: "🇷🇺", rate: 1.98 },
+  { code: "CNY", name: "يوان صيني", country: "الصين", flag: "🇨🇳", rate: 0.15 },
+  { code: "JPY", name: "ين ياباني", country: "اليابان", flag: "🇯🇵", rate: 3.25 },
+  { code: "KRW", name: "وون كوري", country: "كوريا الجنوبية", flag: "🇰🇷", rate: 29.2 },
+  { code: "INR", name: "روبية هندية", country: "الهند", flag: "🇮🇳", rate: 1.82 },
+  { code: "CAD", name: "دولار كندي", country: "كندا", flag: "🇨🇦", rate: 0.029 },
+  { code: "AUD", name: "دولار أسترالي", country: "أستراليا", flag: "🇦🇺", rate: 0.032 },
+  { code: "CHF", name: "فرنك سويسري", country: "سويسرا", flag: "🇨🇭", rate: 0.017 },
+  { code: "SEK", name: "كرونة سويدية", country: "السويد", flag: "🇸🇪", rate: 0.20 },
+  { code: "NOK", name: "كرونة نرويجية", country: "النرويج", flag: "🇳🇴", rate: 0.21 },
+  { code: "DKK", name: "كرونة دنماركية", country: "الدنمارك", flag: "🇩🇰", rate: 0.14 },
+  { code: "BRL", name: "ريال برازيلي", country: "البرازيل", flag: "🇧🇷", rate: 0.11 },
+  { code: "MXN", name: "بيزو مكسيكي", country: "المكسيك", flag: "🇲🇽", rate: 0.38 },
+  { code: "ZAR", name: "راند جنوب أفريقي", country: "جنوب أفريقيا", flag: "🇿🇦", rate: 0.38 },
+  { code: "NGN", name: "نايرا نيجيرية", country: "نيجيريا", flag: "🇳🇬", rate: 33.6 },
+  { code: "MAD", name: "درهم مغربي", country: "المغرب", flag: "🇲🇦", rate: 0.19 },
+  { code: "TND", name: "دينار تونسي", country: "تونس", flag: "🇹🇳", rate: 0.062 },
+  { code: "DZD", name: "دينار جزائري", country: "الجزائر", flag: "🇩🇿", rate: 2.75 },
+  { code: "LYD", name: "دينار ليبي", country: "ليبيا", flag: "🇱🇾", rate: 0.105 },
+  { code: "PEN", name: "سول بيروفي", country: "بيرو", flag: "🇵🇪", rate: 0.078 },
+  { code: "IDR", name: "روبية إندونيسية", country: "إندونيسيا", flag: "🇮🇩", rate: 350 },
+  { code: "THB", name: "بات تايلاندي", country: "تايلاند", flag: "🇹🇭", rate: 0.68 },
+  { code: "CZK", name: "كرونة تشيكية", country: "التشيك", flag: "🇨🇿", rate: 0.21 },
+  { code: "PLN", name: "زلوتي بولندي", country: "بولندا", flag: "🇵🇱", rate: 12 },
+  { code: "NZD", name: "دولار نيوزيلندي", country: "نيوزيلندا", flag: "🇳🇿", rate: 29 },
+  { code: "VND", name: "دونغ فيتنامي", country: "فيتنام", flag: "🇻🇳", rate: 0.0019 },
+  { code: "NPR", name: "روبية نيبالية", country: "نيبال", flag: "🇳🇵", rate: 0.36 },
+  { code: "LKR", name: "روبية سريلانكية", country: "سريلانكا", flag: "🇱🇰", rate: 0.16 },
+  { code: "KES", name: "شلن كيني", country: "كينيا", flag: "🇰🇪", rate: 0.38 },
+  { code: "ARS", name: "بيزو أرجنتيني", country: "الأرجنتين", flag: "🇦🇷", rate: 0.035 },
+  { code: "CLP", name: "بيزو تشيلي", country: "تشيلي", flag: "🇨🇱", rate: 0.054 },
+  { code: "BOB", name: "بوليفيانو بوليفي", country: "بوليفيا", flag: "🇧🇴", rate: 7.3 },
+  { code: "COP", name: "بيزو كولومبي", country: "كولومبيا", flag: "🇨🇴", rate: 0.012 },
+  { code: "CRC", name: "كولون كوستاريكي", country: "كوستاريكا", flag: "🇨🇷", rate: 0.1 },
+  { code: "GTQ", name: "كيتزال غواتيمالي", country: "غواتيمالا", flag: "🇬🇹", rate: 6.4 },
+  { code: "JMD", name: "دولار جامايكي", country: "جامايكا", flag: "🇯🇲", rate: 0.3 },
+  { code: "ISK", name: "كرونة آيسلندية", country: "آيسلندا", flag: "🇮🇸", rate: 0.37 },
+  { code: "HUF", name: "فورنت مجري", country: "المجر", flag: "🇭🇺", rate: 0.13 },
+  { code: "RON", name: "ليو روماني", country: "رومانيا", flag: "🇷🇴", rate: 10.1 },
+  { code: "ETB", name: "بير إثيوبي", country: "إثيوبيا", flag: "🇪🇹", rate: 0.35 },
+  { code: "TZS", name: "شلن تنزاني", country: "تنزانيا", flag: "🇹🇿", rate: 0.019 },
+  { code: "UGX", name: "شلن أوغندي", country: "أوغندا", flag: "🇺🇬", rate: 0.012 },
+  { code: "RWF", name: "فرنك رواندي", country: "رواندا", flag: "🇷🇼", rate: 0.036 },
+  { code: "GHS", name: "سيدي غاني", country: "غانا", flag: "🇬🇭", rate: 3.2 },
+  { code: "XOF", name: "فرنك غرب أفريقي", country: "السنغال", flag: "🇸🇳", rate: 0.083 },
+  { code: "MGA", name: "أرياري مدغشقري", country: "مدغشقر", flag: "🇲🇬", rate: 0.01 },
+  { code: "PHP", name: "بيزو فلبيني", country: "الفلبين", flag: "🇵🇭", rate: 0.85 },
+  { code: "MYR", name: "رينغيت ماليزي", country: "ماليزيا", flag: "🇲🇾", rate: 11.3 },
+  { code: "SGD", name: "دولار سنغافوري", country: "سنغافورة", flag: "🇸🇬", rate: 36.5 },
+  { code: "LAK", name: "كيب لاوسي", country: "لاوس", flag: "🇱🇦", rate: 0.0023 },
+  { code: "MMK", name: "كيات ميانماري", country: "ميانمار", flag: "🇲🇲", rate: 0.024 },
+  { code: "BDT", name: "تاكا بنغلاديشي", country: "بنغلاديش", flag: "🇧🇩", rate: 0.43 },
+  { code: "PKR", name: "روبية باكستانية", country: "باكستان", flag: "🇵🇰", rate: 0.18 },
+  { code: "UZS", name: "سوم أوزبكي", country: "أوزبكستان", flag: "🇺🇿", rate: 0.0039 },
+  { code: "KZT", name: "تينغ كازاخستاني", country: "كازاخستان", flag: "🇰🇿", rate: 0.1 },
+  { code: "IRR", name: "ريال إيراني", country: "إيران", flag: "🇮🇷", rate: 0.00004 }
+];
+
+let activeCurrency = currencies[0];
+
+const countryRegionCodes = {
+  Egypt: "EG", Italy: "IT", Greece: "GR", China: "CN", India: "IN", Japan: "JP", Mexico: "MX",
+  Peru: "PE", Turkey: "TR", France: "FR", Spain: "ES", "United States": "US", Brazil: "BR",
+  Jordan: "JO", Morocco: "MA", Cambodia: "KH", Indonesia: "ID", Thailand: "TH",
+  "United Kingdom": "GB", "Saudi Arabia": "SA"
+};
+
+const worldCountries = [
+  { id: "egypt", name: { ar: "مصر", en: "Egypt", es: "Egipto", ru: "Египет", zh: "埃及" } },
+  { id: "italy", name: { ar: "إيطاليا", en: "Italy", es: "Italia", ru: "Италия", zh: "意大利" } },
+  { id: "greece", name: { ar: "اليونان", en: "Greece", es: "Grecia", ru: "Греция", zh: "希腊" } },
+  { id: "china", name: { ar: "الصين", en: "China", es: "China", ru: "Китай", zh: "中国" } },
+  { id: "india", name: { ar: "الهند", en: "India", es: "India", ru: "Индия", zh: "印度" } },
+  { id: "japan", name: { ar: "اليابان", en: "Japan", es: "Japón", ru: "Япония", zh: "日本" } },
+  { id: "mexico", name: { ar: "المكسيك", en: "Mexico", es: "México", ru: "Мексика", zh: "墨西哥" } },
+  { id: "peru", name: { ar: "بيرو", en: "Peru", es: "Perú", ru: "Перу", zh: "秘鲁" } },
+  { id: "turkey", name: { ar: "تركيا", en: "Turkey", es: "Turquía", ru: "Турция", zh: "土耳其" } },
+  { id: "france", name: { ar: "فرنسا", en: "France", es: "Francia", ru: "Франция", zh: "法国" } },
+  ...((window.WORLD_GUIDE_ADDITIONAL_DATA?.countries) || [])
+];
+
+const mapLabels = {
+  ar: "الموقع",
+  en: "Location",
+  es: "Ubicación",
+  ru: "Местоположение",
+  zh: "位置",
+  fr: "Emplacement",
+  ja: "場所",
+  ko: "위치"
+};
+
+const worldLandmarks = [
+  {
+    id: "colosseum", country: "italy", name: { ar: "الكولوسيوم", en: "Colosseum" }, city: { ar: "روما", en: "Rome" },
+    category: { ar: "مدرج روماني", en: "Roman amphitheatre" },
+    description: { ar: "مدرج روماني ضخم في قلب روما، اشتهر بعمارته وأحداثه التاريخية.", en: "A monumental Roman amphitheatre in the heart of Rome, renowned for its architecture and history." },
+    history: { ar: "افتُتح في القرن الأول الميلادي، واستضاف العروض العامة في روما القديمة.", en: "Opened in the first century CE, it hosted public spectacles in ancient Rome." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Colosseum_in_Rome-April_2007-1-_copie_2B.jpg/960px-Colosseum_in_Rome-April_2007-1-_copie_2B.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Colosseum_in_Rome%2C_Italy_-_April_2007.jpg/960px-Colosseum_in_Rome%2C_Italy_-_April_2007.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Cross_Colosseum_Rome_Italy.jpg/960px-Cross_Colosseum_Rome_Italy.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Rome_Colosseum_001.jpg/960px-Rome_Colosseum_001.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Colosseum_of_Rome%2C_Italy.jpg/960px-Colosseum_of_Rome%2C_Italy.jpg"
+    ]
+  },
+  {
+    id: "pompeii", country: "italy", name: { ar: "آثار بومبي", en: "Pompeii" }, city: { ar: "نابولي", en: "Naples" },
+    category: { ar: "مدينة أثرية", en: "Ancient city" },
+    description: { ar: "مدينة رومانية محفوظة على نحو استثنائي، تكشف تفاصيل الحياة اليومية قبل ثوران فيزوف.", en: "An exceptionally preserved Roman city revealing daily life before Mount Vesuvius erupted." },
+    history: { ar: "دفنها ثوران بركان فيزوف عام 79 ميلاديًا، وحفظت طبقات الرماد شوارعها ومبانيها.", en: "The eruption of Mount Vesuvius buried the city in 79 CE, preserving streets and buildings beneath ash." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Amphitheatre_of_Pompeii%2C_Exterior%2C_Sunset.jpg/960px-Amphitheatre_of_Pompeii%2C_Exterior%2C_Sunset.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Amphitheatre_of_Pompeii%2C_Exterior%2C_Noon.jpg/960px-Amphitheatre_of_Pompeii%2C_Exterior%2C_Noon.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Entrance_to_Pompeii_IMG_0033.JPG/960px-Entrance_to_Pompeii_IMG_0033.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Entrance_to_Pompeii_IMG_0034.JPG/960px-Entrance_to_Pompeii_IMG_0034.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Ancient_Roman_Pompeii_-_Pompeji_-_Campania_-_Italy_-_July_10th_2013_-_06.jpg/960px-Ancient_Roman_Pompeii_-_Pompeji_-_Campania_-_Italy_-_July_10th_2013_-_06.jpg"
+    ]
+  },
+  {
+    id: "acropolis", country: "greece", name: { ar: "الأكروبوليس", en: "Acropolis of Athens" }, city: { ar: "أثينا", en: "Athens" },
+    category: { ar: "موقع أثري", en: "Ancient citadel" },
+    description: { ar: "قلعة أثرية تعلو أثينا وتضم البارثينون ومعابد ترمز إلى الحضارة الإغريقية.", en: "An ancient citadel above Athens, home to the Parthenon and temples of classical Greece." },
+    history: { ar: "ازدهر مجمع الأكروبوليس في القرن الخامس قبل الميلاد، وأصبح رمزًا بارزًا للفن الإغريقي القديم.", en: "The Acropolis flourished in the fifth century BCE and became a defining monument of ancient Greek art." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg/960px-Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Erechtheum_Acropolis_Athens_evening_moon.jpg/960px-Erechtheum_Acropolis_Athens_evening_moon.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/20101024_Acropolis_panoramic_view_from_Areopagus_hill_Athens_Greece.jpg/960px-20101024_Acropolis_panoramic_view_from_Areopagus_hill_Athens_Greece.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/1029_Acropolis_of_Athens_in_Greece_at_night_Photo_by_Giles_Laurent.jpg/960px-1029_Acropolis_of_Athens_in_Greece_at_night_Photo_by_Giles_Laurent.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Erechtheum_Acropolis_Athens.jpg/960px-Erechtheum_Acropolis_Athens.jpg"
+    ]
+  },
+  {
+    id: "delphi", country: "greece", name: { ar: "دلفي", en: "Delphi" }, city: { ar: "دلفي", en: "Delphi" },
+    category: { ar: "معبد وموقع أثري", en: "Sanctuary and archaeological site" },
+    description: { ar: "موقع جبلي مهيب كان من أهم مراكز العبادة والاستشارة في العالم الإغريقي.", en: "A dramatic mountain sanctuary that was one of the ancient Greek world's most important sacred sites." },
+    history: { ar: "احتضن معبد أبولو وكاهنة دلفي، وقصده الزوار من مدن إغريقية كثيرة.", en: "Delphi housed the sanctuary of Apollo and its oracle, drawing visitors from across the Greek world." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Delphi_BW_2017-10-08_11-25-43.jpg/960px-Delphi_BW_2017-10-08_11-25-43.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Delphi_BW_2017-10-08_11-40-49.jpg/960px-Delphi_BW_2017-10-08_11-40-49.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Delphi_BW_2017-10-08_11-49-24.jpg/960px-Delphi_BW_2017-10-08_11-49-24.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Delphi_BW_2017-10-08_11-44-18.jpg/960px-Delphi_BW_2017-10-08_11-44-18.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Delphi_BW_2017-10-08_11-57-46.jpg/960px-Delphi_BW_2017-10-08_11-57-46.jpg"
+    ]
+  },
+  {
+    id: "great-wall", country: "china", name: { ar: "سور الصين العظيم", en: "Great Wall of China" }, city: { ar: "بادالينغ", en: "Badaling" },
+    category: { ar: "تحصينات تاريخية", en: "Historic fortification" },
+    description: { ar: "تحصينات متعرجة تمتد عبر الجبال والوديان، وتقدم مشاهد واسعة للريف الصيني.", en: "A vast chain of fortifications winding over mountains and valleys with sweeping countryside views." },
+    history: { ar: "بُنيت أجزاء السور في عصور مختلفة، وأُعيد تشييد قطاعات بارزة في عهد أسرة مينغ.", en: "Sections were built across many eras, with major stretches rebuilt during the Ming dynasty." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Badaling_China_Great-Wall-of-China-01.jpg/960px-Badaling_China_Great-Wall-of-China-01.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/20090529_Great_Wall_8185.jpg/960px-20090529_Great_Wall_8185.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Badaling_China_Great-Wall-of-China-06.jpg/960px-Badaling_China_Great-Wall-of-China-06.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Great_Wall_of_China_July_2006.JPG/960px-Great_Wall_of_China_July_2006.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Badaling_China_Great-Wall-of-China-07.jpg/960px-Badaling_China_Great-Wall-of-China-07.jpg"
+    ]
+  },
+  {
+    id: "forbidden-city", country: "china", name: { ar: "المدينة المحرمة", en: "Forbidden City" }, city: { ar: "بكين", en: "Beijing" },
+    category: { ar: "قصر إمبراطوري", en: "Imperial palace" },
+    description: { ar: "مجمع قصور وبوابات وساحات فخمة في قلب بكين، يعكس تقاليد العمارة الإمبراطورية.", en: "A grand complex of palaces, gates and courtyards in central Beijing, showcasing imperial architecture." },
+    history: { ar: "كانت مقرًا للأباطرة الصينيين من القرن الخامس عشر حتى أوائل القرن العشرين.", en: "It served as the home of China's emperors from the fifteenth century until the early twentieth century." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Sunset_of_the_Forbidden_City_2006.JPG/960px-Sunset_of_the_Forbidden_City_2006.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Beijing_forbidden_city_Belvedere_of_Embodying_Benevolence-20071018-RM-142403.jpg/960px-Beijing_forbidden_city_Belvedere_of_Embodying_Benevolence-20071018-RM-142403.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/The_Forbidden_City_-_View_from_Coal_Hill.jpg/960px-The_Forbidden_City_-_View_from_Coal_Hill.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Beijing_Forbidden_City_water_vessel-20071018-RM-150052.jpg/960px-Beijing_Forbidden_City_water_vessel-20071018-RM-150052.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Beijing_Forbidden_City_Hall_of_Central_Harmony_terraces-20071018-RM-143736.jpg/960px-Beijing_Forbidden_City_Hall_of_Central_Harmony_terraces-20071018-RM-143736.jpg"
+    ]
+  },
+  {
+    id: "taj-mahal", country: "india", name: { ar: "تاج محل", en: "Taj Mahal" }, city: { ar: "أغرا", en: "Agra" },
+    category: { ar: "ضريح تاريخي", en: "Historic mausoleum" },
+    description: { ar: "ضريح من الرخام الأبيض تحيط به حدائق وبرك عاكسة على ضفاف نهر يامونا.", en: "A white-marble mausoleum set among gardens and reflecting pools beside the Yamuna River." },
+    history: { ar: "أمر الإمبراطور شاه جهان ببنائه في القرن السابع عشر تخليدًا لذكرى زوجته ممتاز محل.", en: "Emperor Shah Jahan commissioned it in the seventeenth century in memory of Mumtaz Mahal." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Taj_Mahal%2C_Agra%2C_India_edit2.jpg/960px-Taj_Mahal%2C_Agra%2C_India_edit2.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Taj_Mahal_Sunset.jpg/960px-Taj_Mahal_Sunset.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Taj_Mahal_in_March_2004.jpg/960px-Taj_Mahal_in_March_2004.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/El_Taj_Mahal-Agra_India0023.JPG/960px-El_Taj_Mahal-Agra_India0023.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Taj_Mahal_N-UP-A28-a.jpg/960px-Taj_Mahal_N-UP-A28-a.jpg"
+    ]
+  },
+  {
+    id: "hampi", country: "india", name: { ar: "آثار هامبي", en: "Hampi" }, city: { ar: "كارناتاكا", en: "Karnataka" },
+    category: { ar: "مدينة أثرية", en: "Ancient city" },
+    description: { ar: "مدينة أثرية بين الصخور والمعابد والقصور، وسط مشهد طبيعي فريد في جنوب الهند.", en: "A historic city of temples, palaces and boulder-strewn landscapes in southern India." },
+    history: { ar: "كانت هامبي عاصمة مملكة فيجاياناغارا، وازدهرت كمركز تجاري وثقافي في العصور الوسطى.", en: "Hampi was the capital of the Vijayanagara Empire and flourished as a medieval cultural and trading center." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Hampi%2C_India%2C_Rocky_landscape_of_Hampi%2C_Granite_rocks_of_Matanga_Hill.jpg/960px-Hampi%2C_India%2C_Rocky_landscape_of_Hampi%2C_Granite_rocks_of_Matanga_Hill.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Krishna_Pushkarani_-_Hampi_Ruins.jpg/960px-Krishna_Pushkarani_-_Hampi_Ruins.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Hampi_-_Uddana_Veerabhadra_Temple_-_Hanuman_-_2.jpg/960px-Hampi_-_Uddana_Veerabhadra_Temple_-_Hanuman_-_2.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Hampi%2C_India%2C_Temple_on_top_of_Matanga_Hill.jpg/960px-Hampi%2C_India%2C_Temple_on_top_of_Matanga_Hill.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Hampi%2C_India%2C_Lotus_Mahal.jpg/960px-Hampi%2C_India%2C_Lotus_Mahal.jpg"
+    ]
+  },
+  {
+    id: "fushimi-inari", country: "japan", name: { ar: "ضريح فوشيمي إيناري", en: "Fushimi Inari Shrine" }, city: { ar: "كيوتو", en: "Kyoto" },
+    category: { ar: "ضريح شنتوي", en: "Shinto shrine" },
+    description: { ar: "مسارات جبلية تصطف على جانبيها آلاف البوابات الحمراء في واحد من أشهر مشاهد كيوتو.", en: "Mountain paths lined with thousands of red torii gates create one of Kyoto's best-known sights." },
+    history: { ar: "يعود تأسيس الضريح إلى القرن الثامن، وهو مكرس لإيناري إله الأرز والازدهار.", en: "Founded in the eighth century, the shrine is dedicated to Inari, deity of rice and prosperity." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine%2C_Kyoto%2C_Japan.jpg/960px-Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine%2C_Kyoto%2C_Japan.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/KyotoFushimiInariLarge.jpg/960px-KyotoFushimiInariLarge.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Inscriptions_on_torii%2C_Fushimi_Inari_shrine%2C_Kyoto.jpg/960px-Inscriptions_on_torii%2C_Fushimi_Inari_shrine%2C_Kyoto.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Fushimi_Inari-taisha%2C_Kyoto%2C_20240818_1343_4411.jpg/960px-Fushimi_Inari-taisha%2C_Kyoto%2C_20240818_1343_4411.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Torii_gate%2C_Fushimi_Inari-taisha%2C_Kyoto%2C_20240818_1342_4405.jpg/960px-Torii_gate%2C_Fushimi_Inari-taisha%2C_Kyoto%2C_20240818_1342_4405.jpg"
+    ]
+  },
+  {
+    id: "himeji-castle", country: "japan", name: { ar: "قلعة هيميجي", en: "Himeji Castle" }, city: { ar: "هيميجي", en: "Himeji" },
+    category: { ar: "قلعة تاريخية", en: "Historic castle" },
+    description: { ar: "قلعة يابانية بارزة بجدرانها البيضاء وأبراجها المتدرجة وحدائقها التاريخية.", en: "A landmark Japanese castle known for its white walls, layered towers and historic gardens." },
+    history: { ar: "تطورت القلعة إلى شكلها الحالي في أوائل القرن السابع عشر، ونجت من الحروب والكوارث.", en: "The castle took its present form in the early seventeenth century and survived wars and disasters." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Ch%C3%A2teau_de_Himeji02.jpg/960px-Ch%C3%A2teau_de_Himeji02.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Himeji_Castle_0804_1.jpg/960px-Himeji_Castle_0804_1.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Himeji_Castle_The_Keep_Towers.jpg/960px-Himeji_Castle_The_Keep_Towers.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Himeji_Castle%2C_November_2016_-02.jpg/960px-Himeji_Castle%2C_November_2016_-02.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Japan_040416_Himeji_Castle_005.jpg/960px-Japan_040416_Himeji_Castle_005.jpg"
+    ]
+  },
+  {
+    id: "chichen-itza", country: "mexico", name: { ar: "تشيشن إيتزا", en: "Chichen Itza" }, city: { ar: "يوكاتان", en: "Yucatán" },
+    category: { ar: "مدينة حضارة المايا", en: "Maya archaeological city" },
+    description: { ar: "مدينة مايا أثرية تشتهر بهرم إل كاستيو وساحاتها الحجرية الواسعة.", en: "A major Maya archaeological city, famed for El Castillo and its broad ceremonial plazas." },
+    history: { ar: "ازدهرت بين القرنين التاسع والثالث عشر، وأصبحت مركزًا سياسيًا وثقافيًا مهمًا.", en: "It flourished between the ninth and thirteenth centuries as an important political and cultural center." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/960px-Chichen_Itza_3.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Chichen_Itza_2.jpg/960px-Chichen_Itza_2.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Chichen_Itza_1.jpg/960px-Chichen_Itza_1.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Chichen_Itza_4.jpg/960px-Chichen_Itza_4.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Templo_el_Castillo_-_Chichen_Itza-Yucatan-Mexico0222.jpg/960px-Templo_el_Castillo_-_Chichen_Itza-Yucatan-Mexico0222.jpg"
+    ]
+  },
+  {
+    id: "teotihuacan", country: "mexico", name: { ar: "تيوتيهواكان", en: "Teotihuacan" }, city: { ar: "وادي المكسيك", en: "Valley of Mexico" },
+    category: { ar: "مدينة أثرية", en: "Ancient city" },
+    description: { ar: "مدينة قديمة ذات أهرامات ضخمة وساحة مركزية، كانت من أكبر مدن أمريكا الوسطى.", en: "An ancient city of monumental pyramids and plazas, once among the largest in Mesoamerica." },
+    history: { ar: "بلغت المدينة أوج ازدهارها في القرون الأولى للميلاد، ولا يزال اسم مؤسسيها مجهولًا.", en: "The city reached its height in the early centuries CE; its original founders remain unknown." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Teotihuac%C3%A1n%2C_M%C3%A9xico%2C_2013-10-13%2C_DD_94.JPG/960px-Teotihuac%C3%A1n%2C_M%C3%A9xico%2C_2013-10-13%2C_DD_94.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Teotihuac%C3%A1n%2C_M%C3%A9xico%2C_2013-10-13%2C_DD_71.JPG/960px-Teotihuac%C3%A1n%2C_M%C3%A9xico%2C_2013-10-13%2C_DD_71.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Teotihuac%C3%A1n%2C_M%C3%A9xico%2C_2013-10-13%2C_DD_69.JPG/960px-Teotihuac%C3%A1n%2C_M%C3%A9xico%2C_2013-10-13%2C_DD_69.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Palacio_del_Sol_visto_desde_la_Pir%C3%A1mide_del_Sol%2C_Teotihuacan%2C_M%C3%A9xico..jpg/960px-Palacio_del_Sol_visto_desde_la_Pir%C3%A1mide_del_Sol%2C_Teotihuacan%2C_M%C3%A9xico..jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Skulls_Teotihuacan2020.jpg/960px-Skulls_Teotihuacan2020.jpg"
+    ]
+  },
+  {
+    id: "machu-picchu", country: "peru", name: { ar: "ماتشو بيتشو", en: "Machu Picchu" }, city: { ar: "كوسكو", en: "Cusco" },
+    category: { ar: "مدينة إنكا أثرية", en: "Inca citadel" },
+    description: { ar: "مدينة إنكا حجرية بين قمم الأنديز، تشتهر بمصاطبها وإطلالاتها الجبلية.", en: "A stone Inca citadel among Andean peaks, known for its terraces and mountain views." },
+    history: { ar: "شُيدت في القرن الخامس عشر، ثم هُجرت بعد سقوط إمبراطورية الإنكا.", en: "Built in the fifteenth century, it was later abandoned after the fall of the Inca Empire." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_47.JPG/960px-Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_47.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Peru_Machu_Picchu_Sunrise.jpg/960px-Peru_Machu_Picchu_Sunrise.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_60.JPG/960px-Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_60.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Machu_Picchu.png/960px-Machu_Picchu.png",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg/960px-80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg"
+    ]
+  },
+  {
+    id: "sacsayhuaman", country: "peru", name: { ar: "ساكسايهوامان", en: "Sacsayhuaman" }, city: { ar: "كوسكو", en: "Cusco" },
+    category: { ar: "حصن إنكا", en: "Inca fortress" },
+    description: { ar: "مجمع حجري ضخم فوق كوسكو، يلفت النظر بجدرانه المتعرجة وكتله الصخرية الدقيقة.", en: "A monumental stone complex above Cusco, renowned for its zigzag walls and precisely fitted blocks." },
+    history: { ar: "بناه الإنكا في القرن الخامس عشر ليكون حصنًا وموقعًا احتفاليًا يطل على عاصمتهم.", en: "Built by the Inca in the fifteenth century as a fortress and ceremonial site overlooking their capital." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_05.JPG/960px-Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_05.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_28-30_PAN.JPG/960px-Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_28-30_PAN.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_31.JPG/960px-Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_31.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_40.JPG/960px-Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_40.JPG",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_37.JPG/960px-Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_37.JPG"
+    ]
+  },
+  {
+    id: "hagia-sophia", country: "turkey", name: { ar: "آيا صوفيا", en: "Hagia Sophia" }, city: { ar: "إسطنبول", en: "Istanbul" },
+    category: { ar: "معلم تاريخي", en: "Historic monument" },
+    description: { ar: "معلم معماري بارز بقبة واسعة وفسيفساء، يجمع طبقات من تاريخ إسطنبول.", en: "An architectural landmark with a vast dome and mosaics, reflecting Istanbul's layered history." },
+    history: { ar: "شُيدت ككاتدرائية في القرن السادس، ثم عرفت أدوارًا دينية وثقافية متعددة عبر القرون.", en: "Built as a cathedral in the sixth century, it has held several religious and cultural roles over time." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/960px-Hagia_Sophia_Mars_2013.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Gaspare_Fossati_-_Louis_Haghe_-_Vue_g%C3%A9n%C3%A9rale_de_la_grande_nef%2C_en_regardant_l%27occident_%28Hagia_Sophia_-_Ayasofya_Mosque_nave%29.jpg/960px-Gaspare_Fossati_-_Louis_Haghe_-_Vue_g%C3%A9n%C3%A9rale_de_la_grande_nef%2C_en_regardant_l%27occident_%28Hagia_Sophia_-_Ayasofya_Mosque_nave%29.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Hagia-Sophia-Laengsschnitt.jpg/960px-Hagia-Sophia-Laengsschnitt.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Hagia_Sophia_-_coupole.jpg/960px-Hagia_Sophia_-_coupole.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Deesis_mosaic_Hagia_Sophia.jpg/960px-Deesis_mosaic_Hagia_Sophia.jpg"
+    ]
+  },
+  {
+    id: "ephesus", country: "turkey", name: { ar: "أفسس", en: "Ephesus" }, city: { ar: "إزمير", en: "Izmir" },
+    category: { ar: "مدينة أثرية", en: "Ancient city" },
+    description: { ar: "مدينة أثرية واسعة تضم مكتبة سيلسوس والشوارع الرخامية والمدرج الكبير.", en: "A sprawling ancient city with the Library of Celsus, marble streets and a grand theatre." },
+    history: { ar: "كانت أفسس مركزًا تجاريًا وثقافيًا مهمًا على ساحل بحر إيجة في العصور اليونانية والرومانية.", en: "Ephesus was an important commercial and cultural center on the Aegean coast in Greek and Roman times." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/960px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Ephesus_-_Prytaneion.jpg/960px-Ephesus_-_Prytaneion.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Ephesus_-_Celsus_Library.jpg/960px-Ephesus_-_Celsus_Library.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/8/88/Ephesus_Collosum%2C_Turkey_%2835011%29.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/b/b2/Ephesus_Collosum%2C_Turkey_%2867416%29.jpg"
+    ]
+  },
+  {
+    id: "eiffel-tower", country: "france", name: { ar: "برج إيفل", en: "Eiffel Tower" }, city: { ar: "باريس", en: "Paris" },
+    category: { ar: "معلم معماري", en: "Architectural landmark" },
+    description: { ar: "برج حديدي شهير يمنح زواره إطلالات واسعة على باريس ونهر السين.", en: "A celebrated iron tower offering sweeping views over Paris and the Seine." },
+    history: { ar: "بُني لمعرض باريس العالمي وافتُتح عام 1889، ثم أصبح رمزًا للمدينة.", en: "Built for the 1889 World's Fair, it has become one of the defining symbols of Paris." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/960px-Tour_Eiffel_Wikimedia_Commons.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg/960px-Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Lightning_striking_the_Eiffel_Tower_-_NOAA.jpg/960px-Lightning_striking_the_Eiffel_Tower_-_NOAA.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Reflet-tour-Eiffel-Paris-Luc-Viatour.jpg/960px-Reflet-tour-Eiffel-Paris-Luc-Viatour.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Louis-Emile_Durandelle%2C_The_Eiffel_Tower_-_State_of_the_Construction%2C_1888.jpg/960px-Louis-Emile_Durandelle%2C_The_Eiffel_Tower_-_State_of_the_Construction%2C_1888.jpg"
+    ]
+  },
+  {
+    id: "versailles", country: "france", name: { ar: "قصر فرساي", en: "Palace of Versailles" }, city: { ar: "فرساي", en: "Versailles" },
+    category: { ar: "قصر وحدائق", en: "Palace and gardens" },
+    description: { ar: "قصر ملكي واسع تشتهر قاعاته المزخرفة وحدائقه ونوافيره بتصميمها الباروكي.", en: "A vast royal estate famed for ornate halls, formal gardens and Baroque fountains." },
+    history: { ar: "وسّع لويس الرابع عشر القصر في القرن السابع عشر ليصبح مقرًا للملكية الفرنسية.", en: "Louis XIV expanded the palace in the seventeenth century as a seat of the French monarchy." },
+    images: [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Chateau_Versailles_Galerie_des_Glaces.jpg/960px-Chateau_Versailles_Galerie_des_Glaces.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Palace_of_Versailles%2C_Detail_%282%29.jpg/960px-Palace_of_Versailles%2C_Detail_%282%29.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Palace_of_Versailles%2C_North_Detail.jpg/960px-Palace_of_Versailles%2C_North_Detail.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Water_reflection_of_the_Orangerie_garden_and_Palace_of_Versailles_with_blue_sky_in_France.jpg/960px-Water_reflection_of_the_Orangerie_garden_and_Palace_of_Versailles_with_blue_sky_in_France.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Main_Fa%C3%A7ade%2C_Palace_of_Versailles%2C_Cour_Royale.jpg/960px-Main_Fa%C3%A7ade%2C_Palace_of_Versailles%2C_Cour_Royale.jpg"
+    ]
+  }
+];
+
+const worldTranslations = {
+  es: {
+    colosseum: { name: "Coliseo", city: "Roma", category: "Anfiteatro romano", description: "Un monumental anfiteatro romano en el corazón de Roma, célebre por su arquitectura y su historia.", history: "Inaugurado en el siglo I, acogió espectáculos públicos de la antigua Roma." },
+    pompeii: { name: "Pompeya", city: "Nápoles", category: "Ciudad antigua", description: "Una ciudad romana excepcionalmente conservada que revela la vida cotidiana antes de la erupción del Vesubio.", history: "La erupción del Vesubio la sepultó en el año 79 y preservó sus calles y edificios bajo la ceniza." },
+    acropolis: { name: "Acrópolis de Atenas", city: "Atenas", category: "Ciudadela antigua", description: "Una ciudadela sobre Atenas, hogar del Partenón y de templos de la Grecia clásica.", history: "Floreció en el siglo V a. C. y se convirtió en un símbolo del arte griego antiguo." },
+    delphi: { name: "Delfos", city: "Delfos", category: "Santuario arqueológico", description: "Un santuario de montaña que fue uno de los lugares sagrados más importantes de la antigua Grecia.", history: "Albergó el santuario de Apolo y su oráculo, visitados desde todo el mundo griego." },
+    "great-wall": { name: "Gran Muralla China", city: "Badaling", category: "Fortificación histórica", description: "Una extensa cadena de fortificaciones que recorre montañas y valles con vistas panorámicas.", history: "Sus tramos se construyeron en distintas épocas y varios fueron reconstruidos durante la dinastía Ming." },
+    "forbidden-city": { name: "Ciudad Prohibida", city: "Pekín", category: "Palacio imperial", description: "Un gran conjunto de palacios, puertas y patios en el centro de Pekín, ejemplo de arquitectura imperial.", history: "Fue residencia de los emperadores chinos desde el siglo XV hasta principios del XX." },
+    "taj-mahal": { name: "Taj Mahal", city: "Agra", category: "Mausoleo histórico", description: "Un mausoleo de mármol blanco rodeado de jardines y estanques junto al río Yamuna.", history: "El emperador Shah Jahan lo encargó en el siglo XVII en memoria de Mumtaz Mahal." },
+    hampi: { name: "Hampi", city: "Karnataka", category: "Ciudad antigua", description: "Una ciudad histórica de templos y palacios entre formaciones rocosas del sur de India.", history: "Fue capital del Imperio Vijayanagara y un importante centro cultural y comercial medieval." },
+    "fushimi-inari": { name: "Santuario Fushimi Inari", city: "Kioto", category: "Santuario sintoísta", description: "Senderos de montaña flanqueados por miles de puertas torii rojas, una imagen emblemática de Kioto.", history: "Fundado en el siglo VIII, está dedicado a Inari, deidad del arroz y la prosperidad." },
+    "himeji-castle": { name: "Castillo de Himeji", city: "Himeji", category: "Castillo histórico", description: "Un destacado castillo japonés conocido por sus muros blancos, torres escalonadas y jardines.", history: "Adquirió su forma actual a comienzos del siglo XVII y sobrevivió a guerras y desastres." },
+    "chichen-itza": { name: "Chichén Itzá", city: "Yucatán", category: "Ciudad arqueológica maya", description: "Una importante ciudad maya, famosa por la pirámide de El Castillo y sus plazas ceremoniales.", history: "Floreció entre los siglos IX y XIII como centro político y cultural." },
+    teotihuacan: { name: "Teotihuacán", city: "Valle de México", category: "Ciudad antigua", description: "Una antigua ciudad de grandes pirámides y plazas, entre las mayores de Mesoamérica.", history: "Alcanzó su esplendor en los primeros siglos de nuestra era; aún se desconoce quién la fundó." },
+    "machu-picchu": { name: "Machu Picchu", city: "Cusco", category: "Ciudadela inca", description: "Una ciudadela inca de piedra entre los Andes, conocida por sus terrazas y vistas de montaña.", history: "Construida en el siglo XV, fue abandonada tras la caída del Imperio inca." },
+    sacsayhuaman: { name: "Sacsayhuamán", city: "Cusco", category: "Fortaleza inca", description: "Un complejo monumental sobre Cusco, famoso por sus muros en zigzag y bloques de piedra encajados.", history: "Los incas lo construyeron en el siglo XV como fortaleza y centro ceremonial." },
+    "hagia-sophia": { name: "Santa Sofía", city: "Estambul", category: "Monumento histórico", description: "Un hito arquitectónico de gran cúpula y mosaicos que refleja la historia de Estambul.", history: "Construida como catedral en el siglo VI, ha tenido diversos usos religiosos y culturales." },
+    ephesus: { name: "Éfeso", city: "Esmirna", category: "Ciudad antigua", description: "Una extensa ciudad arqueológica con la Biblioteca de Celso, calles de mármol y un gran teatro.", history: "Fue un importante centro comercial y cultural de las épocas griega y romana." },
+    "eiffel-tower": { name: "Torre Eiffel", city: "París", category: "Monumento arquitectónico", description: "La célebre torre de hierro ofrece amplias vistas de París y del río Sena.", history: "Construida para la Exposición Universal de 1889, se convirtió en símbolo de París." },
+    versailles: { name: "Palacio de Versalles", city: "Versalles", category: "Palacio y jardines", description: "Una extensa residencia real, famosa por sus salones, jardines formales y fuentes barrocas.", history: "Luis XIV amplió el palacio en el siglo XVII como sede de la monarquía francesa." }
+  },
+  ru: {
+    colosseum: { name: "Колизей", city: "Рим", category: "Римский амфитеатр", description: "Монументальный римский амфитеатр в центре Рима, известный своей архитектурой и историей.", history: "Открыт в I веке; здесь проходили зрелища Древнего Рима." },
+    pompeii: { name: "Помпеи", city: "Неаполь", category: "Древний город", description: "Прекрасно сохранившийся римский город, показывающий жизнь до извержения Везувия.", history: "Извержение Везувия погребло город в 79 году и сохранило его улицы и здания под пеплом." },
+    acropolis: { name: "Афинский Акрополь", city: "Афины", category: "Древняя цитадель", description: "Древняя цитадель над Афинами, где находятся Парфенон и храмы классической Греции.", history: "Расцвет Акрополя пришелся на V век до н. э.; он стал символом древнегреческого искусства." },
+    delphi: { name: "Дельфы", city: "Дельфы", category: "Святилище и археологический комплекс", description: "Горное святилище — один из важнейших священных центров Древней Греции.", history: "Здесь находились святилище Аполлона и оракул, к которым приезжали со всего греческого мира." },
+    "great-wall": { name: "Великая Китайская стена", city: "Бадалин", category: "Историческое укрепление", description: "Протяженная цепь укреплений среди гор и долин с панорамными видами.", history: "Стена строилась в разные эпохи; значительные участки были восстановлены при династии Мин." },
+    "forbidden-city": { name: "Запретный город", city: "Пекин", category: "Императорский дворец", description: "Огромный комплекс дворцов, ворот и дворов в центре Пекина, образец императорской архитектуры.", history: "С XV до начала XX века здесь жили китайские императоры." },
+    "taj-mahal": { name: "Тадж-Махал", city: "Агра", category: "Исторический мавзолей", description: "Мавзолей из белого мрамора среди садов и отражающих бассейнов у реки Ямуна.", history: "Император Шах-Джахан заказал его в XVII веке в память о Мумтаз-Махал." },
+    hampi: { name: "Хампи", city: "Карнатака", category: "Древний город", description: "Исторический город храмов и дворцов среди скал на юге Индии.", history: "Хампи была столицей Виджаянагарской империи и важным средневековым культурным и торговым центром." },
+    "fushimi-inari": { name: "Святилище Фусими Инари", city: "Киото", category: "Синтоистское святилище", description: "Горные тропы, обрамленные тысячами красных ворот тории, — один из символов Киото.", history: "Основано в VIII веке и посвящено Инари, божеству риса и процветания." },
+    "himeji-castle": { name: "Замок Химэдзи", city: "Химэдзи", category: "Исторический замок", description: "Знаменитый японский замок с белыми стенами, ярусными башнями и историческими садами.", history: "Современный облик замок приобрел в начале XVII века и пережил войны и бедствия." },
+    "chichen-itza": { name: "Чичен-Ица", city: "Юкатан", category: "Город майя", description: "Древний город майя, известный пирамидой Эль-Кастильо и церемониальными площадями.", history: "Расцвет города пришелся на IX–XIII века; он был важным политическим и культурным центром." },
+    teotihuacan: { name: "Теотиуакан", city: "Долина Мехико", category: "Древний город", description: "Древний город с грандиозными пирамидами и площадями, один из крупнейших в Мезоамерике.", history: "Город достиг расцвета в первые века нашей эры; его основатели до сих пор неизвестны." },
+    "machu-picchu": { name: "Мачу-Пикчу", city: "Куско", category: "Цитадель инков", description: "Каменный город инков среди Анд, известный террасами и горными пейзажами.", history: "Построен в XV веке и позднее заброшен после падения империи инков." },
+    sacsayhuaman: { name: "Саксайуаман", city: "Куско", category: "Крепость инков", description: "Монументальный комплекс над Куско со стенами зигзагом и плотно подогнанными каменными блоками.", history: "Инки построили его в XV веке как крепость и церемониальный центр." },
+    "hagia-sophia": { name: "Собор Святой Софии", city: "Стамбул", category: "Исторический памятник", description: "Архитектурная достопримечательность с огромным куполом и мозаиками, отражающая историю Стамбула.", history: "Построена как собор в VI веке и на протяжении веков выполняла разные религиозные и культурные функции." },
+    ephesus: { name: "Эфес", city: "Измир", category: "Древний город", description: "Обширный археологический город с библиотекой Цельса, мраморными улицами и большим театром.", history: "Эфес был важным торговым и культурным центром в греческую и римскую эпохи." },
+    "eiffel-tower": { name: "Эйфелева башня", city: "Париж", category: "Архитектурный памятник", description: "Знаменитая железная башня открывает широкие виды на Париж и Сену.", history: "Построена к Всемирной выставке 1889 года и стала символом Парижа." },
+    versailles: { name: "Версальский дворец", city: "Версаль", category: "Дворец и сады", description: "Большая королевская резиденция с парадными залами, регулярными садами и фонтанами в стиле барокко.", history: "Людовик XIV расширил дворец в XVII веке, превратив его в резиденцию французской монархии." }
+  },
+  zh: {
+    colosseum: { name: "罗马斗兽场", city: "罗马", category: "古罗马竞技场", description: "位于罗马市中心的宏伟古罗马竞技场，以建筑和历史闻名。", history: "斗兽场于公元1世纪开放，曾举办古罗马公共活动。" },
+    pompeii: { name: "庞贝古城", city: "那不勒斯", category: "古城遗址", description: "保存完好的古罗马城市，展现维苏威火山喷发前的日常生活。", history: "公元79年火山喷发掩埋了这座城市，火山灰保存了街道和建筑。" },
+    acropolis: { name: "雅典卫城", city: "雅典", category: "古代城堡", description: "矗立于雅典之上的古代城堡，拥有帕特农神庙和古希腊神庙。", history: "卫城在公元前5世纪兴盛，成为古希腊艺术的代表。" },
+    delphi: { name: "德尔斐", city: "德尔斐", category: "圣地与考古遗址", description: "壮丽的山间圣地，曾是古希腊最重要的宗教中心之一。", history: "这里供奉阿波罗并设有神谕，吸引希腊各地的人们前来。" },
+    "great-wall": { name: "中国长城", city: "八达岭", category: "历史防御工事", description: "蜿蜒穿越山岭与河谷的庞大防御建筑，可俯瞰辽阔景色。", history: "长城各段建于不同时期，明代重修了其中许多重要路段。" },
+    "forbidden-city": { name: "故宫", city: "北京", category: "皇家宫殿", description: "位于北京中心的宏大宫殿群，由殿宇、城门和庭院组成。", history: "从15世纪到20世纪初，这里一直是中国皇帝的居所。" },
+    "taj-mahal": { name: "泰姬陵", city: "阿格拉", category: "历史陵墓", description: "亚穆纳河畔的白色大理石陵墓，四周环绕花园和倒影池。", history: "沙贾汗皇帝于17世纪下令建造，以纪念穆塔兹·玛哈。" },
+    hampi: { name: "汉皮遗址", city: "卡纳塔克邦", category: "古城遗址", description: "印度南部岩石景观中的古城，拥有寺庙和宫殿遗迹。", history: "汉皮曾是毗奢耶那伽罗帝国首都，也是中世纪的重要文化和贸易中心。" },
+    "fushimi-inari": { name: "伏见稻荷大社", city: "京都", category: "神道神社", description: "山间步道两旁排列着数千座红色鸟居，是京都的著名景观。", history: "神社始建于8世纪，供奉掌管稻米与繁荣的稻荷神。" },
+    "himeji-castle": { name: "姬路城", city: "姬路", category: "历史城堡", description: "日本著名城堡，以白色外墙、层叠天守和历史庭园闻名。", history: "城堡在17世纪初形成现有格局，并躲过了战争与灾害。" },
+    "chichen-itza": { name: "奇琴伊察", city: "尤卡坦", category: "玛雅古城", description: "重要的玛雅古城，以库库尔坎金字塔和仪式广场闻名。", history: "古城在9至13世纪繁荣，是重要的政治与文化中心。" },
+    teotihuacan: { name: "特奥蒂瓦坎", city: "墨西哥谷", category: "古城遗址", description: "拥有宏伟金字塔和广场的古城，曾是中美洲最大的城市之一。", history: "城市在公元初期达到鼎盛，最初的建造者至今不详。" },
+    "machu-picchu": { name: "马丘比丘", city: "库斯科", category: "印加古城", description: "安第斯山脉中的印加石城，以梯田和山景闻名。", history: "建于15世纪，印加帝国衰亡后逐渐被废弃。" },
+    sacsayhuaman: { name: "萨克塞瓦曼", city: "库斯科", category: "印加堡垒", description: "库斯科上方的宏伟石建筑群，以曲折城墙和严密拼接的巨石著称。", history: "印加人在15世纪将其建为堡垒和仪式场所。" },
+    "hagia-sophia": { name: "圣索菲亚大教堂", city: "伊斯坦布尔", category: "历史地标", description: "拥有宏大穹顶与马赛克的建筑杰作，展现伊斯坦布尔的多层历史。", history: "建筑于6世纪作为大教堂建成，之后承担过多种宗教与文化用途。" },
+    ephesus: { name: "以弗所古城", city: "伊兹密尔", category: "古城遗址", description: "广阔的古城遗址，拥有塞尔苏斯图书馆、大理石街道和大型剧场。", history: "以弗所曾是希腊和罗马时期重要的贸易与文化中心。" },
+    "eiffel-tower": { name: "埃菲尔铁塔", city: "巴黎", category: "建筑地标", description: "著名的铁塔可俯瞰巴黎全景与塞纳河。", history: "铁塔为1889年世界博览会建造，后来成为巴黎的象征。" },
+    versailles: { name: "凡尔赛宫", city: "凡尔赛", category: "宫殿与花园", description: "宏大的皇家宫苑，以华丽厅堂、规整花园和巴洛克喷泉闻名。", history: "路易十四在17世纪扩建宫殿，使其成为法国王室的居所。" }
+  }
+};
+
+const ticketPrices = {
+  colosseum: { amount: 18, currency: "EUR" },
+  pompeii: { amount: 18, currency: "EUR" },
+  acropolis: { amount: 30, currency: "EUR" },
+  delphi: { amount: 20, currency: "EUR" },
+  "great-wall": { amount: 40, currency: "CNY" },
+  "forbidden-city": { amount: 60, currency: "CNY" },
+  "taj-mahal": { amount: 1100, currency: "INR" },
+  hampi: { amount: 600, currency: "INR" },
+  "fushimi-inari": { amount: 0, currency: "JPY" },
+  "himeji-castle": { amount: 1000, currency: "JPY" },
+  "chichen-itza": { amount: 676, currency: "MXN" },
+  teotihuacan: { amount: 95, currency: "MXN" },
+  "machu-picchu": { amount: 152, currency: "PEN" },
+  sacsayhuaman: { amount: 70, currency: "PEN" },
+  "hagia-sophia": { amount: 25, currency: "EUR" },
+  ephesus: { amount: 40, currency: "EUR" },
+  "eiffel-tower": { amount: 14.8, currency: "EUR" },
+  versailles: { amount: 24, currency: "EUR" }
+};
+
+const coreLandmarkFeatures = {
+  colosseum: { moods: ["culture", "family", "romance"] },
+  pompeii: { moods: ["adventure", "culture", "family"] },
+  acropolis: { moods: ["culture", "romance"], cheaperAlternative: { id: "meteora", savingPercent: 83 } },
+  delphi: { moods: ["relaxation", "culture", "romance"] },
+  "great-wall": { moods: ["adventure", "culture", "family"] },
+  "forbidden-city": { moods: ["culture", "family"] },
+  "taj-mahal": { moods: ["romance", "culture"] },
+  hampi: { moods: ["adventure", "culture"] },
+  "fushimi-inari": { moods: ["relaxation", "culture", "budget"] },
+  "himeji-castle": { moods: ["culture", "family"], cheaperAlternative: { id: "fushimi-inari", savingPercent: 100 } },
+  "chichen-itza": { moods: ["adventure", "culture"] },
+  teotihuacan: { moods: ["adventure", "culture", "family"] },
+  "machu-picchu": { moods: ["adventure", "romance", "culture"], cheaperAlternative: { id: "sacsayhuaman", savingPercent: 54 } },
+  sacsayhuaman: { moods: ["adventure", "culture"], cheaperAlternative: { id: "nazca-lines", savingPercent: 33 } },
+  "hagia-sophia": { moods: ["culture", "romance"] },
+  ephesus: { moods: ["adventure", "culture", "family"] },
+  "eiffel-tower": { moods: ["romance", "culture"], cheaperAlternative: { id: "mont-saint-michel", savingPercent: 12 } },
+  versailles: { moods: ["romance", "culture", "family"], cheaperAlternative: { id: "mont-saint-michel", savingPercent: 46 } },
+  pyramids: { moods: ["adventure", "culture", "family"], cheaperAlternative: { id: "saqqara", savingPercent: 17 } },
+  khan: { moods: ["culture", "romance", "budget"] },
+  karnak: { moods: ["culture", "family"] },
+  valley: { moods: ["adventure", "culture"], cheaperAlternative: { id: "luxor-temple", savingPercent: 43 } },
+  philae: { moods: ["relaxation", "romance", "culture"] },
+  qaitbay: { moods: ["culture", "family", "budget"] },
+  gem: { moods: ["culture", "family"], cheaperAlternative: { id: "museum", savingPercent: 54 } },
+  museum: { moods: ["culture", "family"] }
+};
+const landmarkFeatures = {
+  ...(window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarkFeatures || {}),
+  ...coreLandmarkFeatures
+};
+const landmarkExperiences = window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarkExperiences || {};
+
+const additionalCategoryLabels = {
+  temple: { ar: "معبد", en: "sacred site", es: "templo", ru: "храм", zh: "寺庙", fr: "site sacré", ja: "聖地", ko: "성지" },
+  palace: { ar: "قصر", en: "palace", es: "palacio", ru: "дворец", zh: "宫殿", fr: "palais", ja: "宮殿", ko: "궁전" },
+  museum: { ar: "متحف", en: "museum", es: "museo", ru: "музей", zh: "博物馆", fr: "musée", ja: "博物館", ko: "박물관" },
+  ruins: { ar: "موقع أثري", en: "archaeological site", es: "yacimiento arqueológico", ru: "археологический комплекс", zh: "考古遗址", fr: "site archéologique", ja: "遺跡", ko: "고고 유적지" },
+  monument: { ar: "معلم تاريخي", en: "heritage landmark", es: "monumento histórico", ru: "историческая достопримечательность", zh: "历史地标", fr: "monument patrimonial", ja: "歴史的名所", ko: "역사 명소" },
+  nature: { ar: "موقع طبيعي", en: "natural site", es: "espacio natural", ru: "природная достопримечательность", zh: "自然景区", fr: "site naturel", ja: "自然景勝地", ko: "자연 명소" },
+  fortress: { ar: "قلعة", en: "fortress", es: "fortaleza", ru: "крепость", zh: "堡垒", fr: "forteresse", ja: "要塞", ko: "요새" },
+  market: { ar: "حي تاريخي", en: "historic district", es: "barrio histórico", ru: "исторический район", zh: "历史街区", fr: "quartier historique", ja: "歴史地区", ko: "역사 지구" },
+  garden: { ar: "حديقة تاريخية", en: "historic garden", es: "jardín histórico", ru: "исторический сад", zh: "历史园林", fr: "jardin historique", ja: "歴史庭園", ko: "역사 정원" }
+};
+const additionalLandmarkCopy = {
+  description: {
+    ar: (name, city, country) => `يقع ${name} في ${city}، ويُعد من معالم ${country} البارزة ومقصدًا للمهتمين بالتاريخ والثقافة.`,
+    en: (name, city, country, category) => `${name} is a notable ${category} in ${city} and a popular place to explore the heritage of ${country}.`,
+    es: (name, city, country, category) => `${name} es un destacado ${category} de ${city} y un lugar ideal para descubrir el patrimonio de ${country}.`,
+    ru: (name, city, country, category) => `${name} — известная ${category} в городе ${city}, знакомящая с наследием страны ${country}.`,
+    zh: (name, city, country, category) => `${name}位于${city}，是${country}具有代表性的${category}，展现当地历史与文化。`,
+    fr: (name, city, country, category) => `${name} est un ${category} remarquable de ${city}, où l’on découvre le patrimoine de ${country}.`,
+    ja: (name, city, country, category) => `${name}は${city}にある${country}を代表する${category}で、地域の歴史と文化を伝えています。`,
+    ko: (name, city, country, category) => `${name}은(는) ${city}에 있는 ${country}의 대표 ${category}로, 지역의 역사와 문화를 보여 줍니다.`
+  },
+  history: {
+    ar: (name, country) => `يرتبط ${name} بتاريخ ${country} وتراثها الثقافي، ويقدم لمحة عن هوية المنطقة.`,
+    en: (name, country) => `${name} is part of the historical and cultural heritage of ${country}.`,
+    es: (name, country) => `${name} forma parte del patrimonio histórico y cultural de ${country}.`,
+    ru: (name, country) => `${name} входит в историческое и культурное наследие страны ${country}.`,
+    zh: (name, country) => `${name}是${country}历史与文化遗产的一部分。`,
+    fr: (name, country) => `${name} fait partie du patrimoine historique et culturel de ${country}.`,
+    ja: (name, country) => `${name}は${country}の歴史と文化遺産の一部です。`,
+    ko: (name, country) => `${name}은(는) ${country}의 역사와 문화유산의 일부입니다.`
+  }
+};
+const additionalLandmarks = (window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarks || []).map(
+  ([id, countryId, categoryKey, cityAr, cityEn, nameAr, nameEn, nameEs, nameRu, nameZh, amount, currency, nameFr, nameJa, nameKo]) => {
+    const country = worldCountries.find(item => item.id === countryId);
+    const name = { ar: nameAr, en: nameEn, es: nameEs, ru: nameRu, zh: nameZh, fr: nameFr, ja: nameJa, ko: nameKo };
+    const city = {
+      ar: cityAr,
+      en: cityEn,
+      ...(window.WORLD_GUIDE_ADDITIONAL_DATA?.cities?.[cityEn] || {})
+    };
+    const category = additionalCategoryLabels[categoryKey];
+    const description = {};
+    const history = {};
+    ["ar", "en", "es", "ru", "zh", "fr", "ja", "ko"].forEach(lang => {
+      const localizedName = name[lang];
+      const localizedCity = city[lang];
+      const localizedCountry = country.name[lang];
+      description[lang] = additionalLandmarkCopy.description[lang](
+        localizedName, localizedCity, localizedCountry, category[lang]
+      );
+      history[lang] = additionalLandmarkCopy.history[lang](localizedName, localizedCountry);
+    });
+    ticketPrices[id] = { amount, currency };
+    return { id, country: countryId, name, city, category, description, history, images: [] };
+  }
+);
+worldLandmarks.push(...additionalLandmarks);
+
+let activeCountry = "all";
+let activeMood = null;
+let lastMoodPrompt = "";
+
+function localizedWorldText(value, landmark, field) {
+  const lang = document.documentElement.lang || "ar";
+  const additionalData = window.WORLD_GUIDE_ADDITIONAL_DATA;
+  const cityTranslation = field === "city"
+    ? additionalData?.cityNames?.[lang]?.[value.en] || additionalData?.cities?.[value.en]?.[lang]
+    : undefined;
+  const landmarkTranslation = additionalData?.landmarkNames?.[landmark?.id]?.[lang];
+  if (value[lang]) return value[lang];
+  if (field === "name" && (landmarkTranslation || worldTranslations[lang]?.[landmark?.id]?.name)) {
+    return landmarkTranslation || worldTranslations[lang][landmark.id].name;
+  }
+  if (worldTranslations[lang]?.[landmark?.id]?.[field]) return worldTranslations[lang][landmark.id][field];
+  if (cityTranslation) return cityTranslation;
+  if (field === "city") return value.en;
+  if (field === undefined) {
+    const regionCode = countryRegionCodes[value.en];
+    if (regionCode && typeof Intl.DisplayNames === "function") {
+      return new Intl.DisplayNames([lang === "ja" ? "ja-JP" : lang === "ko" ? "ko-KR" : lang,], { type: "region" }).of(regionCode);
+    }
+  }
+  if (["fr", "ja", "ko"].includes(lang)) {
+    const name = landmark
+      ? additionalData?.landmarkNames?.[landmark.id]?.[lang] || worldTranslations[lang]?.[landmark.id]?.name || landmark.name.en
+      : "";
+    const country = worldCountries.find(item => item.id === landmark?.country);
+    const countryName = country ? localizedWorldText(country.name) : "";
+    const city = landmark ? localizedWorldText(landmark.city, landmark, "city") : "";
+    if (field === "category") {
+      return { fr: "Site historique", ja: "歴史的な名所", ko: "역사 명소" }[lang];
+    }
+    if (field === "description") {
+      return {
+        fr: `${name} est un site remarquable de ${countryName}, connu pour son patrimoine et son importance historique.`,
+        ja: `${name}は${countryName}を代表する名所で、豊かな文化遺産と歴史を伝えています。`,
+        ko: `${name}은(는) 풍부한 문화유산과 역사를 간직한 ${countryName}의 대표 명소입니다.`
+      }[lang];
+    }
+    if (field === "history") {
+      return {
+        fr: `Situé à ${city}, ${countryName}, ce lieu témoigne de l’histoire et des traditions de la région.`,
+        ja: `${city}にあるこの名所は、${countryName}の歴史と地域の伝統を伝えています。`,
+        ko: `${city}에 위치한 이 명소는 ${countryName}의 역사와 지역 전통을 보여 줍니다.`
+      }[lang];
+    }
+    if (field === "name") return name;
+  }
+  return value.en;
+}
+
+function renderWorldLandmarks() {
+  const cardsGrid = document.getElementById("cardsGrid");
+  worldLandmarks.forEach(landmark => {
+    const country = worldCountries.find(item => item.id === landmark.country);
+    const translated = worldTranslations;
+    const card = document.createElement("article");
+    card.className = "landmark-card";
+    card.dataset.landmark = landmark.id;
+    card.dataset.country = landmark.country;
+    const searchableNames = Object.values(landmark.name);
+    card.dataset.name = [
+      landmark.id, ...Object.values(landmark.city), ...Object.values(country.name), ...searchableNames,
+      ...Object.values(landmark.city),
+      ...Object.values(translated).flatMap(items => [items[landmark.id]?.city]).filter(Boolean),
+      ...Object.values(window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarkNames?.[landmark.id] || {}),
+      ...Object.values(window.WORLD_GUIDE_ADDITIONAL_DATA?.cityNames || {})
+        .map(names => names[landmark.city.en]).filter(Boolean)
+    ].join(" ");
+
+    const imageWrap = document.createElement("div");
+    imageWrap.className = "card-image";
+    const image = document.createElement("img");
+    image.src = landmark.images[0] || createImageFallback(localizedWorldText(landmark.name, landmark, "name"));
+    image.alt = localizedWorldText(landmark.name, landmark, "name");
+    image.loading = "lazy";
+    imageWrap.appendChild(image);
+
+    const location = document.createElement("span");
+    location.className = "location-badge";
+    const locationName = document.createElement("b");
+    locationName.textContent = localizedWorldText(landmark.city, landmark, "city");
+    location.appendChild(locationName);
+    imageWrap.appendChild(location);
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+    const text = document.createElement("div");
+    const label = document.createElement("p");
+    label.className = "card-label";
+    label.textContent = localizedWorldText(landmark.category, landmark, "category");
+    const title = document.createElement("h3");
+    title.textContent = localizedWorldText(landmark.name, landmark, "name");
+    const description = document.createElement("p");
+    description.className = "card-description";
+    description.textContent = localizedWorldText(landmark.description, landmark, "description");
+    text.append(label, title, description);
+
+    const footer = document.createElement("div");
+    footer.className = "card-footer";
+    const priceInfo = document.createElement("div");
+    priceInfo.className = "price";
+    const priceLabel = document.createElement("span");
+    priceLabel.textContent = translations[document.documentElement.lang || "ar"].ticketLabel;
+    const price = ticketPrices[landmark.id];
+    const priceValue = document.createElement("strong");
+    priceValue.dataset.worldPrice = price.amount;
+    priceValue.dataset.worldCurrency = price.currency;
+    priceInfo.append(priceLabel, priceValue);
+    const learnButton = document.createElement("button");
+    learnButton.type = "button";
+    learnButton.className = "learn-button";
+    learnButton.dataset.landmark = landmark.id;
+    learnButton.textContent = document.documentElement.lang === "ar" ? "اعرف أكتر" : "Learn more";
+    const mapButton = document.createElement("a");
+    mapButton.className = "maps-button";
+    mapButton.target = "_blank";
+    mapButton.rel = "noopener noreferrer";
+    mapButton.setAttribute("aria-label", `${mapLabels[document.documentElement.lang || "ar"]}: ${localizedWorldText(landmark.name, landmark, "name")}`);
+    mapButton.href = googleMapsUrl(
+      localizedWorldText(landmark.name, landmark, "name"),
+      localizedWorldText(landmark.city, landmark, "city"),
+      localizedWorldText(country.name)
+    );
+    mapButton.textContent = mapLabels[document.documentElement.lang || "ar"];
+    const cardActions = document.createElement("div");
+    cardActions.className = "card-actions";
+    cardActions.append(learnButton, mapButton);
+    footer.append(priceInfo, cardActions);
+    body.append(text, footer);
+    card.append(imageWrap, body);
+    cardsGrid.appendChild(card);
+  });
+}
+
+function renderCountryFilters() {
+  const filters = document.getElementById("countryFilters");
+  const search = document.getElementById("countrySearch");
+  const emptyState = document.getElementById("countrySearchEmpty");
+  const lang = document.documentElement.lang || "ar";
+  const labels = translations[lang] || translations.en;
+  filters.setAttribute("aria-label", labels.selectCountry);
+  search.setAttribute("aria-label", labels.searchCountries);
+  const query = normalizePrompt(search.value);
+  const landmarkCards = [...document.querySelectorAll(".landmark-card")];
+  const countryCounts = landmarkCards.reduce((counts, card) => {
+    const countryId = card.dataset.country;
+    if (countryId) counts[countryId] = (counts[countryId] || 0) + 1;
+    return counts;
+  }, {});
+  const totalLandmarks = landmarkCards.length;
+  const allCountryNames = Object.fromEntries(
+    Object.entries(translations).map(([language, translation]) => [language, translation.allCountries])
+  );
+  const allCountry = { id: "all", name: allCountryNames };
+  const collator = new Intl.Collator(lang, { sensitivity: "base", numeric: true });
+  const sortedCountries = [...worldCountries].sort((a, b) =>
+    collator.compare(localizedWorldText(a.name), localizedWorldText(b.name))
+  );
+  const matchesCountry = country => {
+    if (!query) return true;
+    const searchable = [country.id, ...Object.values(country.name)].join(" ");
+    return normalizePrompt(searchable).includes(query);
+  };
+  const countries = [
+    ...(matchesCountry(allCountry) ? [allCountry] : []),
+    ...sortedCountries.filter(matchesCountry)
+  ];
+  filters.replaceChildren();
+  emptyState.hidden = countries.length > 0;
+  countries.forEach(country => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `country-filter${country.id === activeCountry ? " active" : ""}`;
+    button.dataset.country = country.id;
+    button.setAttribute("aria-pressed", country.id === activeCountry ? "true" : "false");
+    const name = document.createElement("span");
+    name.className = "country-filter-name";
+    name.textContent = localizedWorldText(country.name);
+    const count = document.createElement("span");
+    count.className = "country-filter-count";
+    count.textContent = `${(country.id === "all" ? totalLandmarks : countryCounts[country.id] || 0).toLocaleString(lang)} ${labels.places}`;
+    button.append(name, count);
+    button.addEventListener("click", () => {
+      activeCountry = country.id;
+      renderCountryFilters();
+      filterLandmarks();
+    });
+    filters.appendChild(button);
+  });
+}
+
+function filterLandmarks(query = document.getElementById("destinationSearch").value) {
+  const normalized = query.trim().toLocaleLowerCase();
+  let count = 0;
+  document.querySelectorAll(".landmark-card").forEach(card => {
+    const matchesCountry = activeCountry === "all" || card.dataset.country === activeCountry;
+    const searchable = `${card.dataset.name || ""} ${card.textContent}`.toLocaleLowerCase();
+    const matchesQuery = !normalized || searchable.includes(normalized);
+    const visible = matchesCountry && matchesQuery;
+    card.classList.toggle("hidden", !visible);
+    if (visible) count++;
+  });
+  document.getElementById("resultCount").textContent = count;
+  document.getElementById("noResults").hidden = count !== 0;
+}
+
+const landmarkDetails = {
+  pyramids: {
+    key: "pyramids", price: 540,
+    main: "https://images.unsplash.com/photo-1539650116574-6ec015d7c9fc?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1568515387631-8b650bbcdb90?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1559564484-e48b3e040ff4?auto=format&fit=crop&w=900&q=85"
+    ]
+  },
+  khan: {
+    key: "khan", price: 0,
+    main: "https://images.unsplash.com/photo-1587974928442-77dc3e0dba72?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1577739505314-9859c5162fcb?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=900&q=85"
+    ]
+  },
+  karnak: {
+    key: "karnak", price: 400,
+    main: "https://images.unsplash.com/photo-1553913861-b4cae3cf6d3a?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1601963018639-d2c7d4d6d6c6?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=900&q=85"
+    ]
+  },
+  valley: {
+    key: "valley", price: 700,
+    main: "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1559564484-e48b3e040ff4?auto=format&fit=crop&w=900&q=85"
+    ]
+  },
+  philae: {
+    key: "philae", price: 230,
+    main: "https://images.unsplash.com/photo-1548018560-c7196548e84d?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=900&q=85"
+    ]
+  },
+  qaitbay: {
+    key: "qaitbay", price: 180,
+    main: "https://images.unsplash.com/photo-1569842549412-cc69e2c7d7ed?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1587974928442-77dc3e0dba72?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=900&q=85"
+    ]
+  },
+  gem: {
+    key: "gem", price: 650,
+    main: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1559564484-e48b3e040ff4?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=900&q=85"
+    ]
+  },
+  museum: {
+    key: "museum", price: 300,
+    main: "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=1600&q=88",
+    gallery: [
+      "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1559564484-e48b3e040ff4?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=900&q=85"
+    ]
+  }
+};
+
+const translations = {
+  ar: {
+    documentTitle: "دليلك إلى العالم — معالم وثقافات",
+    brandTitle: "دليلك إلى العالم",
+    eyebrow: "دليلك لاكتشاف العالم", heroTitle: "اكتشف العالم<br>حكايات حضاراته",
+    heroSubtitle: "من أهرامات مصر إلى سور الصين العظيم، اكتشف أشهر المعالم التي صنعت تاريخ العالم.",
+    explore: "استكشف المعالم", mustSee: "وجهات يجب رؤيتها", discover: "اكتشف معالم العالم", places: "معالم",
+    searchPlaces: "ابحث عن دولة أو معلم...", searchCountries: "ابحث عن دولة...", noCountryResults: "لا توجد دول مطابقة للبحث.", allCountries: "كل الدول", selectCountry: "اختر دولة", ticketLabel: "سعر تذكرة تقديري", noResults: "لا توجد معالم مطابقة لبحثك.",
+    plannerButton: "منظم الرحلات", signInButton: "تسجيل الدخول", myAccount: "حسابي",
+    plannerKicker: "خطط رحلتك بمساعدة Gemini", plannerTitle: "منظم الرحلات الذكي",
+    accountKicker: "حسابك ورحلاتك", accountTitle: "تسجيل الدخول", emailLabel: "البريد الإلكتروني",
+    passwordLabel: "كلمة المرور", signUpButton: "إنشاء الحساب", createAccount: "إنشاء حساب جديد",
+    hasAccount: "لديك حساب؟ تسجيل الدخول", signOut: "تسجيل الخروج", myTrips: "رحلاتي المحفوظة",
+    destinationLabel: "الوجهة", startDateLabel: "تاريخ البداية", durationLabel: "عدد الأيام",
+    budgetLabel: "الميزانية", budgetLow: "اقتصادية", budgetMedium: "متوسطة", budgetHigh: "مريحة",
+    interestsLabel: "اهتماماتك", interestsPlaceholder: "مثال: التاريخ، الأكل المحلي، الطبيعة",
+    generateTrip: "أنشئ خطة الرحلة", saveTrip: "احفظ الرحلة في حسابي",
+    configMissing: "إعداد Supabase غير مكتمل. أكمل الخطوات في ملف SUPABASE_SETUP.md.",
+    sdkMissing: "تعذر تحميل مكتبة Supabase. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.",
+    fileProtocol: "افتح الموقع عبر خادم محلي أو استضافة، وليس مباشرة من ملف index.html.",
+    invalidSupabaseConfig: "إعداد Supabase غير صالح:",
+    plannerFunctionMissing: "وظيفة مخطط الرحلات غير منشورة. اتبع خطوات النشر في ملف SUPABASE_SETUP.md.",
+    setupHelp: "إعداد الحسابات ومساعد AI",
+    signInRequired: "سجّل الدخول أولًا لحفظ رحلاتك واستخدام مساعد التخطيط.",
+    signupCheckEmail: "تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.",
+    authSuccess: "تم تسجيل الدخول.", signOutSuccess: "تم تسجيل الخروج.",
+    loadingTrips: "جارٍ تحميل رحلاتك...", tripsLoadFailed: "تعذر تحميل الرحلات.",
+    noTrips: "لا توجد رحلات محفوظة بعد.", viewTrip: "عرض", deleteTrip: "حذف",
+    confirmDeleteTrip: "هل تريد حذف هذه الرحلة؟", tripDeleted: "تم حذف الرحلة.",
+    tripSaved: "تم حفظ الرحلة في حسابك.", generatingPlan: "جارٍ إعداد خطة رحلتك...",
+    savingTrip: "جارٍ حفظ الرحلة...", plannerSignInRequired: "سجّل الدخول أولًا لتخطيط الرحلات وحفظها.",
+    tripDays: "أيام", dateNotSet: "التاريخ غير محدد", dayLabel: "اليوم",
+    invalidItinerary: "وصلت خطة رحلة غير صالحة. حاول مرة أخرى.",
+    photosLoading: "جارٍ تحميل الصور...", photosLoadFailed: "تعذر تحميل صور هذا المعلم.",
+    recommendedDuration: "المدة المقترحة: 2–3 ساعات",
+    seasonCheck: "تحقق من الطقس المحلي ومواعيد الزيارة الموسمية.",
+    photoLabel: "صورة", photoCredit: "صور من Wikimedia Commons", openPhoto: "فتح الصورة",
+    chooseLanguage: "اختر اللغة", searchAria: "البحث", searchLandmarksAria: "البحث عن معلم", closeAria: "إغلاق",
+    authError: "تعذر تسجيل الدخول. تحقق من بياناتك وحاول مجددًا.",
+    planError: "تعذر إنشاء خطة الرحلة. حاول مرة أخرى.",
+    ancientWonder: "أحد عجائب الدنيا القديمة", pyramid: "الأهرامات", historicMarket: "سوق تاريخي", temple: "معبد فرعوني",
+    royalNecropolis: "مقبرة ملكية", islandTemple: "معبد جزيرة", coastalFortress: "قلعة ساحلية", modernMuseum: "متحف عصري", classicMuseum: "متحف كلاسيكي",
+    from: "تبدأ من", entry: "الدخول", tickets: "التذاكر", explorePlace: "استكشف",
+    pyramidsDesc: "أقدم عظمة في العالم، وشواهد على عبقرية الحضارة المصرية القديمة.",
+    khanDesc: "متاهة ساحرة من الحرف اليدوية والمقاهي والمساحات التي تحمل روح القاهرة القديمة.",
+    karnakDesc: "أكبر مجمع ديني في العالم القديم، تحيط به أعمدة ضخمة ونقوش فرعونية.",
+    valleyDesc: "تابع رحلة الفراعنة إلى الحياة الآخرة عبر مقابر محفورة بألوانها النادرة.",
+    philaeDesc: "معبد مكرس للإلهة إيزيس، يرتفع فوق مياه النيل في مشهد هادئ لا يُنسى.",
+    qaitbayDesc: "حصن مملوكي عند الميناء الشرقي، يطل على المتوسط ويجسد تاريخ الإسكندرية.",
+    gemDesc: "أكبر متحف آثار في العالم، يجمع كنوز مصر القديمة في عرض معاصر استثنائي.",
+    museumDesc: "كنوز توت عنخ آمون والتحف النادرة في قلب ميدان التحرير التاريخي.",
+    guideLabel: "دليل الزيارة", guideTitle: "قبل أن تذهب", bestTimeTitle: "أفضل وقت للزيارة",
+    historyTitle: "نبذة وتاريخ", visitorTipsTitle: "نصيحة للزيارة",
+    bestTime: "يختلف أفضل وقت باختلاف الوجهة؛ راجع الطقس ومواسم الزيارة قبل الحجز.", dressTitle: "الملابس المناسبة",
+    dress: "اختر ملابس مريحة ومناسبة للطقس المحلي، واحمل ماءً وحماية من الشمس عند الحاجة.", photoTitle: "تصوير فوتوغرافي",
+    photo: "تصوير الكاميرات له قواعد داخلية؛ اسأل قبل التصوير والتصوير التجاري يحتاج إذنًا.", transportTitle: "التنقل",
+    transport: "استخدم وسائل النقل المحلية المعتمدة واحجز الزيارات مسبقًا في مواسم الذروة.",
+    quote: "كل حجر هنا يحكي حكاية، وكل طريق يقود إلى فصل جديد من التاريخ.", currencyLabel: "تحويل العملات", currencyTitle: "اختر عملتك",
+    currencySearchPlaceholder: "ابحث عن دولة أو عملة...",
+    pyramidsName: "الأهرامات", khanName: "خان الخليلي", karnakName: "معبد الكرنك",
+    valleyName: "وادي الملوك والملكات", philaeName: "معبد فيلة", qaitbayName: "قلعة قايتباي",
+    gemName: "المتحف المصري الجديد", museumName: "المتحف المصري بالتحرير",
+    giza: "الجيزة", cairo: "القاهرة", luxor: "الأقصر", aswan: "أسوان", alexandria: "الإسكندرية"
+  },
+  en: {
+    documentTitle: "Your Guide to the World — Landmarks & Cultures",
+    brandTitle: "Your Guide to the World",
+    eyebrow: "Your guide to the world", heroTitle: "Discover the world<br>through its history",
+    heroSubtitle: "From Egypt's pyramids to the Great Wall of China, explore the landmarks that shaped our world.",
+    explore: "Explore landmarks", mustSee: "Must-see destinations", discover: "Discover the world", places: "landmarks",
+    searchPlaces: "Search countries or landmarks...", searchCountries: "Search countries...", noCountryResults: "No countries match your search.", allCountries: "All countries", selectCountry: "Choose a country", ticketLabel: "Estimated ticket", noResults: "No landmarks match your search.",
+    plannerButton: "Trip planner", signInButton: "Sign in", myAccount: "My account",
+    plannerKicker: "Plan with Gemini", plannerTitle: "AI trip planner",
+    accountKicker: "Your account and trips", accountTitle: "Sign in", emailLabel: "Email address",
+    passwordLabel: "Password", signUpButton: "Create account", createAccount: "Create a new account",
+    hasAccount: "Already have an account? Sign in", signOut: "Sign out", myTrips: "My saved trips",
+    destinationLabel: "Destination", startDateLabel: "Start date", durationLabel: "Number of days",
+    budgetLabel: "Budget", budgetLow: "Budget", budgetMedium: "Moderate", budgetHigh: "Comfortable",
+    interestsLabel: "Your interests", interestsPlaceholder: "For example: history, local food, nature",
+    generateTrip: "Create trip plan", saveTrip: "Save trip to my account",
+    configMissing: "Supabase is not configured. Follow the steps in SUPABASE_SETUP.md.",
+    sdkMissing: "The Supabase library did not load. Check your internet connection and reload.",
+    fileProtocol: "Open the site through a local web server or hosting, not directly from index.html.",
+    invalidSupabaseConfig: "Supabase configuration is invalid:",
+    plannerFunctionMissing: "The trip-planner function is not deployed. Follow SUPABASE_SETUP.md.",
+    setupHelp: "Set up accounts and AI planner",
+    signInRequired: "Sign in first to save trips and use the planner.",
+    signupCheckEmail: "Check your email to confirm your account, then sign in.",
+    authSuccess: "You are signed in.", signOutSuccess: "You are signed out.",
+    loadingTrips: "Loading your trips...", tripsLoadFailed: "Could not load trips.",
+    noTrips: "You have no saved trips yet.", viewTrip: "View", deleteTrip: "Delete",
+    confirmDeleteTrip: "Delete this trip?", tripDeleted: "Trip deleted.",
+    tripSaved: "Trip saved to your account.", generatingPlan: "Creating your trip plan...",
+    savingTrip: "Saving trip...", plannerSignInRequired: "Sign in first to plan and save trips.",
+    tripDays: "days", dateNotSet: "Date not set", dayLabel: "Day",
+    invalidItinerary: "The generated itinerary is invalid. Please try again.",
+    photosLoading: "Loading photos...", photosLoadFailed: "Could not load photos for this landmark.",
+    recommendedDuration: "Suggested duration: 2–3 hours",
+    seasonCheck: "Check local weather and seasonal opening times.",
+    photoLabel: "Photo", photoCredit: "Photos from Wikimedia Commons", openPhoto: "Open image",
+    chooseLanguage: "Choose language", searchAria: "Search", searchLandmarksAria: "Search landmarks", closeAria: "Close",
+    authError: "Could not sign in. Check your details and try again.",
+    planError: "Could not create the trip plan. Please try again.",
+    ancientWonder: "Ancient wonder", historicMarket: "Historic market", temple: "Pharaonic temple", royalNecropolis: "Royal necropolis",
+    islandTemple: "Island temple", coastalFortress: "Coastal fortress", modernMuseum: "Modern museum", classicMuseum: "Classic museum",
+    from: "From", entry: "Entry", tickets: "Tickets", explorePlace: "Explore",
+    pyramidsDesc: "The world's oldest wonder and a testament to ancient Egyptian genius.",
+    khanDesc: "A magical maze of crafts, cafés and places alive with old Cairo's spirit.",
+    karnakDesc: "The largest ancient religious complex, surrounded by immense columns and hieroglyphs.",
+    valleyDesc: "Explore the pharaohs' journey to the afterlife through richly painted royal tombs.",
+    philaeDesc: "A temple dedicated to Isis, rising from the Nile in a tranquil, unforgettable setting.",
+    qaitbayDesc: "A Mamluk fortress in Alexandria's eastern harbor overlooking the Mediterranean.",
+    gemDesc: "The world's largest archaeological museum, presenting Egypt's treasures in a modern setting.",
+    museumDesc: "Treasures of Tutankhamun and rare artifacts in the heart of historic Tahrir Square.",
+    guideLabel: "Visitor guide", guideTitle: "Before you go", bestTimeTitle: "Best time to visit",
+    historyTitle: "Overview and history", visitorTipsTitle: "Visitor tip",
+    bestTime: "The best season varies by destination; check local weather and visitor seasons before booking.", dressTitle: "What to wear",
+    dress: "Choose comfortable clothes suited to local weather, and bring water and sun protection when needed.", photoTitle: "Photography",
+    photo: "Interior photography rules vary. Ask before shooting; commercial photography requires permission.", transportTitle: "Getting around",
+    transport: "Use trusted local transport and reserve popular visits ahead during peak season.",
+    quote: "Every stone tells a story; every path leads to another chapter of history.", currencyLabel: "Currency converter", currencyTitle: "Choose your currency",
+    currencySearchPlaceholder: "Search country or currency...",
+    pyramidsName: "The Pyramids", khanName: "Khan el-Khalili", karnakName: "Karnak Temple",
+    valleyName: "Valley of the Kings and Queens", philaeName: "Philae Temple", qaitbayName: "Qaitbay Citadel",
+    gemName: "Grand Egyptian Museum", museumName: "Egyptian Museum in Tahrir",
+    giza: "Giza", cairo: "Cairo", luxor: "Luxor", aswan: "Aswan", alexandria: "Alexandria"
+  },
+  es: {
+    documentTitle: "Tu guía del mundo — Monumentos y culturas",
+    brandTitle: "Tu guía del mundo",
+    eyebrow: "Tu guía para descubrir el mundo", heroTitle: "Descubre el mundo<br>a través de su historia",
+    heroSubtitle: "Desde las pirámides de Egipto hasta la Gran Muralla China, descubre los monumentos que dieron forma al mundo.",
+    explore: "Explorar lugares", mustSee: "Destinos imprescindibles", discover: "Descubre el mundo", places: "lugares",
+    searchPlaces: "Buscar países o lugares...", searchCountries: "Buscar países...", noCountryResults: "No hay países que coincidan con la búsqueda.", allCountries: "Todos los países", selectCountry: "Elige un país", ticketLabel: "Entrada estimada", noResults: "No hay lugares que coincidan con la búsqueda.",
+    plannerButton: "Organizar viaje", signInButton: "Iniciar sesión", myAccount: "Mi cuenta",
+    plannerKicker: "Planifica con Gemini", plannerTitle: "Planificador inteligente",
+    accountKicker: "Tu cuenta y tus viajes", accountTitle: "Iniciar sesión", emailLabel: "Correo electrónico",
+    passwordLabel: "Contraseña", signUpButton: "Crear cuenta", createAccount: "Crear una cuenta nueva",
+    hasAccount: "¿Ya tienes una cuenta? Inicia sesión", signOut: "Cerrar sesión", myTrips: "Mis viajes guardados",
+    destinationLabel: "Destino", startDateLabel: "Fecha de inicio", durationLabel: "Número de días",
+    budgetLabel: "Presupuesto", budgetLow: "Económico", budgetMedium: "Moderado", budgetHigh: "Cómodo",
+    interestsLabel: "Tus intereses", interestsPlaceholder: "Por ejemplo: historia, comida local, naturaleza",
+    generateTrip: "Crear itinerario", saveTrip: "Guardar viaje en mi cuenta",
+    configMissing: "Supabase no está configurado. Sigue los pasos de SUPABASE_SETUP.md.",
+    sdkMissing: "No se cargó la biblioteca de Supabase. Comprueba Internet y vuelve a cargar.",
+    fileProtocol: "Abre el sitio con un servidor local o alojamiento, no directamente desde index.html.",
+    invalidSupabaseConfig: "La configuración de Supabase no es válida:",
+    plannerFunctionMissing: "La función de planificación no está publicada. Sigue SUPABASE_SETUP.md.",
+    setupHelp: "Configurar cuentas y planificador IA",
+    signInRequired: "Inicia sesión para guardar viajes y usar el planificador.",
+    signupCheckEmail: "Confirma tu cuenta desde el correo electrónico y luego inicia sesión.",
+    authSuccess: "Has iniciado sesión.", signOutSuccess: "Has cerrado sesión.",
+    loadingTrips: "Cargando tus viajes...", tripsLoadFailed: "No se pudieron cargar los viajes.",
+    noTrips: "Todavía no tienes viajes guardados.", viewTrip: "Ver", deleteTrip: "Eliminar",
+    confirmDeleteTrip: "¿Eliminar este viaje?", tripDeleted: "Viaje eliminado.",
+    tripSaved: "Viaje guardado en tu cuenta.", generatingPlan: "Creando tu itinerario...",
+    savingTrip: "Guardando viaje...", plannerSignInRequired: "Inicia sesión para planificar y guardar viajes.",
+    tripDays: "días", dateNotSet: "Fecha no indicada", dayLabel: "Día",
+    invalidItinerary: "El itinerario no es válido. Inténtalo de nuevo.",
+    photosLoading: "Cargando imágenes...", photosLoadFailed: "No se pudieron cargar las imágenes de este lugar.",
+    recommendedDuration: "Duración recomendada: 2–3 horas",
+    seasonCheck: "Consulta el clima local y los horarios según la temporada.",
+    photoLabel: "Foto", photoCredit: "Fotos de Wikimedia Commons", openPhoto: "Abrir imagen",
+    chooseLanguage: "Elegir idioma", searchAria: "Buscar", searchLandmarksAria: "Buscar lugares", closeAria: "Cerrar",
+    authError: "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.",
+    planError: "No se pudo crear el itinerario. Inténtalo de nuevo.",
+    ancientWonder: "Maravilla antigua", historicMarket: "Mercado histórico", temple: "Templo faraónico",
+    royalNecropolis: "Necrópolis real", islandTemple: "Templo insular", coastalFortress: "Fortaleza costera",
+    modernMuseum: "Museo moderno", classicMuseum: "Museo clásico", from: "Desde", entry: "Entrada",
+    tickets: "Entradas", explorePlace: "Explorar",
+    pyramidsDesc: "La maravilla más antigua del mundo y un testimonio del genio del antiguo Egipto.",
+    khanDesc: "Un encantador laberinto de artesanía, cafés y rincones que conservan el espíritu del viejo El Cairo.",
+    karnakDesc: "El mayor complejo religioso de la antigüedad, rodeado de enormes columnas y jeroglíficos.",
+    valleyDesc: "Recorre el viaje de los faraones al más allá a través de tumbas reales ricamente pintadas.",
+    philaeDesc: "Templo dedicado a Isis, sobre las aguas del Nilo en un entorno sereno e inolvidable.",
+    qaitbayDesc: "Fortaleza mameluca en el puerto oriental de Alejandría, con vistas al Mediterráneo.",
+    gemDesc: "El mayor museo arqueológico del mundo, con tesoros de Egipto en una presentación contemporánea.",
+    museumDesc: "Tesoros de Tutankamón y objetos únicos en el corazón de la histórica plaza Tahrir.",
+    guideLabel: "Guía del visitante", guideTitle: "Antes de ir", bestTimeTitle: "Mejor época para visitar",
+    historyTitle: "Descripción e historia", visitorTipsTitle: "Consejo de visita",
+    bestTime: "La mejor temporada depende del destino; consulta el clima y la temporada local antes de reservar.", dressTitle: "Ropa adecuada",
+    dress: "Lleva ropa cómoda adecuada al clima local y agua y protección solar cuando sea necesario.", photoTitle: "Fotografía",
+    photo: "Las normas fotográficas varían en el interior. Pregunta antes de fotografiar.", transportTitle: "Cómo desplazarse",
+    transport: "Utiliza transporte local de confianza y reserva con antelación en temporada alta.",
+    quote: "Cada piedra cuenta una historia; cada camino conduce a un nuevo capítulo de la historia.",
+    currencyLabel: "Conversor de moneda", currencyTitle: "Elige tu moneda",
+    currencySearchPlaceholder: "Buscar país o moneda...",
+    pyramidsName: "Las Pirámides", khanName: "Jan el-Jalili", karnakName: "Templo de Karnak",
+    valleyName: "Valle de los Reyes y las Reinas", philaeName: "Templo de File", qaitbayName: "Ciudadela de Qaitbay",
+    gemName: "Gran Museo Egipcio", museumName: "Museo Egipcio de Tahrir",
+    giza: "Guiza", cairo: "El Cairo", luxor: "Luxor", aswan: "Asuán", alexandria: "Alejandría"
+  },
+  ru: {
+    documentTitle: "Путеводитель по миру — Памятники и культура",
+    brandTitle: "Путеводитель по миру",
+    eyebrow: "Путеводитель по всему миру", heroTitle: "Откройте мир<br>через его историю",
+    heroSubtitle: "От пирамид Египта до Великой Китайской стены — откройте памятники, сформировавшие наш мир.",
+    explore: "Исследовать достопримечательности", mustSee: "Обязательные места", discover: "Откройте мир", places: "мест",
+    searchPlaces: "Поиск стран и достопримечательностей...", searchCountries: "Поиск стран...", noCountryResults: "Страны по вашему запросу не найдены.", allCountries: "Все страны", selectCountry: "Выберите страну", ticketLabel: "Примерная цена билета", noResults: "Ничего не найдено.",
+    plannerButton: "План поездки", signInButton: "Войти", myAccount: "Мой аккаунт",
+    plannerKicker: "Планирование с Gemini", plannerTitle: "Умный планировщик поездок",
+    accountKicker: "Ваш аккаунт и поездки", accountTitle: "Войти", emailLabel: "Электронная почта",
+    passwordLabel: "Пароль", signUpButton: "Создать аккаунт", createAccount: "Создать новый аккаунт",
+    hasAccount: "Уже есть аккаунт? Войти", signOut: "Выйти", myTrips: "Мои сохраненные поездки",
+    destinationLabel: "Направление", startDateLabel: "Дата начала", durationLabel: "Количество дней",
+    budgetLabel: "Бюджет", budgetLow: "Экономный", budgetMedium: "Средний", budgetHigh: "Комфортный",
+    interestsLabel: "Ваши интересы", interestsPlaceholder: "Например: история, местная кухня, природа",
+    generateTrip: "Создать план поездки", saveTrip: "Сохранить поездку в аккаунте",
+    configMissing: "Supabase не настроен. Выполните инструкции из SUPABASE_SETUP.md.",
+    sdkMissing: "Не удалось загрузить библиотеку Supabase. Проверьте интернет и обновите страницу.",
+    fileProtocol: "Откройте сайт через локальный сервер или хостинг, а не напрямую из index.html.",
+    invalidSupabaseConfig: "Некорректная конфигурация Supabase:",
+    plannerFunctionMissing: "Функция планирования не опубликована. Выполните инструкции SUPABASE_SETUP.md.",
+    setupHelp: "Настроить аккаунты и ИИ-планировщик",
+    signInRequired: "Войдите, чтобы сохранять поездки и пользоваться планировщиком.",
+    signupCheckEmail: "Подтвердите аккаунт по электронной почте, затем войдите.",
+    authSuccess: "Вы вошли в систему.", signOutSuccess: "Вы вышли из системы.",
+    loadingTrips: "Загрузка поездок...", tripsLoadFailed: "Не удалось загрузить поездки.",
+    noTrips: "Сохраненных поездок пока нет.", viewTrip: "Открыть", deleteTrip: "Удалить",
+    confirmDeleteTrip: "Удалить эту поездку?", tripDeleted: "Поездка удалена.",
+    tripSaved: "Поездка сохранена в аккаунте.", generatingPlan: "Создание плана поездки...",
+    savingTrip: "Сохранение поездки...", plannerSignInRequired: "Войдите, чтобы планировать и сохранять поездки.",
+    tripDays: "дн.", dateNotSet: "Дата не указана", dayLabel: "День",
+    invalidItinerary: "План поездки некорректен. Попробуйте еще раз.",
+    photosLoading: "Загрузка изображений...", photosLoadFailed: "Не удалось загрузить фотографии этого места.",
+    recommendedDuration: "Рекомендуемое время: 2–3 часа",
+    seasonCheck: "Проверьте местную погоду и сезонный график работы.",
+    photoLabel: "Фото", photoCredit: "Фотографии с Wikimedia Commons", openPhoto: "Открыть изображение",
+    chooseLanguage: "Выбрать язык", searchAria: "Поиск", searchLandmarksAria: "Поиск достопримечательностей", closeAria: "Закрыть",
+    authError: "Не удалось войти. Проверьте данные и повторите попытку.",
+    planError: "Не удалось создать план поездки. Попробуйте еще раз.",
+    ancientWonder: "Древнее чудо", historicMarket: "Исторический рынок", temple: "Фараонов храм",
+    royalNecropolis: "Царский некрополь", islandTemple: "Островной храм", coastalFortress: "Прибрежная крепость",
+    modernMuseum: "Современный музей", classicMuseum: "Классический музей", from: "От", entry: "Вход",
+    tickets: "Билеты", explorePlace: "Исследовать",
+    pyramidsDesc: "Древнейшее чудо света и свидетельство гениальности древних египтян.",
+    khanDesc: "Удивительный лабиринт ремесел, кафе и уголков со духом старого Каира.",
+    karnakDesc: "Крупнейший древний религиозный комплекс с огромными колоннами и иероглифами.",
+    valleyDesc: "Исследуйте путь фараонов в загробный мир через богато расписанные царские гробницы.",
+    philaeDesc: "Храм богини Исиды на Ниле в спокойной и незабываемой обстановке.",
+    qaitbayDesc: "Мамлюкская крепость в восточной гавани Александрии у Средиземного моря.",
+    gemDesc: "Крупнейший археологический музей мира с сокровищами Египта в современном оформлении.",
+    museumDesc: "Сокровища Тутанхамона и редкие артефакты в сердце исторической площади Тахрир.",
+    guideLabel: "Гид для посетителей", guideTitle: "Перед поездкой", bestTimeTitle: "Лучшее время для посещения",
+    historyTitle: "Обзор и история", visitorTipsTitle: "Совет для посещения",
+    bestTime: "Лучший сезон зависит от места; перед поездкой проверьте местную погоду и туристический сезон.", dressTitle: "Одежда",
+    dress: "Выбирайте удобную одежду по погоде и при необходимости берите воду и защиту от солнца.", photoTitle: "Фотосъемка",
+    photo: "Внутри действуют свои правила съемки. Спросите разрешение перед фотографией.", transportTitle: "Передвижение",
+    transport: "Пользуйтесь надежным местным транспортом и заранее бронируйте популярные места.",
+    quote: "Каждый камень рассказывает историю, а каждый путь ведет к новой главе.",
+    currencyLabel: "Конвертер валют", currencyTitle: "Выберите валюту",
+    currencySearchPlaceholder: "Найти страну или валюту...",
+    pyramidsName: "Пирамиды Гизы", khanName: "Хан эль-Халили", karnakName: "Храм Карнака",
+    valleyName: "Долина царей и цариц", philaeName: "Храм Филе", qaitbayName: "Крепость Кайтбей",
+    gemName: "Большой Египетский музей", museumName: "Египетский музей на площади Тахрир",
+    giza: "Гиза", cairo: "Каир", luxor: "Луксор", aswan: "Асуан", alexandria: "Александрия"
+  },
+  zh: {
+    documentTitle: "世界旅行指南 — 地标与文化",
+    brandTitle: "世界旅行指南",
+    eyebrow: "世界旅行指南", heroTitle: "探索世界<br>走进历史文明",
+    heroSubtitle: "从埃及金字塔到中国长城，探索塑造世界历史的著名地标。",
+    explore: "探索景点", mustSee: "必游目的地", discover: "探索世界", places: "个景点",
+    searchPlaces: "搜索国家或景点...", searchCountries: "搜索国家...", noCountryResults: "没有找到匹配的国家。", allCountries: "所有国家", selectCountry: "选择国家", ticketLabel: "门票参考价", noResults: "没有找到匹配的景点。",
+    plannerButton: "行程规划", signInButton: "登录", myAccount: "我的账户",
+    plannerKicker: "使用 Gemini 规划行程", plannerTitle: "智能旅行规划",
+    accountKicker: "您的账户与行程", accountTitle: "登录", emailLabel: "电子邮箱",
+    passwordLabel: "密码", signUpButton: "创建账户", createAccount: "创建新账户",
+    hasAccount: "已有账户？登录", signOut: "退出登录", myTrips: "我保存的行程",
+    destinationLabel: "目的地", startDateLabel: "出发日期", durationLabel: "旅行天数",
+    budgetLabel: "预算", budgetLow: "经济", budgetMedium: "适中", budgetHigh: "舒适",
+    interestsLabel: "您的兴趣", interestsPlaceholder: "例如：历史、当地美食、自然风光",
+    generateTrip: "生成行程计划", saveTrip: "将行程保存到账户",
+    configMissing: "尚未配置 Supabase。请按照 SUPABASE_SETUP.md 完成设置。",
+    sdkMissing: "无法加载 Supabase 库。请检查网络连接并刷新页面。",
+    fileProtocol: "请通过本地服务器或网站托管打开页面，不要直接打开 index.html。",
+    invalidSupabaseConfig: "Supabase 配置无效：",
+    plannerFunctionMissing: "行程规划函数尚未部署。请按照 SUPABASE_SETUP.md 操作。",
+    setupHelp: "设置账户和 AI 行程规划",
+    signInRequired: "请先登录以保存行程并使用规划工具。",
+    signupCheckEmail: "请查看电子邮箱并确认账户，然后登录。",
+    authSuccess: "登录成功。", signOutSuccess: "已退出登录。",
+    loadingTrips: "正在加载行程...", tripsLoadFailed: "无法加载行程。",
+    noTrips: "尚无已保存的行程。", viewTrip: "查看", deleteTrip: "删除",
+    confirmDeleteTrip: "确定删除此行程吗？", tripDeleted: "行程已删除。",
+    tripSaved: "行程已保存到账户。", generatingPlan: "正在生成行程计划...",
+    savingTrip: "正在保存行程...", plannerSignInRequired: "请先登录以规划并保存行程。",
+    tripDays: "天", dateNotSet: "未设置日期", dayLabel: "第",
+    invalidItinerary: "行程计划无效，请重试。",
+    photosLoading: "正在加载图片...", photosLoadFailed: "无法加载此景点的图片。",
+    recommendedDuration: "建议游览：2–3小时",
+    seasonCheck: "请查看当地天气和景点季节性开放时间。",
+    photoLabel: "照片", photoCredit: "图片来自 Wikimedia Commons", openPhoto: "打开图片",
+    chooseLanguage: "选择语言", searchAria: "搜索", searchLandmarksAria: "搜索景点", closeAria: "关闭",
+    authError: "登录失败，请检查信息后重试。",
+    planError: "无法生成行程计划，请重试。",
+    ancientWonder: "古代奇迹", historicMarket: "历史集市", temple: "法老神庙",
+    royalNecropolis: "皇家墓地", islandTemple: "岛屿神庙", coastalFortress: "海岸堡垒",
+    modernMuseum: "现代博物馆", classicMuseum: "经典博物馆", from: "起价", entry: "入场",
+    tickets: "门票", explorePlace: "探索",
+    pyramidsDesc: "世界最古老的奇迹之一，见证古埃及文明的卓越智慧。",
+    khanDesc: "迷人的手工艺品、咖啡馆和街巷，处处流淌着老开罗的气息。",
+    karnakDesc: "古代最大的宗教建筑群，矗立着宏伟的圆柱和象形文字。",
+    valleyDesc: "穿行于色彩丰富的皇家陵墓，探索法老通往来世的旅程。",
+    philaeDesc: "供奉伊西斯女神的神庙，坐落于尼罗河水中，宁静而难忘。",
+    qaitbayDesc: "位于亚历山大东港的马穆鲁克堡垒，可俯瞰地中海。",
+    gemDesc: "世界最大的考古博物馆，以现代方式集中展示埃及珍宝。",
+    museumDesc: "图坦卡蒙珍宝与稀有文物汇聚于历史悠久的解放广场。",
+    guideLabel: "游客指南", guideTitle: "出发前须知", bestTimeTitle: "最佳旅行时间",
+    historyTitle: "简介与历史", visitorTipsTitle: "游览提示",
+    bestTime: "最佳季节因目的地而异，出行前请查看当地天气和旅游季节。", dressTitle: "着装建议",
+    dress: "根据当地天气穿着舒适衣物，并按需携带饮用水和防晒用品。", photoTitle: "摄影须知",
+    photo: "馆内摄影规定不同，请先询问；商业摄影需获得许可。", transportTitle: "出行方式",
+    transport: "选择可靠的当地交通方式，并在旺季提前预订热门景点。",
+    quote: "每一块石头都在讲述故事，每条道路都通向历史的新篇章。",
+    currencyLabel: "货币换算", currencyTitle: "选择货币",
+    currencySearchPlaceholder: "搜索国家或货币...",
+    pyramidsName: "吉萨金字塔", khanName: "汗·哈利利市场", karnakName: "卡尔纳克神庙",
+    valleyName: "帝王谷与王后谷", philaeName: "菲莱神庙", qaitbayName: "盖特拜堡",
+    gemName: "大埃及博物馆", museumName: "解放广场埃及博物馆",
+    giza: "吉萨", cairo: "开罗", luxor: "卢克索", aswan: "阿斯旺", alexandria: "亚历山大"
+  }
+};
+
+const addedLanguageTranslations = {
+  fr: {
+    documentTitle: "Votre guide du monde — Monuments et cultures",
+    brandTitle: "Votre guide du monde",
+    eyebrow: "Votre guide pour découvrir le monde", heroTitle: "Découvrez le monde<br>à travers son histoire",
+    heroSubtitle: "Des pyramides d’Égypte à la Grande Muraille de Chine, découvrez les sites qui ont marqué l’histoire.",
+    explore: "Explorer les sites", mustSee: "Destinations incontournables", discover: "Découvrez les monuments du monde",
+    places: "sites", searchPlaces: "Rechercher un pays ou un monument...", searchCountries: "Rechercher un pays...", noCountryResults: "Aucun pays ne correspond à la recherche.", allCountries: "Tous les pays",
+    selectCountry: "Choisir un pays", ticketLabel: "Prix estimé du billet", noResults: "Aucun monument ne correspond à votre recherche.",
+    plannerButton: "Organiser un voyage", signInButton: "Se connecter", myAccount: "Mon compte",
+    plannerKicker: "Planifiez avec Gemini", plannerTitle: "Organisateur de voyage IA",
+    accountKicker: "Votre compte et vos voyages", accountTitle: "Se connecter", emailLabel: "Adresse e-mail",
+    passwordLabel: "Mot de passe", signUpButton: "Créer un compte", createAccount: "Créer un nouveau compte",
+    hasAccount: "Vous avez déjà un compte ? Connectez-vous", signOut: "Se déconnecter", myTrips: "Mes voyages enregistrés",
+    destinationLabel: "Destination", startDateLabel: "Date de départ", durationLabel: "Nombre de jours",
+    budgetLabel: "Budget", budgetLow: "Économique", budgetMedium: "Modéré", budgetHigh: "Confortable",
+    interestsLabel: "Vos centres d’intérêt", interestsPlaceholder: "Ex. : histoire, cuisine locale, nature",
+    generateTrip: "Créer l’itinéraire", saveTrip: "Enregistrer dans mon compte",
+    configMissing: "Supabase n’est pas configuré. Suivez les étapes du fichier SUPABASE_SETUP.md.",
+    sdkMissing: "La bibliothèque Supabase n’a pas pu être chargée. Vérifiez votre connexion puis actualisez la page.",
+    fileProtocol: "Ouvrez le site depuis un serveur local ou un hébergement, et non directement depuis index.html.",
+    invalidSupabaseConfig: "La configuration Supabase est invalide :",
+    plannerFunctionMissing: "La fonction de planification n’est pas déployée. Suivez SUPABASE_SETUP.md.",
+    setupHelp: "Configurer les comptes et l’assistant IA", signInRequired: "Connectez-vous pour enregistrer vos voyages et utiliser le planificateur.",
+    signupCheckEmail: "Vérifiez votre e-mail pour confirmer votre compte, puis connectez-vous.",
+    authSuccess: "Vous êtes connecté.", signOutSuccess: "Vous êtes déconnecté.",
+    loadingTrips: "Chargement de vos voyages...", tripsLoadFailed: "Impossible de charger les voyages.",
+    noTrips: "Aucun voyage enregistré pour le moment.", viewTrip: "Voir", deleteTrip: "Supprimer",
+    confirmDeleteTrip: "Supprimer ce voyage ?", tripDeleted: "Voyage supprimé.",
+    tripSaved: "Voyage enregistré dans votre compte.", generatingPlan: "Création de votre itinéraire...",
+    savingTrip: "Enregistrement du voyage...", plannerSignInRequired: "Connectez-vous pour planifier et enregistrer vos voyages.",
+    tripDays: "jours", dateNotSet: "Date non définie", dayLabel: "Jour",
+    invalidItinerary: "L’itinéraire généré est invalide. Veuillez réessayer.",
+    photosLoading: "Chargement des photos...", photosLoadFailed: "Impossible de charger les photos de ce site.",
+    recommendedDuration: "Durée conseillée : 2 à 3 heures",
+    seasonCheck: "Vérifiez la météo locale et les horaires saisonniers.",
+    photoLabel: "Photo", photoCredit: "Photos de Wikimedia Commons", openPhoto: "Ouvrir l’image",
+    chooseLanguage: "Choisir la langue", searchAria: "Rechercher", searchLandmarksAria: "Rechercher des monuments", closeAria: "Fermer",
+    authError: "Connexion impossible. Vérifiez vos informations et réessayez.",
+    planError: "Impossible de créer l’itinéraire. Veuillez réessayer.",
+    ancientWonder: "Merveille antique", historicMarket: "Marché historique", temple: "Temple pharaonique",
+    royalNecropolis: "Nécropole royale", islandTemple: "Temple insulaire", coastalFortress: "Forteresse côtière",
+    modernMuseum: "Musée moderne", classicMuseum: "Musée classique", from: "À partir de", entry: "Entrée",
+    tickets: "Billets", explorePlace: "Explorer", pyramidsName: "Pyramides de Gizeh",
+    khanName: "Khan el-Khalili", karnakName: "Temple de Karnak", valleyName: "Vallée des Rois et des Reines",
+    philaeName: "Temple de Philae", qaitbayName: "Citadelle de Qaitbay",
+    gemName: "Grand Musée égyptien", museumName: "Musée égyptien du Caire",
+    pyramidsDesc: "Les pyramides de Gizeh témoignent du génie de l’Égypte ancienne.",
+    khanDesc: "Un dédale animé d’artisanat, de cafés et de ruelles au cœur du vieux Caire.",
+    karnakDesc: "Le vaste complexe religieux de l’Antiquité, célèbre pour ses colonnes et ses hiéroglyphes.",
+    valleyDesc: "Découvrez les tombeaux royaux richement décorés des pharaons.",
+    philaeDesc: "Un temple dédié à Isis, posé sur les eaux du Nil dans un cadre paisible.",
+    qaitbayDesc: "Une forteresse mamelouke sur le port d’Alexandrie, face à la Méditerranée.",
+    gemDesc: "Un musée moderne consacré aux trésors de l’Égypte ancienne, près des pyramides.",
+    museumDesc: "Des trésors de Toutânkhamon et des antiquités au cœur du Caire historique.",
+    guideLabel: "Guide de visite", guideTitle: "Avant de partir", bestTimeTitle: "Meilleure période",
+    historyTitle: "Présentation et histoire", visitorTipsTitle: "Conseil de visite",
+    bestTime: "La meilleure saison dépend de la destination ; vérifiez la météo avant de réserver.",
+    dressTitle: "Tenue conseillée", dress: "Portez des vêtements confortables adaptés à la météo et prévoyez de l’eau et une protection solaire.",
+    photoTitle: "Photographie", photo: "Les règles de photographie varient selon les lieux. Demandez l’autorisation avant de prendre des photos.",
+    transportTitle: "Se déplacer", transport: "Privilégiez les transports locaux fiables et réservez à l’avance en haute saison.",
+    quote: "Chaque pierre raconte une histoire ; chaque chemin ouvre un nouveau chapitre.",
+    currencyLabel: "Convertisseur de devises", currencyTitle: "Choisissez votre devise",
+    currencySearchPlaceholder: "Rechercher un pays ou une devise...",
+    giza: "Gizeh", cairo: "Le Caire", luxor: "Louxor", aswan: "Assouan", alexandria: "Alexandrie"
+  },
+  ja: {
+    documentTitle: "世界旅行ガイド — 名所と文化",
+    brandTitle: "世界旅行ガイド",
+    eyebrow: "世界を巡る旅のガイド", heroTitle: "世界を発見しよう<br>歴史と文化をたどって",
+    heroSubtitle: "エジプトのピラミッドから万里の長城まで、世界の歴史を彩る名所を紹介します。",
+    explore: "名所を見る", mustSee: "必見の旅行先", discover: "世界の名所を見つけよう",
+    places: "件の名所", searchPlaces: "国や名所を検索...", searchCountries: "国を検索...", noCountryResults: "一致する国が見つかりません。", allCountries: "すべての国",
+    selectCountry: "国を選択", ticketLabel: "入場料の目安", noResults: "検索条件に一致する名所はありません。",
+    plannerButton: "旅行を計画", signInButton: "ログイン", myAccount: "アカウント",
+    plannerKicker: "Geminiで旅行を計画", plannerTitle: "AI旅行プランナー",
+    accountKicker: "アカウントと旅行", accountTitle: "ログイン", emailLabel: "メールアドレス",
+    passwordLabel: "パスワード", signUpButton: "アカウントを作成", createAccount: "新しいアカウントを作成",
+    hasAccount: "アカウントをお持ちですか？ログイン", signOut: "ログアウト", myTrips: "保存した旅行",
+    destinationLabel: "目的地", startDateLabel: "出発日", durationLabel: "旅行日数",
+    budgetLabel: "予算", budgetLow: "節約", budgetMedium: "標準", budgetHigh: "ゆったり",
+    interestsLabel: "興味・関心", interestsPlaceholder: "例：歴史、郷土料理、自然",
+    generateTrip: "旅行プランを作成", saveTrip: "アカウントに保存",
+    configMissing: "Supabase が設定されていません。SUPABASE_SETUP.md の手順に従ってください。",
+    sdkMissing: "Supabase ライブラリを読み込めませんでした。接続を確認してページを再読み込みしてください。",
+    fileProtocol: "index.html を直接開かず、ローカルサーバーまたはホスティングから開いてください。",
+    invalidSupabaseConfig: "Supabase の設定が無効です：",
+    plannerFunctionMissing: "旅行プラン機能がデプロイされていません。SUPABASE_SETUP.md を確認してください。",
+    setupHelp: "アカウントとAIプランナーを設定", signInRequired: "旅行を保存してプランナーを使うにはログインしてください。",
+    signupCheckEmail: "メールを確認してアカウントを認証してからログインしてください。",
+    authSuccess: "ログインしました。", signOutSuccess: "ログアウトしました。",
+    loadingTrips: "旅行を読み込み中...", tripsLoadFailed: "旅行を読み込めませんでした。",
+    noTrips: "保存された旅行はまだありません。", viewTrip: "表示", deleteTrip: "削除",
+    confirmDeleteTrip: "この旅行を削除しますか？", tripDeleted: "旅行を削除しました。",
+    tripSaved: "旅行をアカウントに保存しました。", generatingPlan: "旅行プランを作成中...",
+    savingTrip: "旅行を保存中...", plannerSignInRequired: "旅行の計画と保存にはログインしてください。",
+    tripDays: "日間", dateNotSet: "日付未設定", dayLabel: "日目",
+    invalidItinerary: "旅行プランが正しくありません。もう一度お試しください。",
+    photosLoading: "写真を読み込み中...", photosLoadFailed: "この名所の写真を読み込めませんでした。",
+    recommendedDuration: "見学の目安：2～3時間",
+    seasonCheck: "現地の天気と季節ごとの開館時間をご確認ください。",
+    photoLabel: "写真", photoCredit: "Wikimedia Commons の写真", openPhoto: "画像を開く",
+    chooseLanguage: "言語を選択", searchAria: "検索", searchLandmarksAria: "名所を検索", closeAria: "閉じる",
+    authError: "ログインできません。入力内容を確認して再度お試しください。",
+    planError: "旅行プランを作成できませんでした。もう一度お試しください。",
+    ancientWonder: "古代の驚異", historicMarket: "歴史ある市場", temple: "古代エジプトの神殿",
+    royalNecropolis: "王家の墓地", islandTemple: "島の神殿", coastalFortress: "海岸の要塞",
+    modernMuseum: "近代的な博物館", classicMuseum: "歴史博物館", from: "料金", entry: "入場",
+    tickets: "チケット", explorePlace: "見る", pyramidsName: "ギザのピラミッド",
+    khanName: "ハン・ハリーリ市場", karnakName: "カルナック神殿", valleyName: "王家の谷と王妃の谷",
+    philaeName: "フィラエ神殿", qaitbayName: "カーイト・ベイ要塞",
+    gemName: "大エジプト博物館", museumName: "カイロ・エジプト博物館",
+    pyramidsDesc: "ギザのピラミッドは古代エジプト文明の偉大さを今に伝えています。",
+    khanDesc: "旧カイロの雰囲気が残る、工芸品やカフェが並ぶ活気ある市場です。",
+    karnakDesc: "巨大な列柱と碑文で知られる、古代最大級の宗教建築群です。",
+    valleyDesc: "色鮮やかな装飾が残る王家の墓を訪ね、ファラオの歴史に触れましょう。",
+    philaeDesc: "ナイル川の島に建つ、女神イシスを祀った美しい神殿です。",
+    qaitbayDesc: "地中海を望むアレクサンドリア港のマムルーク朝時代の要塞です。",
+    gemDesc: "ピラミッド近くにある、古代エジプトの至宝を展示する現代的な博物館です。",
+    museumDesc: "歴史あるタハリール広場の博物館で、ツタンカーメンの財宝などを鑑賞できます。",
+    guideLabel: "旅行ガイド", guideTitle: "出発前に", bestTimeTitle: "おすすめの時期",
+    historyTitle: "概要と歴史", visitorTipsTitle: "見学のヒント",
+    bestTime: "おすすめの時期は目的地によって異なります。予約前に現地の天候をご確認ください。",
+    dressTitle: "服装", dress: "天候に合った動きやすい服装を選び、必要に応じて水や日よけを用意しましょう。",
+    photoTitle: "写真撮影", photo: "施設内の撮影ルールをご確認ください。撮影前に許可をお尋ねください。",
+    transportTitle: "交通", transport: "信頼できる現地交通を利用し、繁忙期は早めに予約しましょう。",
+    quote: "一つ一つの石が物語を語り、道の先には歴史の新たな一章が待っています。",
+    currencyLabel: "通貨換算", currencyTitle: "通貨を選択",
+    currencySearchPlaceholder: "国または通貨を検索...",
+    giza: "ギザ", cairo: "カイロ", luxor: "ルクソール", aswan: "アスワン", alexandria: "アレクサンドリア"
+  },
+  ko: {
+    documentTitle: "세계 여행 가이드 — 명소와 문화",
+    brandTitle: "세계 여행 가이드",
+    eyebrow: "세계를 발견하는 여행 안내", heroTitle: "세계의 역사와<br>문화를 만나보세요",
+    heroSubtitle: "이집트 피라미드부터 만리장성까지, 세계의 역사를 만든 명소를 만나보세요.",
+    explore: "명소 둘러보기", mustSee: "꼭 가봐야 할 여행지", discover: "세계의 명소를 만나보세요",
+    places: "개 명소", searchPlaces: "국가 또는 명소 검색...", searchCountries: "국가 검색...", noCountryResults: "검색과 일치하는 국가가 없습니다.", allCountries: "모든 국가",
+    selectCountry: "국가 선택", ticketLabel: "예상 입장료", noResults: "검색 결과와 일치하는 명소가 없습니다.",
+    plannerButton: "여행 계획", signInButton: "로그인", myAccount: "내 계정",
+    plannerKicker: "Gemini로 여행 계획하기", plannerTitle: "AI 여행 플래너",
+    accountKicker: "계정 및 여행", accountTitle: "로그인", emailLabel: "이메일 주소",
+    passwordLabel: "비밀번호", signUpButton: "계정 만들기", createAccount: "새 계정 만들기",
+    hasAccount: "이미 계정이 있나요? 로그인", signOut: "로그아웃", myTrips: "저장한 여행",
+    destinationLabel: "여행지", startDateLabel: "출발 날짜", durationLabel: "여행 일수",
+    budgetLabel: "예산", budgetLow: "절약형", budgetMedium: "보통", budgetHigh: "여유로운",
+    interestsLabel: "관심사", interestsPlaceholder: "예: 역사, 현지 음식, 자연",
+    generateTrip: "여행 일정 만들기", saveTrip: "내 계정에 저장",
+    configMissing: "Supabase가 설정되지 않았습니다. SUPABASE_SETUP.md의 안내를 따르세요.",
+    sdkMissing: "Supabase 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로고침하세요.",
+    fileProtocol: "index.html 파일을 직접 열지 말고 로컬 서버나 호스팅을 통해 사이트를 여세요.",
+    invalidSupabaseConfig: "Supabase 설정이 올바르지 않습니다:",
+    plannerFunctionMissing: "여행 플래너 함수가 배포되지 않았습니다. SUPABASE_SETUP.md를 확인하세요.",
+    setupHelp: "계정 및 AI 플래너 설정", signInRequired: "여행을 저장하고 플래너를 이용하려면 로그인하세요.",
+    signupCheckEmail: "이메일을 확인하여 계정을 인증한 다음 로그인하세요.",
+    authSuccess: "로그인되었습니다.", signOutSuccess: "로그아웃되었습니다.",
+    loadingTrips: "여행을 불러오는 중...", tripsLoadFailed: "여행을 불러오지 못했습니다.",
+    noTrips: "저장된 여행이 아직 없습니다.", viewTrip: "보기", deleteTrip: "삭제",
+    confirmDeleteTrip: "이 여행을 삭제할까요?", tripDeleted: "여행을 삭제했습니다.",
+    tripSaved: "여행을 계정에 저장했습니다.", generatingPlan: "여행 일정을 만드는 중...",
+    savingTrip: "여행 저장 중...", plannerSignInRequired: "여행을 계획하고 저장하려면 로그인하세요.",
+    tripDays: "일", dateNotSet: "날짜 미정", dayLabel: "일차",
+    invalidItinerary: "생성된 여행 일정이 올바르지 않습니다. 다시 시도하세요.",
+    photosLoading: "사진을 불러오는 중...", photosLoadFailed: "이 명소의 사진을 불러오지 못했습니다.",
+    recommendedDuration: "추천 관람 시간: 2~3시간",
+    seasonCheck: "현지 날씨와 계절별 운영 시간을 확인하세요.",
+    photoLabel: "사진", photoCredit: "Wikimedia Commons 사진", openPhoto: "이미지 열기",
+    chooseLanguage: "언어 선택", searchAria: "검색", searchLandmarksAria: "명소 검색", closeAria: "닫기",
+    authError: "로그인할 수 없습니다. 정보를 확인하고 다시 시도하세요.",
+    planError: "여행 일정을 만들 수 없습니다. 다시 시도하세요.",
+    ancientWonder: "고대의 불가사의", historicMarket: "역사적인 시장", temple: "고대 이집트 신전",
+    royalNecropolis: "왕실 묘역", islandTemple: "섬의 신전", coastalFortress: "해안 요새",
+    modernMuseum: "현대 박물관", classicMuseum: "역사 박물관", from: "요금", entry: "입장",
+    tickets: "입장권", explorePlace: "둘러보기", pyramidsName: "기자 피라미드",
+    khanName: "칸 엘칼릴리 시장", karnakName: "카르나크 신전", valleyName: "왕가의 계곡과 왕비의 계곡",
+    philaeName: "필레 신전", qaitbayName: "카이트베이 요새",
+    gemName: "대이집트박물관", museumName: "카이로 이집트 박물관",
+    pyramidsDesc: "기자 피라미드는 고대 이집트 문명의 위대함을 보여주는 대표적인 유적입니다.",
+    khanDesc: "옛 카이로의 정취와 공예품, 카페가 어우러진 활기찬 시장입니다.",
+    karnakDesc: "거대한 기둥과 상형문자로 유명한 고대 최대 규모의 종교 유적지입니다.",
+    valleyDesc: "화려한 벽화가 남아 있는 왕릉에서 파라오의 역사를 만나보세요.",
+    philaeDesc: "나일강의 섬에 자리한 이시스 여신의 아름다운 신전입니다.",
+    qaitbayDesc: "지중해를 바라보는 알렉산드리아 항구의 맘루크 시대 요새입니다.",
+    gemDesc: "피라미드 인근에서 고대 이집트의 보물을 만날 수 있는 현대 박물관입니다.",
+    museumDesc: "역사적인 타흐리르 광장에서 투탕카멘의 보물과 고대 유물을 만나보세요.",
+    guideLabel: "여행 안내", guideTitle: "출발 전에", bestTimeTitle: "방문하기 좋은 시기",
+    historyTitle: "개요와 역사", visitorTipsTitle: "방문 팁",
+    bestTime: "방문하기 좋은 시기는 여행지마다 다르니 예약 전에 현지 날씨를 확인하세요.",
+    dressTitle: "복장", dress: "날씨에 맞는 편안한 옷을 입고 필요하면 물과 자외선 차단 용품을 준비하세요.",
+    photoTitle: "사진 촬영", photo: "시설별 촬영 규정을 확인하고 사진을 찍기 전에 허가를 요청하세요.",
+    transportTitle: "교통", transport: "믿을 수 있는 현지 교통수단을 이용하고 성수기에는 미리 예약하세요.",
+    quote: "돌 하나하나가 이야기를 전하고, 길마다 역사의 새로운 장이 펼쳐집니다.",
+    currencyLabel: "환율 계산기", currencyTitle: "통화 선택",
+    currencySearchPlaceholder: "국가 또는 통화 검색...",
+    giza: "기자", cairo: "카이로", luxor: "룩소르", aswan: "아스완", alexandria: "알렉산드리아"
+  }
+};
+
+Object.entries(addedLanguageTranslations).forEach(([language, dictionary]) => {
+  translations[language] = { ...translations.en, ...dictionary };
+});
+
+const interactiveFeatureTranslations = {
+  ar: {
+    languageLabel: "لغة :",
+    moodKicker: "اختيار ذكي لرحلتك", moodTitle: "سافر حسب مزاجك",
+    moodIntro: "اختر مزاجك أو اكتب ما تبحث عنه لنقترح لك 3 معالم مناسبة.",
+    moodRelaxation: "هدوء واسترخاء", moodAdventure: "مغامرة وأدرينالين",
+    moodCulture: "تاريخ وثقافة", moodRomance: "رومانسية", moodFamily: "عائلي", moodBudget: "اقتصادي",
+    moodPromptLabel: "اكتب وصف رحلتك المثالية", moodPromptPlaceholder: "مثال: عايز مكان هادي ومش غالي",
+    moodSubmit: "اقترح لي", moodWelcomeSelected: "اختيارات تناسب مزاج {mood}:",
+    moodWelcomePrompt: "اختيارات مناسبة لما تبحث عنه:", moodNoResults: "لم نجد معالم مناسبة. جرّب كلمات مثل هادئ أو مغامرة أو اقتصادي.",
+    moodView: "اعرف أكتر", moodFallback: "رحلات ثقافية مقترحة لك:",
+    dupeTitle: "بديل أرخص", dupeMessage: "وفّر حوالي {percent}% مع {alternative} بدلًا من {landmark}. التوفير تقديري.",
+    dupeButton: "شاهد البديل", workDaysKicker: "خطط ميزانيتك",
+    workDaysTitle: "كم يوم عمل أحتاج للسفر؟",
+    workDaysHelp: "الحساب يعتمد على سعر التذكرة التقديري فقط، ولا يشمل السفر أو الإقامة. لا يتم حفظ بياناتك.",
+    monthlySalaryLabel: "راتبك الشهري", salaryCurrencyLabel: "العملة",
+    currencyEGP: "جنيه مصري (EGP)", currencySAR: "ريال سعودي (SAR)", currencyUSD: "دولار أمريكي (USD)",
+    salaryPlaceholder: "مثال: 15000", calculatorPrompt: "أدخل راتبك الشهري لعرض التقدير.",
+    calculatorInvalid: "أدخل راتبًا شهريًا صحيحًا أكبر من صفر.",
+    calculatorResult: "بتكلفة تذكرة تقديرية {cost}، تحتاج إلى نحو {days} يوم عمل. وإذا ادخرت 20% من راتبك، فستحتاج إلى {months} شهر.",
+    calculatorFree: "مجاني", calculatorDisclaimer: "تقدير تقريبي لسعر التذكرة فقط."
+  },
+  en: {
+    languageLabel: "Language:", moodKicker: "A smarter way to choose", moodTitle: "Travel by mood",
+    moodIntro: "Choose a mood or describe your ideal trip to get three matching landmarks.",
+    moodRelaxation: "Relaxation", moodAdventure: "Adventure", moodCulture: "History & culture",
+    moodRomance: "Romance", moodFamily: "Family", moodBudget: "Budget-friendly",
+    moodPromptLabel: "Describe your ideal trip", moodPromptPlaceholder: "For example: a quiet place that isn't expensive",
+    moodSubmit: "Find places", moodWelcomeSelected: "A few {mood} picks for you:",
+    moodWelcomePrompt: "Suggestions based on what you described:",
+    moodNoResults: "No matching landmarks found. Try words like quiet, adventure, or budget-friendly.",
+    moodView: "Learn more", moodFallback: "Cultural picks for you:",
+    dupeTitle: "A more affordable alternative",
+    dupeMessage: "Save around {percent}% with {alternative} instead of {landmark}. Savings are estimates.",
+    dupeButton: "View alternative", workDaysKicker: "Plan your budget",
+    workDaysTitle: "How many workdays to afford this visit?",
+    workDaysHelp: "Based on the estimated entry ticket only; travel and accommodation are excluded. Your data is not saved.",
+    monthlySalaryLabel: "Monthly salary", salaryCurrencyLabel: "Currency",
+    currencyEGP: "Egyptian pound (EGP)", currencySAR: "Saudi riyal (SAR)", currencyUSD: "US dollar (USD)",
+    salaryPlaceholder: "For example: 15000", calculatorPrompt: "Enter your monthly salary for an estimate.",
+    calculatorInvalid: "Enter a valid monthly salary greater than zero.",
+    calculatorResult: "At an estimated ticket cost of {cost}, you need about {days} workdays. Saving 20% of your salary each month would take {months} months.",
+    calculatorFree: "Free", calculatorDisclaimer: "Entry-ticket estimate only."
+  },
+  es: {
+    languageLabel: "Idioma:", moodKicker: "Una forma más inteligente de elegir", moodTitle: "Viaja según tu estado de ánimo",
+    moodIntro: "Elige un estado de ánimo o describe tu viaje ideal para recibir tres sugerencias.",
+    moodRelaxation: "Tranquilidad", moodAdventure: "Aventura", moodCulture: "Historia y cultura",
+    moodRomance: "Romántico", moodFamily: "Familiar", moodBudget: "Económico",
+    moodPromptLabel: "Describe tu viaje ideal", moodPromptPlaceholder: "Por ejemplo: un lugar tranquilo y económico",
+    moodSubmit: "Buscar lugares", moodWelcomeSelected: "Lugares para un viaje {mood}:",
+    moodWelcomePrompt: "Sugerencias según tu descripción:", moodNoResults: "No encontramos lugares adecuados. Prueba tranquilidad, aventura o económico.",
+    moodView: "Saber más", moodFallback: "Lugares culturales para ti:",
+    dupeTitle: "Una alternativa más económica",
+    dupeMessage: "Ahorra aproximadamente un {percent}% con {alternative} en lugar de {landmark}. Es una estimación.",
+    dupeButton: "Ver alternativa", workDaysKicker: "Planifica tu presupuesto",
+    workDaysTitle: "¿Cuántos días de trabajo necesitas?",
+    workDaysHelp: "Solo incluye la entrada estimada; no incluye viaje ni alojamiento. No guardamos tus datos.",
+    monthlySalaryLabel: "Salario mensual", salaryCurrencyLabel: "Moneda", currencyEGP: "Libra egipcia (EGP)",
+    currencySAR: "Riyal saudí (SAR)", currencyUSD: "Dólar estadounidense (USD)", salaryPlaceholder: "Ejemplo: 15000",
+    calculatorPrompt: "Introduce tu salario mensual para ver una estimación.", calculatorInvalid: "Introduce un salario válido mayor que cero.",
+    calculatorResult: "Con una entrada estimada de {cost}, necesitas unos {days} días laborables. Ahorrando el 20% mensual, necesitarías {months} meses.",
+    calculatorFree: "Gratis", calculatorDisclaimer: "Estimación solo de la entrada."
+  },
+  ru: {
+    languageLabel: "Язык:", moodKicker: "Умный выбор путешествия", moodTitle: "Путешествие по настроению",
+    moodIntro: "Выберите настроение или опишите поездку, чтобы получить три рекомендации.",
+    moodRelaxation: "Отдых", moodAdventure: "Приключения", moodCulture: "История и культура",
+    moodRomance: "Романтика", moodFamily: "Для семьи", moodBudget: "Недорого",
+    moodPromptLabel: "Опишите идеальную поездку", moodPromptPlaceholder: "Например: тихое и недорогое место",
+    moodSubmit: "Найти места", moodWelcomeSelected: "Идеи для настроения «{mood}»:",
+    moodWelcomePrompt: "Идеи по вашему описанию:", moodNoResults: "Подходящих мест не найдено. Попробуйте «тихо», «приключения» или «недорого».",
+    moodView: "Подробнее", moodFallback: "Культурные места для вас:",
+    dupeTitle: "Более доступная альтернатива",
+    dupeMessage: "Сэкономьте около {percent}% с «{alternative}» вместо «{landmark}». Экономия приблизительная.",
+    dupeButton: "Посмотреть альтернативу", workDaysKicker: "Планируйте бюджет",
+    workDaysTitle: "Сколько рабочих дней нужно на поездку?",
+    workDaysHelp: "Учитывается только примерная стоимость билета, без дороги и проживания. Данные не сохраняются.",
+    monthlySalaryLabel: "Зарплата в месяц", salaryCurrencyLabel: "Валюта", currencyEGP: "Египетский фунт (EGP)",
+    currencySAR: "Саудовский риял (SAR)", currencyUSD: "Доллар США (USD)", salaryPlaceholder: "Например: 15000",
+    calculatorPrompt: "Введите месячную зарплату для расчёта.", calculatorInvalid: "Введите зарплату больше нуля.",
+    calculatorResult: "При стоимости билета {cost} потребуется около {days} рабочих дней. При сбережении 20% зарплаты понадобится {months} мес.",
+    calculatorFree: "Бесплатно", calculatorDisclaimer: "Только примерная стоимость билета."
+  },
+  zh: {
+    languageLabel: "语言：", moodKicker: "更聪明地选择旅程", moodTitle: "按心情旅行",
+    moodIntro: "选择旅行心情或描述理想行程，为你推荐三个景点。",
+    moodRelaxation: "放松休闲", moodAdventure: "冒险刺激", moodCulture: "历史文化",
+    moodRomance: "浪漫之旅", moodFamily: "家庭出游", moodBudget: "经济实惠",
+    moodPromptLabel: "描述理想的旅行", moodPromptPlaceholder: "例如：安静又实惠的地方",
+    moodSubmit: "推荐景点", moodWelcomeSelected: "适合“{mood}”的景点：",
+    moodWelcomePrompt: "根据你的描述推荐：", moodNoResults: "没有找到合适的景点。试试“安静”“冒险”或“实惠”。",
+    moodView: "了解更多", moodFallback: "为你推荐的文化景点：",
+    dupeTitle: "更实惠的替代景点", dupeMessage: "选择{alternative}而不是{landmark}，预计可节省约{percent}%。仅供参考。",
+    dupeButton: "查看替代景点", workDaysKicker: "规划预算", workDaysTitle: "需要工作多少天才能旅行？",
+    workDaysHelp: "仅按预计门票计算，不含交通和住宿。不会保存你的数据。", monthlySalaryLabel: "月薪",
+    salaryCurrencyLabel: "货币", currencyEGP: "埃及镑 (EGP)", currencySAR: "沙特里亚尔 (SAR)", currencyUSD: "美元 (USD)",
+    salaryPlaceholder: "例如：15000", calculatorPrompt: "输入月薪以查看估算。", calculatorInvalid: "请输入大于零的有效月薪。",
+    calculatorResult: "预计门票费用为{cost}，约需工作{days}天。每月存下工资的20%，需要{months}个月。",
+    calculatorFree: "免费", calculatorDisclaimer: "仅为门票估算。"
+  },
+  fr: {
+    languageLabel: "Langue :", moodKicker: "Choisir plus intelligemment", moodTitle: "Voyagez selon votre humeur",
+    moodIntro: "Choisissez une humeur ou décrivez votre voyage idéal pour recevoir trois suggestions.",
+    moodRelaxation: "Calme et détente", moodAdventure: "Aventure", moodCulture: "Histoire et culture",
+    moodRomance: "Romantique", moodFamily: "En famille", moodBudget: "Petit budget",
+    moodPromptLabel: "Décrivez votre voyage idéal", moodPromptPlaceholder: "Par exemple : un endroit calme et abordable",
+    moodSubmit: "Trouver des lieux", moodWelcomeSelected: "Quelques idées pour une humeur {mood} :",
+    moodWelcomePrompt: "Suggestions selon votre description :", moodNoResults: "Aucun lieu correspondant. Essayez calme, aventure ou petit budget.",
+    moodView: "En savoir plus", moodFallback: "Suggestions culturelles :",
+    dupeTitle: "Une alternative plus abordable",
+    dupeMessage: "Économisez environ {percent}% avec {alternative} au lieu de {landmark}. Estimation indicative.",
+    dupeButton: "Voir l’alternative", workDaysKicker: "Planifiez votre budget",
+    workDaysTitle: "Combien de jours de travail pour voyager ?",
+    workDaysHelp: "Le calcul porte uniquement sur le billet estimé, hors transport et hébergement. Vos données ne sont pas enregistrées.",
+    monthlySalaryLabel: "Salaire mensuel", salaryCurrencyLabel: "Devise", currencyEGP: "Livre égyptienne (EGP)",
+    currencySAR: "Riyal saoudien (SAR)", currencyUSD: "Dollar américain (USD)", salaryPlaceholder: "Exemple : 15000",
+    calculatorPrompt: "Saisissez votre salaire mensuel pour une estimation.", calculatorInvalid: "Saisissez un salaire valide supérieur à zéro.",
+    calculatorResult: "Pour un billet estimé à {cost}, comptez environ {days} jours de travail. En épargnant 20%, il faudrait {months} mois.",
+    calculatorFree: "Gratuit", calculatorDisclaimer: "Estimation du billet uniquement."
+  },
+  ja: {
+    languageLabel: "言語：", moodKicker: "気分に合わせて賢く選ぶ", moodTitle: "気分で旅先を選ぼう",
+    moodIntro: "気分を選ぶか理想の旅を入力すると、おすすめの名所を3か所紹介します。",
+    moodRelaxation: "癒やし・リラックス", moodAdventure: "冒険", moodCulture: "歴史・文化",
+    moodRomance: "ロマンチック", moodFamily: "家族旅行", moodBudget: "お手頃",
+    moodPromptLabel: "理想の旅を入力", moodPromptPlaceholder: "例：静かで費用を抑えられる場所",
+    moodSubmit: "名所を探す", moodWelcomeSelected: "「{mood}」におすすめの名所：",
+    moodWelcomePrompt: "入力内容に合わせたおすすめ：", moodNoResults: "条件に合う名所が見つかりません。「静か」「冒険」「お手頃」などをお試しください。",
+    moodView: "詳しく見る", moodFallback: "おすすめの文化スポット：",
+    dupeTitle: "お手頃な代替スポット", dupeMessage: "{landmark}の代わりに{alternative}を訪れると、約{percent}%節約できます（目安）。",
+    dupeButton: "代替スポットを見る", workDaysKicker: "予算を計画",
+    workDaysTitle: "旅行には何日分の勤務が必要？",
+    workDaysHelp: "推定入場料のみで計算し、交通費や宿泊費は含みません。入力内容は保存されません。",
+    monthlySalaryLabel: "月収", salaryCurrencyLabel: "通貨", currencyEGP: "エジプト・ポンド (EGP)",
+    currencySAR: "サウジ・リヤル (SAR)", currencyUSD: "米ドル (USD)", salaryPlaceholder: "例：15000",
+    calculatorPrompt: "月収を入力すると目安を計算します。", calculatorInvalid: "0より大きい有効な月収を入力してください。",
+    calculatorResult: "推定チケット料金は{cost}です。約{days}日分の勤務が必要です。月収の20%を貯める場合、{months}か月かかります。",
+    calculatorFree: "無料", calculatorDisclaimer: "入場料のみの目安です。"
+  },
+  ko: {
+    languageLabel: "언어:", moodKicker: "더 스마트한 여행 선택", moodTitle: "기분에 맞는 여행",
+    moodIntro: "여행 기분을 선택하거나 원하는 여행을 입력하면 명소 세 곳을 추천합니다.",
+    moodRelaxation: "휴식과 여유", moodAdventure: "모험", moodCulture: "역사와 문화",
+    moodRomance: "로맨틱", moodFamily: "가족 여행", moodBudget: "가성비",
+    moodPromptLabel: "원하는 여행을 설명해 주세요", moodPromptPlaceholder: "예: 조용하고 저렴한 곳",
+    moodSubmit: "명소 추천", moodWelcomeSelected: "{mood} 여행에 어울리는 명소:",
+    moodWelcomePrompt: "입력한 내용에 맞춘 추천:", moodNoResults: "조건에 맞는 명소가 없습니다. 조용한 곳, 모험, 가성비 등을 입력해 보세요.",
+    moodView: "자세히 보기", moodFallback: "추천 문화 명소:",
+    dupeTitle: "더 저렴한 대안", dupeMessage: "{landmark} 대신 {alternative}을(를) 방문하면 약 {percent}% 절약할 수 있습니다. 예상치입니다.",
+    dupeButton: "대안 보기", workDaysKicker: "예산 계획",
+    workDaysTitle: "여행 비용을 마련하려면 며칠 일해야 할까요?",
+    workDaysHelp: "예상 입장권 가격만 계산하며 교통과 숙박은 포함되지 않습니다. 입력한 정보는 저장되지 않습니다.",
+    monthlySalaryLabel: "월급", salaryCurrencyLabel: "통화", currencyEGP: "이집트 파운드 (EGP)",
+    currencySAR: "사우디 리얄 (SAR)", currencyUSD: "미국 달러 (USD)", salaryPlaceholder: "예: 15000",
+    calculatorPrompt: "월급을 입력하면 예상 금액을 계산합니다.", calculatorInvalid: "0보다 큰 올바른 월급을 입력하세요.",
+    calculatorResult: "예상 입장권 가격은 {cost}이며 약 {days}일 일해야 합니다. 월급의 20%를 저축하면 {months}개월이 필요합니다.",
+    calculatorFree: "무료", calculatorDisclaimer: "입장권 가격만 추정합니다."
+  }
+};
+Object.entries(interactiveFeatureTranslations).forEach(([language, dictionary]) => {
+  Object.assign(translations[language], dictionary);
+});
+
+const experienceUiTranslations = {
+  ar: {
+    themeLabel: "الوضع", themeLight: "فاتح", themeNight: "ليلي", themePitchDark: "مظلم تمامًا",
+    themeToggleAria: "تغيير وضع الإضاءة",
+    dayViewLabel: "النهار", nightViewLabel: "الليل",
+    scaleKicker: "شاهد الحجم الحقيقي", scaleTitle: "قارن الحجم",
+    scaleDescription: "ابحث بين 50 عنصرًا أو اختر أحدها لمقارنة الأحجام بمقياس نسبي.",
+    scaleReferencesLabel: "عناصر المقارنة",
+    scaleSearchPlaceholder: "ابحث عن اسم أو تصنيف...",
+    scaleSearchClear: "مسح",
+    scaleNoResults: "لا توجد عناصر مطابقة. امسح البحث لعرض العناصر كلها.",
+    scaleHuman: "إنسان بالغ", scaleGiraffe: "زرافة بالغة", scaleAirplane: "بوينج 747",
+    scaleLiberty: "تمثال الحرية", scaleBurj: "برج خليفة",
+    scaleDataUnavailable: "لا تتوفر أبعاد موثوقة لهذا المعلم.",
+    scaleLandmarkLabel: "المعلم", scaleReferenceLabel: "العنصر المرجعي",
+    scaleHeight: "الارتفاع", scaleLength: "الطول", scaleWidth: "العرض", scaleFeet: "قدم",
+    scaleGreaterThan: "قياس {landmark} يساوي {ratio} مرة قياس {reference}.",
+    scaleFractionOf: "قياس {landmark} يساوي {ratio} من قياس {reference}.",
+    scaleTaller: "{landmark} أطول من {reference} بـ {ratio} مرة.",
+    scaleFraction: "يعادل {landmark} نسبة {ratio} من ارتفاع {reference}.",
+    scaleApproximate: "بعض أبعاد المعالم تقديرية؛ راجع المصدر الرسمي قبل الاعتماد عليها.",
+    povKicker: "تجوّل من منزلك", povTitle: "جولة مباشرة ولقطات POV",
+    povSound: "تشغيل الصوت", povMute: "كتم الصوت", povFullscreen: "ملء الشاشة",
+    povYoutube: "مشاهدة الجولة على يوتيوب", povUnavailable: "لا يتوفر فيديو مضمّن موثّق لهذا المعلم بعد. يمكنك البحث عن جولة مشي على يوتيوب.",
+    popCultureKicker: "ظهرت في الثقافة الشعبية", popCultureTitle: "أفلام وألعاب ارتبطت بالمكان",
+    popCultureMovie: "فيلم", popCultureGame: "لعبة", popCultureAnime: "أنمي",
+    popCultureEmpty: "لا تتوفر لدينا معلومات موثقة عن أعمال مرتبطة بهذا المعلم حاليًا.",
+    weatherKicker: "الطقس واللبس المناسب", weatherTitle: "ماذا أرتدي الآن؟",
+    weatherLoading: "جارٍ جلب توقعات الطقس...", weatherCurrent: "درجة الحرارة الحالية: {temperature}°م",
+    weatherUnavailable: "تعذر جلب الطقس الحالي. تحقّق من الطقس المحلي قبل الزيارة.",
+    wearCold: "ارتدِ ملابس شتوية ثقيلة ومعطفًا ووشاحًا.", wearCool: "ارتدِ جاكيتًا خفيفًا أو سترة بأكمام طويلة.",
+    wearMild: "اختر ملابس قطنية مريحة وحذاءً مناسبًا للمشي.", wearHot: "اختر ملابس صيفية خفيفة وقبعة ونظارة شمسية.",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "الموسيقى المناسبة للوجهة", vibeTitle: "قائمة أجواء المكان",
+    vibeSearchDescription: "اختيار موسيقي مستوحى من أجواء الوجهة (اقتراح بحث، وليس بثًا مباشرًا).",
+    searchYouTubeMusic: "ابحث في YouTube Music", searchSpotify: "ابحث في Spotify",
+    dayNightTransition: "التبديل بين النهار والليل"
+  },
+  en: {
+    themeLabel: "Theme", themeLight: "Light", themeNight: "Site night", themePitchDark: "Pitch dark",
+    themeToggleAria: "Change site lighting mode",
+    dayViewLabel: "Day", nightViewLabel: "Night",
+    scaleKicker: "See the real-world scale", scaleTitle: "Compare landmark sizes",
+    scaleDescription: "Search 50 objects or choose one to compare sizes to scale.",
+    scaleReferencesLabel: "Comparison objects",
+    scaleSearchPlaceholder: "Search by name or category...",
+    scaleSearchClear: "Clear",
+    scaleNoResults: "No matching objects. Clear the search to show all references.",
+    scaleHuman: "Adult human", scaleGiraffe: "Adult giraffe", scaleAirplane: "Boeing 747",
+    scaleLiberty: "Statue of Liberty", scaleBurj: "Burj Khalifa",
+    scaleDataUnavailable: "Reliable dimensions are not available for this landmark.",
+    scaleLandmarkLabel: "Landmark", scaleReferenceLabel: "Reference",
+    scaleHeight: "Height", scaleLength: "Length", scaleWidth: "Width", scaleFeet: "ft",
+    scaleGreaterThan: "{landmark} measures {ratio} times the size of {reference}.",
+    scaleFractionOf: "{landmark}'s measurement is {ratio} of {reference}'s.",
+    scaleTaller: "{landmark} is {ratio} times taller than {reference}.",
+    scaleFraction: "{landmark} is {ratio} of the height of {reference}.",
+    scaleApproximate: "Some landmark dimensions are estimates; verify with an official source before relying on them.",
+    povKicker: "Explore from home", povTitle: "Live street walk & POV video",
+    povSound: "Turn sound on", povMute: "Mute sound", povFullscreen: "Full screen",
+    povYoutube: "Watch a walk on YouTube", povUnavailable: "No verified embeddable video is available for this landmark yet. Search YouTube for a walking tour.",
+    popCultureKicker: "In popular culture", popCultureTitle: "Films and games linked to this place",
+    popCultureMovie: "Movie", popCultureGame: "Game", popCultureAnime: "Anime",
+    popCultureEmpty: "No verified film or game connections are listed for this landmark yet.",
+    weatherKicker: "Weather & what to wear", weatherTitle: "What should I wear right now?",
+    weatherLoading: "Fetching the local forecast...", weatherCurrent: "Current temperature: {temperature}°C",
+    weatherUnavailable: "Current weather is unavailable. Check a local forecast before visiting.",
+    wearCold: "Wear heavy winter layers, a coat, and a scarf.", wearCool: "Wear a light jacket or a long-sleeved layer.",
+    wearMild: "Wear comfortable cotton clothing and walking shoes.", wearHot: "Wear light summer clothing, a hat, and sunglasses.",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "Music for the destination", vibeTitle: "Destination vibe playlist",
+    vibeSearchDescription: "A music search inspired by this destination (a search suggestion, not a stream).",
+    searchYouTubeMusic: "Search YouTube Music", searchSpotify: "Search Spotify",
+    dayNightTransition: "Toggle day and night view"
+  }
+};
+Object.entries(experienceUiTranslations).forEach(([language, dictionary]) => {
+  Object.assign(translations[language], dictionary);
+});
+const additionalExperienceTranslations = {
+  es: {
+    themeLabel: "Tema", themeLight: "Claro", themeNight: "Nocturno", themePitchDark: "Oscuro total", themeToggleAria: "Cambiar modo de iluminación",
+    dayViewLabel: "Día", nightViewLabel: "Noche", scaleKicker: "Mira la escala real", scaleTitle: "Compara tamaños",
+    scaleDescription: "Busca entre 50 objetos o elige uno para comparar tamaños a escala.", scaleReferencesLabel: "Objetos de comparación",
+    scaleSearchPlaceholder: "Buscar por nombre o categoría...", scaleSearchClear: "Borrar",
+    scaleNoResults: "No hay objetos coincidentes. Borra la búsqueda para verlos todos.",
+    scaleHuman: "Persona adulta", scaleGiraffe: "Jirafa adulta", scaleAirplane: "Boeing 747", scaleLiberty: "Estatua de la Libertad", scaleBurj: "Burj Khalifa",
+    scaleDataUnavailable: "No hay dimensiones fiables para este lugar.", scaleLandmarkLabel: "Monumento", scaleReferenceLabel: "Referencia",
+    scaleHeight: "Altura", scaleLength: "Longitud", scaleWidth: "Anchura", scaleFeet: "pies",
+    scaleGreaterThan: "La medida de {landmark} equivale a {ratio} veces la de {reference}.",
+    scaleFractionOf: "La medida de {landmark} equivale a {ratio} de la de {reference}.",
+    scaleTaller: "{landmark} es {ratio} veces más alto que {reference}.", scaleFraction: "{landmark} equivale a {ratio} de la altura de {reference}.",
+    scaleApproximate: "Algunas dimensiones son estimaciones; verifícalas con una fuente oficial.",
+    povKicker: "Explora desde casa", povTitle: "Paseo y vídeo POV", povSound: "Activar sonido", povMute: "Silenciar", povFullscreen: "Pantalla completa",
+    povYoutube: "Ver paseo en YouTube", povUnavailable: "Aún no hay un vídeo incrustable verificado. Busca un recorrido a pie en YouTube.",
+    popCultureKicker: "Cultura popular", popCultureTitle: "Películas y juegos relacionados", popCultureMovie: "Película",
+    popCultureGame: "Videojuego", popCultureAnime: "Anime", popCultureEmpty: "Aún no hay conexiones verificadas con películas o juegos.",
+    weatherKicker: "Tiempo y ropa", weatherTitle: "¿Qué ropa llevo ahora?", weatherLoading: "Consultando el tiempo local...",
+    weatherCurrent: "Temperatura actual: {temperature}°C", weatherUnavailable: "No se pudo consultar el tiempo. Revisa una previsión local antes de ir.",
+    wearCold: "Usa ropa de invierno, abrigo y bufanda.", wearCool: "Usa una chaqueta ligera o una prenda de manga larga.",
+    wearMild: "Usa ropa cómoda de algodón y calzado para caminar.", wearHot: "Usa ropa ligera, sombrero y gafas de sol.",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "Música para el destino", vibeTitle: "Ambiente musical del lugar",
+    vibeSearchDescription: "Búsqueda musical inspirada en el destino; no es una reproducción en directo.",
+    searchYouTubeMusic: "Buscar en YouTube Music", searchSpotify: "Buscar en Spotify", dayNightTransition: "Cambiar vista de día y noche"
+  },
+  ru: {
+    themeLabel: "Тема", themeLight: "Светлая", themeNight: "Ночная", themePitchDark: "Полная темнота", themeToggleAria: "Изменить режим освещения",
+    dayViewLabel: "День", nightViewLabel: "Ночь", scaleKicker: "Настоящий масштаб", scaleTitle: "Сравнение размеров",
+    scaleDescription: "Найдите один из 50 объектов или выберите его для сравнения размеров в масштабе.", scaleReferencesLabel: "Объекты сравнения",
+    scaleSearchPlaceholder: "Поиск по названию или категории...", scaleSearchClear: "Очистить",
+    scaleNoResults: "Совпадений нет. Очистите поиск, чтобы увидеть все объекты.",
+    scaleHuman: "Взрослый человек", scaleGiraffe: "Взрослый жираф", scaleAirplane: "Boeing 747", scaleLiberty: "Статуя Свободы", scaleBurj: "Бурдж-Халифа",
+    scaleDataUnavailable: "Надёжные размеры этого места неизвестны.", scaleLandmarkLabel: "Достопримечательность", scaleReferenceLabel: "Объект сравнения",
+    scaleHeight: "Высота", scaleLength: "Длина", scaleWidth: "Ширина", scaleFeet: "футов",
+    scaleGreaterThan: "Размер {landmark} составляет {ratio} размера {reference}.",
+    scaleFractionOf: "Размер {landmark} составляет {ratio} размера {reference}.",
+    scaleTaller: "{landmark} выше {reference} в {ratio} раза.", scaleFraction: "{landmark} составляет {ratio} высоты объекта «{reference}».",
+    scaleApproximate: "Некоторые размеры приблизительны; уточняйте их по официальным источникам.",
+    povKicker: "Путешествие из дома", povTitle: "Прогулка и видео от первого лица", povSound: "Включить звук", povMute: "Выключить звук",
+    povFullscreen: "На весь экран", povYoutube: "Смотреть прогулку на YouTube",
+    povUnavailable: "Проверенное видео для встраивания пока не найдено. Найдите пешую экскурсию на YouTube.",
+    popCultureKicker: "Поп-культура", popCultureTitle: "Связанные фильмы и игры", popCultureMovie: "Фильм",
+    popCultureGame: "Игра", popCultureAnime: "Аниме", popCultureEmpty: "Проверенные связи с фильмами или играми пока не добавлены.",
+    weatherKicker: "Погода и одежда", weatherTitle: "Что надеть сейчас?", weatherLoading: "Загружаем местный прогноз...",
+    weatherCurrent: "Сейчас: {temperature}°C", weatherUnavailable: "Не удалось получить погоду. Проверьте местный прогноз перед поездкой.",
+    wearCold: "Наденьте тёплую зимнюю одежду, пальто и шарф.", wearCool: "Наденьте лёгкую куртку или одежду с длинным рукавом.",
+    wearMild: "Выберите удобную хлопковую одежду и обувь для прогулки.", wearHot: "Выберите лёгкую одежду, шляпу и солнцезащитные очки.",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "Музыка для места", vibeTitle: "Музыкальное настроение",
+    vibeSearchDescription: "Музыкальный поиск по мотивам места, а не потоковое воспроизведение.",
+    searchYouTubeMusic: "Искать в YouTube Music", searchSpotify: "Искать в Spotify", dayNightTransition: "Переключить день и ночь"
+  },
+  zh: {
+    themeLabel: "主题", themeLight: "浅色", themeNight: "夜间", themePitchDark: "纯黑", themeToggleAria: "切换网站显示模式",
+    dayViewLabel: "白天", nightViewLabel: "夜晚", scaleKicker: "真实比例", scaleTitle: "比较实际尺寸",
+    scaleDescription: "搜索或选择 50 种参照物，按比例比较尺寸。", scaleReferencesLabel: "比较对象",
+    scaleSearchPlaceholder: "按名称或类别搜索...", scaleSearchClear: "清除",
+    scaleNoResults: "没有匹配的对象。清除搜索即可显示全部对象。",
+    scaleHuman: "成年人", scaleGiraffe: "成年长颈鹿", scaleAirplane: "波音747", scaleLiberty: "自由女神像", scaleBurj: "哈利法塔",
+    scaleDataUnavailable: "暂无可靠的景点尺寸数据。", scaleLandmarkLabel: "景点", scaleReferenceLabel: "参照物",
+    scaleHeight: "高度", scaleLength: "长度", scaleWidth: "宽度", scaleFeet: "英尺",
+    scaleGreaterThan: "{landmark}的尺寸是{reference}的{ratio}倍。",
+    scaleFractionOf: "{landmark}的尺寸相当于{reference}的{ratio}。",
+    scaleTaller: "{landmark}比{reference}高{ratio}倍。", scaleFraction: "{landmark}约为{reference}高度的{ratio}。",
+    scaleApproximate: "部分尺寸为估算值，请以官方来源为准。",
+    povKicker: "在家探索", povTitle: "街景漫步与第一视角视频", povSound: "开启声音", povMute: "静音",
+    povFullscreen: "全屏", povYoutube: "在 YouTube 观看漫步视频",
+    povUnavailable: "暂无经过验证的可嵌入视频，可在 YouTube 搜索步行导览。",
+    popCultureKicker: "流行文化", popCultureTitle: "相关电影与游戏", popCultureMovie: "电影",
+    popCultureGame: "游戏", popCultureAnime: "动画", popCultureEmpty: "暂无已核实的电影或游戏关联信息。",
+    weatherKicker: "天气与穿着", weatherTitle: "现在穿什么？", weatherLoading: "正在获取当地天气...",
+    weatherCurrent: "当前气温：{temperature}°C", weatherUnavailable: "无法获取当前天气，出行前请查看当地预报。",
+    wearCold: "穿着厚实冬装、外套并带上围巾。", wearCool: "穿轻便夹克或长袖衣物。",
+    wearMild: "穿舒适的棉质衣物和步行鞋。", wearHot: "穿轻薄夏装，戴帽子和太阳镜。",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "目的地音乐", vibeTitle: "目的地氛围歌单",
+    vibeSearchDescription: "根据目的地氛围生成音乐搜索建议，并非直接播放。",
+    searchYouTubeMusic: "在 YouTube Music 搜索", searchSpotify: "在 Spotify 搜索", dayNightTransition: "切换昼夜视图"
+  },
+  fr: {
+    themeLabel: "Thème", themeLight: "Clair", themeNight: "Nocturne", themePitchDark: "Noir profond", themeToggleAria: "Changer le mode d’éclairage",
+    dayViewLabel: "Jour", nightViewLabel: "Nuit", scaleKicker: "Voir l’échelle réelle", scaleTitle: "Comparer les dimensions",
+    scaleDescription: "Recherchez parmi 50 objets ou choisissez-en un pour comparer les dimensions à l’échelle.", scaleReferencesLabel: "Objets de comparaison",
+    scaleSearchPlaceholder: "Rechercher par nom ou catégorie...", scaleSearchClear: "Effacer",
+    scaleNoResults: "Aucun objet correspondant. Effacez la recherche pour tout afficher.",
+    scaleHuman: "Adulte", scaleGiraffe: "Girafe adulte", scaleAirplane: "Boeing 747", scaleLiberty: "Statue de la Liberté", scaleBurj: "Burj Khalifa",
+    scaleDataUnavailable: "Les dimensions fiables de ce site ne sont pas disponibles.", scaleLandmarkLabel: "Monument", scaleReferenceLabel: "Référence",
+    scaleHeight: "Hauteur", scaleLength: "Longueur", scaleWidth: "Largeur", scaleFeet: "pieds",
+    scaleGreaterThan: "La mesure de {landmark} équivaut à {ratio} fois celle de {reference}.",
+    scaleFractionOf: "La mesure de {landmark} représente {ratio} de celle de {reference}.",
+    scaleTaller: "{landmark} est {ratio} fois plus haut que {reference}.", scaleFraction: "{landmark} représente {ratio} de la hauteur de {reference}.",
+    scaleApproximate: "Certaines dimensions sont estimées ; vérifiez-les auprès d’une source officielle.",
+    povKicker: "Explorez depuis chez vous", povTitle: "Balade et vidéo à la première personne",
+    povSound: "Activer le son", povMute: "Couper le son", povFullscreen: "Plein écran", povYoutube: "Voir la balade sur YouTube",
+    povUnavailable: "Aucune vidéo intégrable vérifiée pour le moment. Recherchez une visite à pied sur YouTube.",
+    popCultureKicker: "Culture populaire", popCultureTitle: "Films et jeux associés", popCultureMovie: "Film",
+    popCultureGame: "Jeu", popCultureAnime: "Animé", popCultureEmpty: "Aucun lien vérifié avec un film ou un jeu pour le moment.",
+    weatherKicker: "Météo et vêtements", weatherTitle: "Que porter maintenant ?", weatherLoading: "Récupération de la météo locale...",
+    weatherCurrent: "Température actuelle : {temperature}°C", weatherUnavailable: "Météo indisponible. Consultez les prévisions locales avant votre visite.",
+    wearCold: "Portez des vêtements d’hiver chauds, un manteau et une écharpe.", wearCool: "Portez une veste légère ou un haut à manches longues.",
+    wearMild: "Choisissez des vêtements en coton confortables et des chaussures de marche.", wearHot: "Portez des vêtements légers, un chapeau et des lunettes de soleil.",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "Musique de destination", vibeTitle: "Ambiance musicale du lieu",
+    vibeSearchDescription: "Une recherche musicale inspirée du lieu, sans lecture directe.",
+    searchYouTubeMusic: "Chercher sur YouTube Music", searchSpotify: "Chercher sur Spotify", dayNightTransition: "Basculer entre jour et nuit"
+  },
+  ja: {
+    themeLabel: "テーマ", themeLight: "ライト", themeNight: "ナイト", themePitchDark: "完全な暗闇", themeToggleAria: "画面の明るさモードを切り替え",
+    dayViewLabel: "昼", nightViewLabel: "夜", scaleKicker: "実際の大きさを比較", scaleTitle: "サイズを比べる",
+    scaleDescription: "50種類の基準物から検索・選択して、実寸を比例比較できます。", scaleReferencesLabel: "比較対象",
+    scaleSearchPlaceholder: "名前または種類で検索...", scaleSearchClear: "クリア",
+    scaleNoResults: "一致する物体がありません。検索をクリアするとすべて表示されます。",
+    scaleHuman: "成人", scaleGiraffe: "成体のキリン", scaleAirplane: "ボーイング747", scaleLiberty: "自由の女神像", scaleBurj: "ブルジュ・ハリファ",
+    scaleDataUnavailable: "信頼できる寸法データがありません。", scaleLandmarkLabel: "名所", scaleReferenceLabel: "比較対象",
+    scaleHeight: "高さ", scaleLength: "長さ", scaleWidth: "幅", scaleFeet: "フィート",
+    scaleGreaterThan: "{landmark}の寸法は{reference}の{ratio}倍です。",
+    scaleFractionOf: "{landmark}の寸法は{reference}の{ratio}に相当します。",
+    scaleTaller: "{landmark}は{reference}の{ratio}倍の高さです。", scaleFraction: "{landmark}は{reference}の高さの約{ratio}です。",
+    scaleApproximate: "一部の寸法は推定値です。公式情報をご確認ください。",
+    povKicker: "自宅から旅する", povTitle: "街歩き・POV動画", povSound: "音声をオン", povMute: "ミュート",
+    povFullscreen: "全画面表示", povYoutube: "YouTubeで街歩きを見る",
+    povUnavailable: "確認済みの埋め込み動画はありません。YouTubeでウォーキングツアーを検索できます。",
+    popCultureKicker: "ポップカルチャー", popCultureTitle: "関連する映画・ゲーム", popCultureMovie: "映画",
+    popCultureGame: "ゲーム", popCultureAnime: "アニメ", popCultureEmpty: "確認済みの映画・ゲームとの関連情報はありません。",
+    weatherKicker: "天気と服装", weatherTitle: "今の服装は？", weatherLoading: "現地の天気を取得中...",
+    weatherCurrent: "現在の気温：{temperature}°C", weatherUnavailable: "現在の天気を取得できません。訪問前に現地予報をご確認ください。",
+    wearCold: "厚手の冬服、コート、マフラーを着用してください。", wearCool: "薄手のジャケットまたは長袖を着用してください。",
+    wearMild: "快適な綿の服と歩きやすい靴がおすすめです。", wearHot: "軽い夏服、帽子、サングラスを着用してください。",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "旅先の音楽", vibeTitle: "目的地の雰囲気プレイリスト",
+    vibeSearchDescription: "目的地の雰囲気に合わせた検索候補です。音楽の直接再生ではありません。",
+    searchYouTubeMusic: "YouTube Musicで検索", searchSpotify: "Spotifyで検索", dayNightTransition: "昼と夜を切り替える"
+  },
+  ko: {
+    themeLabel: "테마", themeLight: "라이트", themeNight: "야간", themePitchDark: "완전 암전", themeToggleAria: "화면 조명 모드 변경",
+    dayViewLabel: "낮", nightViewLabel: "밤", scaleKicker: "실제 크기 비교", scaleTitle: "크기 비교",
+    scaleDescription: "50개 기준 물체를 검색하거나 선택해 실제 크기를 비례 비교하세요.", scaleReferencesLabel: "비교 기준",
+    scaleSearchPlaceholder: "이름 또는 분류로 검색...", scaleSearchClear: "지우기",
+    scaleNoResults: "일치하는 물체가 없습니다. 검색을 지우면 전체 목록이 표시됩니다.",
+    scaleHuman: "성인", scaleGiraffe: "성체 기린", scaleAirplane: "보잉 747", scaleLiberty: "자유의 여신상", scaleBurj: "부르즈 할리파",
+    scaleDataUnavailable: "신뢰할 수 있는 크기 정보가 없습니다.", scaleLandmarkLabel: "명소", scaleReferenceLabel: "비교 기준",
+    scaleHeight: "높이", scaleLength: "길이", scaleWidth: "너비", scaleFeet: "피트",
+    scaleGreaterThan: "{landmark}의 치수는 {reference}의 {ratio}배입니다.",
+    scaleFractionOf: "{landmark}의 치수는 {reference}의 {ratio}입니다.",
+    scaleTaller: "{landmark}은(는) {reference}보다 {ratio}배 높습니다.", scaleFraction: "{landmark}은(는) {reference} 높이의 {ratio}입니다.",
+    scaleApproximate: "일부 크기는 추정치입니다. 공식 자료를 확인하세요.",
+    povKicker: "집에서 떠나는 여행", povTitle: "거리 산책 및 POV 영상", povSound: "소리 켜기", povMute: "음소거",
+    povFullscreen: "전체 화면", povYoutube: "YouTube에서 산책 영상 보기",
+    povUnavailable: "확인된 삽입 영상이 없습니다. YouTube에서 도보 투어를 검색해 보세요.",
+    popCultureKicker: "대중문화", popCultureTitle: "관련 영화와 게임", popCultureMovie: "영화",
+    popCultureGame: "게임", popCultureAnime: "애니메이션", popCultureEmpty: "확인된 영화·게임 관련 정보가 아직 없습니다.",
+    weatherKicker: "날씨와 옷차림", weatherTitle: "지금 무엇을 입을까요?", weatherLoading: "현지 날씨를 불러오는 중...",
+    weatherCurrent: "현재 기온: {temperature}°C", weatherUnavailable: "현재 날씨를 가져올 수 없습니다. 방문 전 현지 예보를 확인하세요.",
+    wearCold: "두꺼운 겨울옷과 코트, 목도리를 착용하세요.", wearCool: "얇은 재킷이나 긴팔 옷을 착용하세요.",
+    wearMild: "편안한 면 소재 옷과 걷기 좋은 신발을 추천합니다.", wearHot: "가벼운 여름옷과 모자, 선글라스를 착용하세요.",
+    weatherIconCold: "🧣", weatherIconCool: "🧥", weatherIconMild: "👟", weatherIconHot: "🧢",
+    vibeKicker: "여행지 음악", vibeTitle: "여행지 분위기 플레이리스트",
+    vibeSearchDescription: "여행지 분위기에 맞춘 음악 검색 제안이며 직접 재생되지는 않습니다.",
+    searchYouTubeMusic: "YouTube Music 검색", searchSpotify: "Spotify 검색", dayNightTransition: "낮과 밤 보기 전환"
+  }
+};
+Object.entries(additionalExperienceTranslations).forEach(([language, dictionary]) => {
+  Object.assign(translations[language], dictionary);
+});
+
+const detailLabels = {
+  ar: { back: "العودة للمعالم", history: "نبذة وتاريخ", gallery: "معرض الصور", plan: "خطتك للزيارة", ticket: "تفاصيل التذكرة", hours: "ساعات الزيارة", duration: "المدة المقترحة", reserve: "احجز الزيارة", note: "قد تختلف أسعار الدخول بالموسم وبحسب نوع الزيارة.", age: "العمر", style: "التصنيف", access: "الوصول" },
+  en: { back: "Back to landmarks", history: "Overview and history", gallery: "Photo gallery", plan: "Your visit plan", ticket: "Ticket details", hours: "Opening hours", duration: "Recommended time", reserve: "Reserve visit", note: "Entry prices may vary by season and tour type.", age: "Age", style: "Category", access: "Access" },
+  es: { back: "Volver a los lugares", history: "Descripción e historia", gallery: "Galería de fotos", plan: "Planifica tu visita", ticket: "Detalles de entrada", hours: "Horario", duration: "Tiempo recomendado", reserve: "Reservar visita", note: "Los precios pueden variar según la temporada y el tipo de visita.", age: "Antigüedad", style: "Categoría", access: "Acceso" },
+  ru: { back: "Назад к достопримечательностям", history: "Обзор и история", gallery: "Фотогалерея", plan: "План посещения", ticket: "Информация о билете", hours: "Часы работы", duration: "Рекомендуемое время", reserve: "Забронировать", note: "Цены могут меняться в зависимости от сезона и типа экскурсии.", age: "Возраст", style: "Категория", access: "Доступ" },
+  zh: { back: "返回景点", history: "简介与历史", gallery: "图片画廊", plan: "参观计划", ticket: "门票详情", hours: "开放时间", duration: "建议游览时长", reserve: "预订参观", note: "门票价格可能随季节和参观方式而变化。", age: "年代", style: "类别", access: "交通" },
+  fr: { back: "Retour aux sites", history: "Présentation et histoire", gallery: "Galerie photos", plan: "Votre visite", ticket: "Billets", hours: "Horaires", duration: "Durée conseillée", reserve: "Réserver la visite", note: "Les tarifs peuvent varier selon la saison et le type de visite.", age: "Époque", style: "Catégorie", access: "Accès" },
+  ja: { back: "名所一覧に戻る", history: "概要と歴史", gallery: "フォトギャラリー", plan: "見学プラン", ticket: "チケット情報", hours: "営業時間", duration: "見学時間の目安", reserve: "見学を予約", note: "料金は季節や見学方法によって異なる場合があります。", age: "年代", style: "種類", access: "アクセス" },
+  ko: { back: "명소 목록으로", history: "개요와 역사", gallery: "사진 갤러리", plan: "방문 계획", ticket: "입장권 정보", hours: "운영 시간", duration: "추천 관람 시간", reserve: "방문 예약", note: "요금은 계절과 관람 방식에 따라 달라질 수 있습니다.", age: "시대", style: "분류", access: "교통" }
+};
+
+const detailExtraLabels = {
+  ar: { best: "أفضل وقت", tip: "نصيحة الزائر", area: "الموقع", access: "الوصول المناسب", season: "موسم الزيارة" },
+  en: { best: "Best time", tip: "Visitor tip", area: "Location", access: "Getting there", season: "Ideal season" },
+  es: { best: "Mejor hora", tip: "Consejo", area: "Ubicación", access: "Cómo llegar", season: "Temporada ideal" },
+  ru: { best: "Лучшее время", tip: "Совет", area: "Местоположение", access: "Как добраться", season: "Лучший сезон" },
+  zh: { best: "最佳时间", tip: "游客提示", area: "位置", access: "交通方式", season: "理想季节" },
+  fr: { best: "Meilleur moment", tip: "Conseil", area: "Emplacement", access: "Accès", season: "Saison idéale" },
+  ja: { best: "おすすめの時間", tip: "見学のヒント", area: "場所", access: "アクセス", season: "おすすめの季節" },
+  ko: { best: "추천 시간", tip: "방문 팁", area: "위치", access: "교통", season: "추천 계절" }
+};
+
+const detailContent = {
+  ar: {
+    pyramids: { subtitle: "أحد أعظم آثار الإنسان", description: "أهرامات الجيزة هي أعظم شاهد على عظمة الحضارة المصرية القديمة، وتضم هرم خوفو والهرمين الأكبرين في التاريخ.", history: "أُنشئت خلال الأسرة الرابعة في القرن السادس والعشرين قبل الميلاد، وكانت مقابر ملكية مصممة لتوصيل الملك إلى الحياة الآخرة.", facts: ["قبل الميلاد", "مقابر ملكية", "متر", "حديقة حافلات"] },
+    khan: { subtitle: "قلب القاهرة القديم", description: "سوق خان الخليلي وجهة نابضة بالحياة للشراء والاستمتاع بالمقاهي والحركة والعمارة الإسلامية الأصيلة.", history: "أُسس السوق في القرن الرابع عشر على يد الأمير جركس الخلطي، وأصبح مركزًا للتجارة والحرف والفنون والقهوة في القاهرة.", facts: ["القرن 14", "سوق تراثي", "مشاة", "الميدان والأزقة"] },
+    karnak: { subtitle: "مدينة المعابد الكبرى", description: "مجمّع الكرنك يضم صالات الأعمدة والنقوش والمعابد التي أُقيمت وتوسعت عبر قرون من حكم الفراعنة.", history: "بُني للمعبود آمون في طيبة القديمة، وكان مركزًا دينيًا رئيسيًا يضيف إليه ملوك مصر على مدار أكثر من ألف سنة.", facts: ["قبل الميلاد", "معابد فرعونية", "مشاة", "موقع مركزي"] },
+    valley: { subtitle: "المقابر التي حفظت الأسرار", description: "وادي الملوك والملكات يضم مقابر منحوتة بدقة ومزينة برسومات ملونة تحكي رحلة الملك إلى العالم الآخر.", history: "استخدمه حكام الأسرات 18 و19 و20 كمقابر ملكية؛ ويقع في جبال طيبة غرب نهر النيل.", facts: ["الأسرة 18–20", "مقابر ملكية", "مشاة", "مقابر داخلية"] },
+    philae: { subtitle: "جزيرة إيزيس الساحرة", description: "معبد فيلة مكرس للإلهة إيزيس ويعلو جزيرة نيلية بمناظره الجميلة وانتقاله المسرحي عبر إبحار القارب.", history: "شُيّد المعبد في العصور البطلمية والرومانية، ونُقل حجرًا حجرًا لحمايته بعد إنشاء السد العالي.", facts: ["العصر البطلمي", "معبد جزيرة", "قارب", "جزيرة أجيليكا"] },
+    qaitbay: { subtitle: "قلعة المتوسط الأسطورية", description: "تقف قلعة قايتباي على نقطة كانت تحتضن منارة الإسكندرية القديمة وتطل على ميناء الإسكندرية الشرقي.", history: "بناها السلطان قايتباي عام 1477 فوق موقع المنارة القديمة، ثم خضعت لعمليات ترميمات متعددة.", facts: ["1477 ميلادي", "قلعة مملوكية", "مشاة", "موقع ساحلي"] },
+    gem: { subtitle: "مستقبل يروي حضارة عريقة", description: "المتحف المصري الكبير يقدم مجموعة واسعة من آثار مصر في فراغات حديثة قرب أهرامات الجيزة.", history: "صُمم ليجمع آلاف القطع من حضارات مصر مع عرض شامل لمجموعات توت عنخ آمون وعناصر أثرية نادرة.", facts: ["القرن 21", "متحف عالمي", "حافلة/سيارة", "موقع قرب الأهرامات"] },
+    museum: { subtitle: "كنوز في قلب القاهرة", description: "متحف التحرير يضم قطعًا أثرية شهيرة عرضت في قاعات تاريخية من تصاميم القرن التاسع عشر.", history: "افتُتح عام 1902 ليكون واحدًا من أول متاحف العالم الأثرية، ويعرض كنوزًا من العصور الفرعونية.", facts: ["1902 ميلادي", "متحف آثار", "مشاة/مترو", "ميدان التحرير"] }
+  },
+  en: {
+    pyramids: { subtitle: "One of humanity's greatest monuments", description: "The Giza Pyramids are an enduring symbol of ancient Egyptian achievement, including the monumental pyramid of Khufu.", history: "Built during the Fourth Dynasty in the 26th century BCE as royal tombs designed for the pharaoh's journey to the afterlife.", facts: ["26th c. BCE", "Royal tomb", "On foot", "Bus parking"] },
+    khan: { subtitle: "The heart of historic Cairo", description: "Khan el-Khalili is a lively destination for shopping, cafés, authentic architecture and local street life.", history: "Founded in the 14th century by Emir Djaharks al-Khalili, it grew into Cairo's leading market for craft, trade and coffee.", facts: ["14th century", "Historic market", "Walking", "Alleyways"] },
+    karnak: { subtitle: "The great temple city", description: "The Karnak complex contains immense halls, pylons, shrines and hieroglyph-covered spaces built across dynasties.", history: "Dedicated to Amun in ancient Thebes, it became Egypt's principal religious center with more than a thousand years of expansion.", facts: ["Ancient era", "Pharaonic temple", "Walking", "Central Luxor"] },
+    valley: { subtitle: "Royal tombs carved in stone", description: "The Valley of the Kings and Queens contains carefully decorated tombs charting the pharaohs' route to the afterlife.", history: "Used by rulers of the 18th to 20th Dynasties, the valley lies among the hills west of the Nile at ancient Thebes.", facts: ["18th–20th dyn.", "Royal tomb", "Walking", "Interior steps"] },
+    philae: { subtitle: "The enchanting island of Isis", description: "Philae Temple rises above the Nile on Agilkia Island and is reached by a scenic boat crossing.", history: "Built in the Ptolemaic and Roman eras, the complex was moved stone by stone to protect it after the Aswan High Dam.", facts: ["Ptolemaic era", "Island temple", "Boat", "Agilkia Island"] },
+    qaitbay: { subtitle: "An iconic Mediterranean fortress", description: "Qaitbay Citadel stands near the site of Alexandria's ancient lighthouse, overlooking the eastern harbor.", history: "Sultan Al-Ashraf Qaitbay built the fortress in 1477 over the lighthouse site, and later rulers restored it.", facts: ["1477 CE", "Mamluk fortress", "Walking", "Seaside"] },
+    gem: { subtitle: "A modern window into antiquity", description: "The Grand Egyptian Museum presents Egypt's treasures in a vast contemporary complex beside the Giza Plateau.", history: "Designed to unite major archaeological collections, including the complete treasures of Tutankhamun and rare royal artifacts.", facts: ["21st century", "World museum", "Bus/car", "Giza Plateau"] },
+    museum: { subtitle: "Treasures in the heart of Cairo", description: "The Egyptian Museum in Tahrir displays world-famous antiquities in a historic 19th-century building.", history: "Opened in 1902, it was one of the world's first major museums devoted to ancient Egyptian antiquities.", facts: ["1902 CE", "Archaeology museum", "Walk/metro", "Tahrir Square"] }
+  },
+  es: {
+    pyramids: { subtitle: "Una obra maestra de la humanidad", description: "Las pirámides de Guiza son un símbolo perdurable del logro egipcio antiguo, incluida la pirámide de Keops.", history: "Construidas durante la IV dinastía como tumbas reales para el viaje del faraón hacia el más allá.", facts: ["Siglo XXVI a.C.", "Tumba real", "A pie", "Parking"] },
+    khan: { subtitle: "El corazón del Cairo histórico", description: "Jan el-Jalili es un mercado vivo para comprar artesanía, disfrutar cafés y descubrir arquitectura árabe.", history: "Fundado en el siglo XIV, se convirtió en el gran mercado cairota de comercio, artesanía y café.", facts: ["Siglo XIV", "Mercado histórico", "A pie", "Callejones"] },
+    karnak: { subtitle: "La gran ciudad de templos", description: "El complejo de Karnak reúne enormes salas, pilonos y capillas cubiertas de jeroglíficos.", history: "Dedicado al dios Amón en Tebas, fue el principal centro religioso de Egipto durante muchos siglos.", facts: ["Edad antigua", "Templo faraónico", "A pie", "Luxor"] },
+    valley: { subtitle: "Tumbas reales talladas", description: "El Valle de los Reyes y las Reinas contiene tumbas decoradas que narran el viaje faraónico al más allá.", history: "Fue usado por soberanos de las dinastías XVIII a XX, al oeste de Tebas y del río Nilo.", facts: ["Din. XVIII–XX", "Tumba real", "A pie", "Escaleras"] },
+    philae: { subtitle: "La encantadora isla de Isis", description: "El templo de File se alza sobre una isla del Nilo y se visita cruzando tranquilas aguas en barco.", history: "Construido en épocas ptolemaica y romana, fue trasladado piedra a piedra tras la construcción del embalse.", facts: ["Época ptolemaica", "Templo insular", "Barco", "Agilkia"] },
+    qaitbay: { subtitle: "Fortaleza junto al Mediterráneo", description: "La ciudadela de Qaitbay está cerca del antiguo faro de Alejandría y domina el puerto oriental.", history: "El sultán Qaitbay la edificó en 1477 sobre el emplazamiento del antiguo faro.", facts: ["1477 d.C.", "Fortaleza mameluca", "A pie", "Costa"] },
+    gem: { subtitle: "Una ventana moderna a la antigüedad", description: "El Gran Museo Egipcio presenta las colecciones faraónicas en un gran complejo junto a Guiza.", history: "Reúne colecciones monumentales, incluido el tesoro completo de Tutankamón y piezas reales únicas.", facts: ["Siglo XXI", "Museo mundial", "Bus/coche", "Meseta de Guiza"] },
+    museum: { subtitle: "Tesoro del centro de El Cairo", description: "El Museo Egipcio de Tahrir exhibe antigüedades famosas en un edificio histórico del siglo XIX.", history: "Inaugurado en 1902, fue uno de los grandes museos dedicados desde el origen al patrimonio faraónico.", facts: ["1902 d.C.", "Museo arqueológico", "A pie/metro", "Tahrir"] }
+  },
+  ru: {
+    pyramids: { subtitle: "Великое творение человечества", description: "Пирамиды Гизы — вечный символ достижений Древнего Египта, включая пирамиду Хеопса.", history: "Построены в эпоху IV династии как царские гробницы для путешествия фараона в загробный мир.", facts: ["XXVI век до н.э.", "Царская гробница", "Пешком", "Стоянка"] },
+    khan: { subtitle: "Сердце старого Каира", description: "Хан эль-Халили — оживленный рынок ремесел, кафе и средневековой архитектуры.", history: "Основан в XIV веке эмиром Джархасом аль-Халили и стал главным торговым и ремесленным центром Каира.", facts: ["XIV век", "Исторический рынок", "Пешком", "Переулки"] },
+    karnak: { subtitle: "Город древних храмов", description: "Карнак объединяет огромные залы, пилоны и святилища с многочисленными иероглифами.", history: "Посвящен богу Амону в древних Фивах и развивался как религиозный центр более тысячи лет.", facts: ["Античная эпоха", "Фараонов храм", "Пешком", "Центр Луксора"] },
+    valley: { subtitle: "Царские усыпальницы", description: "Долина царей и цариц хранит расписные гробницы с изображениями загробного пути.", history: "Использовалась правителями XVIII–XX династий в горах западного берега Нила.", facts: ["XVIII–XX династии", "Царская гробница", "Пешком", "Лестницы"] },
+    philae: { subtitle: "Остров богини Исиды", description: "Храм Филе возвышается над Нилом на острове Агилкиа и доступен через живописную переправу.", history: "Создан в эллинистическую и римскую эпохи, а после строительства плотины был перенесен камень за камнем.", facts: ["Эллинистическая эпоха", "Островной храм", "Лодка", "Агилкиа"] },
+    qaitbay: { subtitle: "Средиземноморская крепость", description: "Крепость Кайтбей стоит на месте древнего маяка Александра и смотрит на восточную гавань.", history: "Султан Кайтбей построил крепость в 1477 году над руинами легендарного маяка.", facts: ["1477 год", "Мамлюкская крепость", "Пешком", "Набережная"] },
+    gem: { subtitle: "Современное окно в древность", description: "Большой Египетский музей представляет сокровища возле плато Гиза в современном выставочном комплексе.", history: "Создан для объединения главных археологических коллекций, включая сокровища Тутанхамона.", facts: ["XXI век", "Мировой музей", "Автобус/машина", "Плато Гиза"] },
+    museum: { subtitle: "Сокровища в центре Каира", description: "Египетский музей на площади Тахрир хранит известные экспонаты в здании XIX века.", history: "Открыт в 1902 году и стал одним из крупнейших музеев древнеегипетского наследия.", facts: ["1902 год", "Археологический музей", "Пешком/метро", "Площадь Тахрир"] }
+  },
+  zh: {
+    pyramids: { subtitle: "人类最伟大的纪念建筑之一", description: "吉萨金字塔是古埃及文明的永恒象征，其中包括宏伟的胡夫金字塔。", history: "建于公王朝时代第四王朝，用作法老通往来世的皇家陵墓。", facts: ["公元前26世纪", "皇家陵墓", "步行", "旅游车停靠"] },
+    khan: { subtitle: "历史开罗的中心", description: "汗·哈利利是一个充满活力的传统市场，可购买手工艺品并体验老咖啡馆文化。", history: "该市场建于14世纪，逐渐成为开罗手工艺品、贸易和咖啡的重要中心。", facts: ["14世纪", "历史市场", "步行", "传统街巷"] },
+    karnak: { subtitle: "宏伟的神庙城市", description: "卡尔纳克建筑群包含巨大柱厅、牌楼、圣祠及遍布象形文字的空间。", history: "神庙供奉阿蒙神，是古底比斯最重要的宗教中心，历经千余年不断扩建。", facts: ["古代时期", "法老神庙", "步行", "卢克索市中心"] },
+    valley: { subtitle: "镌刻于岩石中的王陵", description: "帝王谷与王后谷保存着精美彩绘墓室，讲述法老通往来世的旅程。", history: "该地用于第十八至二十王朝统治者的陵墓，位于尼罗河西岸古底比斯山地中。", facts: ["第18至20王朝", "皇家陵墓", "步行", "墓内台阶"] },
+    philae: { subtitle: "伊西斯女神的岛屿神庙", description: "菲莱神庙矗立于尼罗河中的阿吉利基亚岛，需要乘船抵达。", history: "建于托勒密和罗马时期，为躲避阿斯旺高坝蓄水，整个建筑被逐块迁移保护。", facts: ["托勒密时期", "岛屿神庙", "轮渡", "阿吉利基亚岛"] },
+    qaitbay: { subtitle: "地中海海岸的堡垒", description: "盖特拜堡临近古亚历山大灯塔旧址，俯瞰亚历山大东港。", history: "苏丹盖特拜于1477年在灯塔遗址上修建堡垒，后经多次修缮。", facts: ["1477年", "马穆鲁克堡垒", "步行", "海滨"] },
+    gem: { subtitle: "通往古埃及的现代窗口", description: "大埃及博物馆位于吉萨高原附近，以现代展陈集中展示古埃及珍宝。", history: "博物馆整合多项重要考古收藏，包括图坦卡蒙全部珍宝及稀有皇家文物。", facts: ["21世纪", "世界级博物馆", "公交/汽车", "吉萨高原"] },
+    museum: { subtitle: "开罗心脏中的珍宝", description: "解放广场埃及博物馆在一座历史悠久的19世纪建筑中展出闻名世界的文物。", history: "博物馆于1902年开放，是最早集中展示古埃及遗产的大型博物馆之一。", facts: ["1902年", "考古博物馆", "步行/地铁", "解放广场"] }
+  }
+};
+
+const egyptDetailKeys = ["pyramids", "khan", "karnak", "valley", "philae", "qaitbay", "gem", "museum"];
+for (const language of ["fr", "ja", "ko"]) {
+  const dictionary = translations[language];
+  const historyCopy = {
+    fr: "Ce site fait partie du riche patrimoine historique et culturel de l’Égypte.",
+    ja: "この名所は、エジプトの豊かな歴史と文化遺産を伝えています。",
+    ko: "이 명소는 이집트의 풍부한 역사와 문화유산을 보여줍니다."
+  }[language];
+  detailContent[language] = Object.fromEntries(egyptDetailKeys.map(key => [
+    key,
+    {
+      subtitle: dictionary.guideLabel,
+      description: dictionary[`${key}Desc`],
+      history: historyCopy,
+      facts: []
+    }
+  ]));
+}
+
+const detailedVisitorInfo = {
+  pyramids: {
+    ar: ["الصباح الباكر", "احمل ماءً وقبعة وابتعد عن شراء التذاكر من الوسطاء.", "هضبة الجيزة، 11 كم من وسط القاهرة", "سيارة خاصة أو حافلة سياحية أو مترو إلى الجيزة", "أكتوبر إلى أبريل"],
+    en: ["Early morning", "Bring water and sun protection; avoid unofficial ticket sellers.", "Giza Plateau, about 11 km from central Cairo", "Taxi, tourist bus or metro to Giza", "October to April"],
+    es: ["A primera hora", "Lleva agua y protección solar; evita vendedores no oficiales.", "Meseta de Guiza, a 11 km del centro", "Taxi, autobús turístico o metro", "De octubre a abril"],
+    ru: ["Раннее утро", "Возьмите воду и головной убор; покупайте билеты официально.", "Плато Гиза, 11 км от центра Каира", "Такси, туристический автобус или метро", "С октября по апрель"],
+    zh: ["清晨", "携带饮用水、防晒用品，并从官方渠道购买门票。", "吉萨高原，距开罗市中心约11公里", "出租车、旅游巴士或地铁", "10月至4月"]
+  },
+  khan: {
+    ar: ["في وقت متأخر من الصباح أو المساء", "تفاوض بهدوء عند التسوق واحترم الدخول للورش والمقاهي.", "حسين، القاهرة القديمة", "مشياً أو تاكسي داخلي", "من أكتوبر إلى أبريل"],
+    en: ["Late morning or evening", "Bargain politely and keep an eye on your belongings.", "Al-Hussein district, historic Cairo", "Walking or local taxi", "October to April"],
+    es: ["Finales de mañana o tarde", "Negocia con amabilidad y cuida tus pertenencias.", "Barrio Al-Hussein, Cairo histórico", "A pie o taxi local", "De octubre a abril"],
+    ru: ["Позднее утро или вечер", "Торгуйтесь спокойно и следите за личными вещами.", "район Аль-Хусейн, старый Каир", "Пешком или местное такси", "С октября по апрель"],
+    zh: ["上午晚些时候或傍晚", "礼貌讲价，并注意保管随身物品。", "开罗老城侯赛因区", "步行或当地出租车", "10月至4月"]
+  },
+  karnak: {
+    ar: ["قبل الظهر", "احجز وقتاً للصالة الكبرى وحديثة الأقدام، وفحص الملامح الليلية المنفصلة.", "شرق الأقصر، على الضفة الشرقية للنيل", "تاكسي أو حافلة أو جولة نيلية", "أكتوبر إلى مارس"],
+    en: ["Before noon", "Allow time for the Hypostyle Hall and check optional evening sound-and-light sessions.", "East bank of Luxor", "Taxi, bus or organized Nile tour", "October to March"],
+    es: ["Antes del mediodía", "Reserva tiempo para la sala hipóstila y consulta las sesiones nocturnas opcionales.", "Orilla oriental de Luxor", "Taxi, autobús o excursión por el Nilo", "De octubre a marzo"],
+    ru: ["До полудня", "Отведите время на Большой гипостильный зал и светозвуковое шоу.", "Восточный берег Луксора", "Такси, автобус или экскурсия по Нилу", "С октября по март"],
+    zh: ["中午前", "预留参观大型柱厅的时间，并可了解夜间声光秀。", "卢克索东岸", "出租车、巴士或尼罗河旅行团", "10月至3月"]
+  },
+  valley: {
+    ar: ["8 ص إلى 11 ص", "تحمل قبعة وماءً؛ الدرج والمسارات داخل المقابر ضيقة وحارة.", "البر الغربي للأقصر", "حافلة أو سيارة من الأقصر عبر الضفة الغربية", "أكتوبر إلى مارس"],
+    en: ["8–11 AM", "Wear good shoes and bring water; tomb routes can be steep and warm.", "West Bank, Luxor", "Tour bus or taxi from Luxor", "October to March"],
+    es: ["De 8:00 a 11:00", "Usa calzado cómodo y lleva agua; las tumbas pueden ser estrechas y cálidas.", "Margen occidental de Luxor", "Autobús o taxi desde Luxor", "De octubre a marzo"],
+    ru: ["С 8 до 11 утра", "Наденьте удобную обувь и возьмите воду; в гробницах жарко.", "Западный берег Луксора", "Автобус или такси из Луксора", "С октября по март"],
+    zh: ["上午8至11时", "穿舒适鞋并携带饮用水；墓室内台阶多且较热。", "卢克索西岸", "从卢克索乘旅游巴士或出租车", "10月至3月"]
+  },
+  philae: {
+    ar: ["الصباح الباكر", "احجز العبارة المنتظمة، وتحقق من جدول تشغيل الصوت والضوء.", "جزيرة أجيليكا قرب أسوان", "عبارة عامة أو قارب مشترك من الميناء", "أكتوبر إلى أبريل"],
+    en: ["Early morning", "Use the regular ferry and confirm the optional sound-and-light schedule.", "Agilkia Island near Aswan", "Public ferry or shared boat", "October to April"],
+    es: ["A primera hora", "Usa el ferry regular y consulta el espectáculo opcional nocturno.", "Isla Agilkia, cerca de Asuán", "Ferry público o barco compartido", "De octubre a abril"],
+    ru: ["Раннее утро", "Используйте регулярный паром и уточните расписание шоу.", "Остров Агилкиа близ Асуана", "Паром или общий катер", "С октября по апрель"],
+    zh: ["清晨", "乘正规渡船，并提前确认夜间声光秀时间。", "阿斯旺附近阿吉利基亚岛", "公共渡船或拼船", "10月至4月"]
+  },
+  qaitbay: {
+    ar: ["الصباح أو قرب الغروب", "فحص شروط الدخول والمناطق الداخلية، وأحضر واقي الشمس.", "الطابية، كورنيش الإسكندرية الشرقي", "تاكسي أو ترام إلى المنشية ثم مشياً", "الربيع والخريف"],
+    en: ["Morning or near sunset", "Check interior access restrictions and bring sun protection.", "Eastern Corniche, Alexandria", "Taxi or tram to Manshia, then walk", "Spring and autumn"],
+    es: ["Por la mañana o al atardecer", "Consulta las zonas interiores abiertas y lleva protección solar.", "Corniche oriental de Alejandría", "Taxi o tranvía a Manshia y luego a pie", "Primavera y otoño"],
+    ru: ["Утром или на закате", "Уточните доступ в помещения и возьмите защиту от солнца.", "Восточный корниш Александрии", "Такси или трамвай до Маншьи", "Весна и осень"],
+    zh: ["上午或日落前后", "确认内部开放区域并做好防晒。", "亚历山大东滨海路", "出租车或有轨电车至曼夏区后步行", "春季和秋季"]
+  },
+  gem: {
+    ar: ["الصباح الباكر", "خصص يوماً كاملاً وانظر إلى خريطة الصالات المتاحة قبل الدخول.", "محطة أهرام الجيزة، قرب هضبة الجيزة", "تاكسي أو حافلة سياحية أو حافلة خاصة", "على مدار العام"],
+    en: ["Early morning", "Allow a full day and review the gallery map before visiting.", "Giza Plateau, beside the Pyramids", "Taxi, tour bus or shuttle", "Year-round"],
+    es: ["A primera hora", "Reserva un día completo y revisa el plano de galerías.", "Meseta de Guiza, junto a las pirámides", "Taxi, autobús turístico o lanzadera", "Todo el año"],
+    ru: ["Раннее утро", "Запланируйте целый день и изучите карту залов заранее.", "Плато Гиза рядом с пирамидами", "Такси, автобус или шаттл", "Круглый год"],
+    zh: ["清晨", "建议预留全天，并提前查看展厅地图。", "吉萨高原金字塔附近", "出租车、旅游巴士或接驳巴士", "全年开放"]
+  },
+  museum: {
+    ar: ["الصباح الباكر", "ابدأ بقاعات توت عنخ آمون وتحقق من القاعات المغلقة مؤقتاً.", "ميدان التحرير، وسط القاهرة", "مترو أنفاق إلى السادات أو مشياً من وسط البلد", "من أكتوبر إلى أبريل"],
+    en: ["Early morning", "Start with Tutankhamun galleries and check temporary closure notices.", "Tahrir Square, central Cairo", "Metro to Sadat station or central Cairo walk", "October to April"],
+    es: ["A primera hora", "Empieza por las salas de Tutankamón y consulta cierres temporales.", "Plaza Tahrir, centro de El Cairo", "Metro a Sadat o a pie desde el centro", "De octubre a abril"],
+    ru: ["Раннее утро", "Начните с залов Тутанхамона и проверьте временные закрытия.", "Площадь Тахрир в центре Каира", "Метро до Садат или пешком", "С октября по апрель"],
+    zh: ["清晨", "建议先参观图坦卡蒙展厅，并查看临时闭馆公告。", "开罗市中心解放广场", "乘地铁至萨达特站或市中心步行", "10月至4月"]
+  }
+};
+
+const translatedVisitorDefaults = {
+  fr: ["Le matin", "Vérifiez les horaires d’ouverture et les consignes sur place.", "Égypte", "Transports locaux ou taxi", "D’octobre à avril"],
+  ja: ["午前中", "開館時間と現地の案内をご確認ください。", "エジプト", "現地の交通機関またはタクシー", "10月から4月"],
+  ko: ["오전", "운영 시간과 현장 안내를 확인하세요.", "이집트", "현지 대중교통 또는 택시", "10월부터 4월"]
+};
+Object.values(detailedVisitorInfo).forEach(visitorInfo => {
+  Object.entries(translatedVisitorDefaults).forEach(([language, visitor]) => {
+    visitorInfo[language] = visitor;
+  });
+});
+
+const localeTags = {
+  ar: "ar", en: "en", es: "es", ru: "ru", zh: "zh-CN", fr: "fr-FR", ja: "ja-JP", ko: "ko-KR"
+};
+const currencyDisplayNameCache = new Map();
+const currencyRegions = {
+  EGP: "EG", USD: "US", EUR: "EU", GBP: "GB", SAR: "SA", AED: "AE", KWD: "KW", QAR: "QA",
+  BHD: "BH", OMR: "OM", JOD: "JO", IQD: "IQ", TRY: "TR", RUB: "RU", CNY: "CN", JPY: "JP",
+  KRW: "KR", INR: "IN", CAD: "CA", AUD: "AU", CHF: "CH", SEK: "SE", NOK: "NO", DKK: "DK",
+  BRL: "BR", MXN: "MX", ZAR: "ZA", NGN: "NG", MAD: "MA", TND: "TN", DZD: "DZ", LYD: "LY",
+  PEN: "PE", IDR: "ID", THB: "TH"
+};
+function getCurrencyDisplayNames(currency) {
+  const locale = localeTags[document.documentElement.lang] || "en";
+  if (typeof Intl.DisplayNames !== "function") return { name: currency.name, country: currency.country };
+  let displayNames = currencyDisplayNameCache.get(locale);
+  if (!displayNames) {
+    displayNames = {
+      currency: new Intl.DisplayNames([locale], { type: "currency" }),
+      region: new Intl.DisplayNames([locale], { type: "region" })
+    };
+    currencyDisplayNameCache.set(locale, displayNames);
+  }
+  const name = displayNames.currency.of(currency.code);
+  const regionCode = currencyRegions[currency.code];
+  const country = regionCode ? displayNames.region.of(regionCode) : undefined;
+  return {
+    name: name && name !== currency.code ? name : currency.name,
+    country: country && country !== currencyRegions[currency.code] ? country : currency.country
+  };
+}
+
+const currencyList = document.getElementById("currencyList");
+function renderCurrencies(query = "") {
+  const normalized = query.trim().toLowerCase();
+  const filtered = currencies.map(currency => ({
+    currency,
+    labels: getCurrencyDisplayNames(currency)
+  })).filter(({ currency, labels }) =>
+    [currency.code, currency.name, currency.country, labels.name, labels.country]
+      .join(" ").toLowerCase().includes(normalized)
+  );
+  currencyList.innerHTML = filtered.map(({ currency, labels }) => `
+    <button class="currency-option ${currency.code === activeCurrency.code ? "selected" : ""}" type="button" data-code="${currency.code}">
+      <span class="flag">${currency.flag}</span>
+      <span class="currency-info"><strong>${labels.country}</strong><small>${labels.name}</small></span>
+      <span class="code">${currency.code}</span>
+    </button>
+  `).join("");
+}
+renderWorldLandmarks();
+renderCountryFilters();
+filterLandmarks();
+renderCurrencies();
+
+function formatPrice(egp) {
+  if (egp === 0) {
+    const freeLabels = {
+      ar: "مجاني", en: "Free", es: "Gratis", ru: "Бесплатно", zh: "免费",
+      fr: "Gratuit", ja: "無料", ko: "무료"
+    };
+    return freeLabels[document.documentElement.lang] || "Free";
+  }
+  const converted = egp * activeCurrency.rate;
+  const digits = converted >= 100 ? 0 : converted >= 10 ? 1 : 2;
+  const locale = localeTags[document.documentElement.lang] || "en";
+  return `${converted.toLocaleString(locale, { maximumFractionDigits: digits })} ${activeCurrency.code}`;
+}
+
+function formatLocalPrice(amount, currencyCode) {
+  if (amount === 0) return formatPrice(0);
+  const sourceCurrency = currencies.find(currency => currency.code === currencyCode);
+  if (!sourceCurrency) throw new Error(`Missing exchange rate for ${currencyCode}`);
+  const converted = (amount / sourceCurrency.rate) * activeCurrency.rate;
+  const digits = converted >= 100 ? 0 : converted >= 10 ? 1 : 2;
+  const locale = localeTags[document.documentElement.lang] || "en";
+  return `${converted.toLocaleString(locale, { maximumFractionDigits: digits })} ${activeCurrency.code}`;
+}
+
+function updatePrices() {
+  document.querySelectorAll("[data-egypt-price]").forEach(el => {
+    const egp = Number(el.dataset.egyptPrice);
+    el.innerHTML = formatPrice(egp);
+  });
+  document.querySelectorAll("[data-world-price]").forEach(el => {
+    el.textContent = formatLocalPrice(Number(el.dataset.worldPrice), el.dataset.worldCurrency);
+  });
+  document.querySelector("#currencyToggle span").textContent = activeCurrency.code;
+}
+updatePrices();
+
+const drawer = document.getElementById("currencyDrawer");
+const backdrop = document.getElementById("drawerBackdrop");
+function openCurrency() { drawer.classList.add("open"); backdrop.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); }
+function closeCurrency() { drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); }
+document.getElementById("currencyToggle").addEventListener("click", openCurrency);
+document.getElementById("closeCurrency").addEventListener("click", closeCurrency);
+backdrop.addEventListener("click", closeCurrency);
+document.getElementById("currencySearch").addEventListener("input", e => renderCurrencies(e.target.value));
+
+currencyList.addEventListener("click", e => {
+  const button = e.target.closest(".currency-option");
+  if (!button) return;
+  activeCurrency = currencies.find(c => c.code === button.dataset.code);
+  renderCurrencies(document.getElementById("currencySearch").value);
+  updatePrices();
+  closeCurrency();
+});
+
+const searchOverlay = document.getElementById("searchOverlay");
+const searchInput = document.getElementById("searchInput");
+const destinationSearch = document.getElementById("destinationSearch");
+const countrySearch = document.getElementById("countrySearch");
+function openSearch() {
+  searchInput.value = destinationSearch.value;
+  searchOverlay.classList.add("open");
+  searchOverlay.setAttribute("aria-hidden", "false");
+  setTimeout(() => searchInput.focus(), 50);
+}
+function closeSearch() { searchOverlay.classList.remove("open"); searchOverlay.setAttribute("aria-hidden", "true"); }
+document.getElementById("searchToggle").addEventListener("click", openSearch);
+document.getElementById("closeSearch").addEventListener("click", closeSearch);
+searchOverlay.addEventListener("click", e => { if (e.target === searchOverlay) closeSearch(); });
+searchInput.addEventListener("input", e => {
+  destinationSearch.value = e.target.value;
+  filterLandmarks(e.target.value);
+});
+destinationSearch.addEventListener("input", e => {
+  searchInput.value = e.target.value;
+  filterLandmarks(e.target.value);
+});
+countrySearch.addEventListener("input", renderCountryFilters);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeSearch(); closeCurrency(); }
+});
+
+document.querySelectorAll(".language-switcher button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".language-switcher button").forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+    const lang = button.dataset.lang;
+    applyLanguage(lang);
+  });
+});
+
+const siteThemeModes = ["light", "night", "pitch-dark"];
+function applySiteTheme(theme, persist = true) {
+  const selectedTheme = siteThemeModes.includes(theme) ? theme : "light";
+  document.documentElement.dataset.theme = selectedTheme;
+  const labels = {
+    light: ["themeLight", "☀"],
+    night: ["themeNight", "☾"],
+    "pitch-dark": ["themePitchDark", "●"]
+  };
+  const [labelKey, icon] = labels[selectedTheme];
+  document.getElementById("themeToggleLabel").textContent =
+    `${featureTranslation("themeLabel")}: ${featureTranslation(labelKey)}`;
+  document.querySelector("#themeToggle span:first-child").textContent = icon;
+  document.getElementById("themeToggle").setAttribute("aria-label", featureTranslation("themeToggleAria"));
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = selectedTheme === "light" ? "#f8fafc" : selectedTheme === "night" ? "#131b2e" : "#000000";
+  if (persist) {
+    try {
+      localStorage.setItem("siteTheme", selectedTheme);
+    } catch (error) {
+      console.warn("Could not save the selected site theme.", error);
+    }
+  }
+}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const currentIndex = siteThemeModes.indexOf(document.documentElement.dataset.theme);
+  applySiteTheme(siteThemeModes[(currentIndex + 1) % siteThemeModes.length]);
+});
+applySiteTheme(document.documentElement.dataset.theme || "light", false);
+
+function applyLanguage(lang) {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = ["ar"].includes(lang) ? "rtl" : "ltr";
+  const dict = translations[lang] || translations.en;
+  document.title = dict.documentTitle;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.innerHTML = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if (dict[key]) el.placeholder = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+    const key = el.dataset.i18nAriaLabel;
+    if (dict[key]) el.setAttribute("aria-label", dict[key]);
+  });
+  destinationSearch.setAttribute("aria-label", dict.searchPlaces);
+  renderCountryFilters();
+  worldLandmarks.forEach(landmark => {
+    const card = document.querySelector(`.landmark-card[data-landmark="${landmark.id}"]`);
+    if (!card) return;
+    card.querySelector(".card-label").textContent = localizedWorldText(landmark.category, landmark, "category");
+    card.querySelector("h3").textContent = localizedWorldText(landmark.name, landmark, "name");
+    card.querySelector(".card-description").textContent = localizedWorldText(landmark.description, landmark, "description");
+    card.querySelector(".location-badge b").textContent = localizedWorldText(landmark.city, landmark, "city");
+    card.querySelector(".price span").textContent = dict.ticketLabel;
+    card.querySelector(".learn-button").textContent = learnMoreLabels[lang] || learnMoreLabels.en;
+    card.querySelector(".maps-button").textContent = mapLabels[lang] || mapLabels.en;
+    const country = worldCountries.find(item => item.id === landmark.country);
+    card.querySelector(".maps-button").href = googleMapsUrl(
+      localizedWorldText(landmark.name, landmark, "name"),
+      localizedWorldText(landmark.city, landmark, "city"),
+      localizedWorldText(country.name)
+    );
+    card.querySelector(".card-image img").alt = localizedWorldText(landmark.name, landmark, "name");
+  });
+  document.querySelectorAll("[data-location]").forEach(el => {
+    if (dict[el.dataset.location]) el.textContent = dict[el.dataset.location];
+  });
+  document.querySelectorAll(".card-image img").forEach(img => {
+    const cardTitle = img.closest(".landmark-card")?.querySelector("h3");
+    if (cardTitle) {
+      img.alt = cardTitle.textContent;
+      if (img.dataset.fallbackApplied && img.src.startsWith("data:image/svg+xml")) {
+        img.src = createImageFallback(cardTitle.textContent);
+      }
+    }
+  });
+  document.querySelector(".search-box input").placeholder = dict.searchPlaces;
+  document.querySelector(".search-box input").setAttribute("aria-label", dict.searchPlaces);
+  renderCurrencies(document.getElementById("currencySearch").value);
+  document.querySelectorAll(".learn-button").forEach(button => {
+    button.textContent = learnMoreLabels[lang] || learnMoreLabels.en;
+  });
+  document.querySelectorAll(".maps-button").forEach(button => {
+    const label = mapLabels[lang] || mapLabels.en;
+    button.textContent = label;
+    button.setAttribute("aria-label", `${label}: ${button.closest(".landmark-card")?.querySelector("h3")?.textContent || ""}`);
+  });
+  document.querySelectorAll(".landmark-card").forEach(card => {
+    if (card.dataset.country !== "egypt") return;
+    const title = card.querySelector("h3")?.textContent || "";
+    const location = card.querySelector("[data-location]")?.textContent || "";
+    const mapButton = card.querySelector(".maps-button");
+    if (mapButton) {
+      const countryName = localizedWorldText(worldCountries.find(country => country.id === "egypt").name);
+      mapButton.href = googleMapsUrl(title, location, countryName);
+    }
+  });
+  setAuthMode(authMode);
+  updateAccountView();
+  if (activeUser) renderTripHistory(savedTrips);
+  if (currentGeneratedTrip) renderGeneratedItinerary(currentGeneratedTrip);
+  const infoModal = document.getElementById("infoModal");
+  if (infoModal.classList.contains("open")) {
+    const currentLandmarkCard = document.querySelector(`.landmark-card[data-landmark="${infoModal.dataset.landmark}"]`);
+    if (currentLandmarkCard) openInfoModal(currentLandmarkCard);
+  }
+  updatePrices();
+  applySiteTheme(document.documentElement.dataset.theme || "light", false);
+  renderMoodRecommendations();
+  filterLandmarks(destinationSearch.value);
+}
+
+const learnMoreLabels = {
+  ar: "اعرف أكتر",
+  en: "Learn more",
+  es: "Saber más",
+  ru: "Подробнее",
+  zh: "了解更多",
+  fr: "En savoir plus",
+  ja: "詳しく見る",
+  ko: "자세히 보기"
+};
+
+function googleMapsUrl(name, city, countryName) {
+  const query = [name, city, countryName].filter(Boolean).join(", ");
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+document.querySelectorAll(".landmark-card").forEach(card => {
+  const footer = card.querySelector(".card-footer");
+  const ticket = card.querySelector(".ticket-button");
+  if (!footer || !ticket) return;
+  if (card.querySelector(".card-actions")) return;
+
+  const learnButton = document.createElement("button");
+  learnButton.type = "button";
+  learnButton.className = "learn-button";
+  learnButton.dataset.landmark = card.dataset.landmark;
+  learnButton.textContent = learnMoreLabels[document.documentElement.lang || "ar"];
+
+  const mapButton = document.createElement("a");
+  mapButton.className = "maps-button";
+  mapButton.target = "_blank";
+  mapButton.rel = "noopener noreferrer";
+  mapButton.textContent = mapLabels[document.documentElement.lang || "ar"];
+  const title = card.querySelector("h3")?.textContent || "";
+  const location = card.querySelector("[data-location]")?.textContent || "";
+  const countryName = localizedWorldText(worldCountries.find(country => country.id === "egypt").name);
+  mapButton.href = googleMapsUrl(title, location, countryName);
+  mapButton.setAttribute("aria-label", `${mapLabels[document.documentElement.lang || "ar"]}: ${title}`);
+
+  const cardActions = document.createElement("div");
+  cardActions.className = "card-actions";
+  cardActions.append(learnButton, mapButton);
+  ticket.before(cardActions);
+});
+
+function openInfoModal(card) {
+  const key = card.dataset.landmark;
+  const lang = document.documentElement.lang || "ar";
+  const dict = translations[lang] || translations.en;
+  const worldLandmark = worldLandmarks.find(landmark => landmark.id === key);
+  if (worldLandmark) {
+    const country = worldCountries.find(item => item.id === worldLandmark.country);
+    const title = localizedWorldText(worldLandmark.name, worldLandmark, "name");
+    const countryName = localizedWorldText(country.name);
+    const city = localizedWorldText(worldLandmark.city, worldLandmark, "city");
+    const duration = dict.recommendedDuration;
+    const labels = {
+      ar: ["أبرز معالم الزيارة", "الموقع والوصول", "الوقت المقترح", "الموسم الأفضل"],
+      en: ["Highlights", "Location and access", "Recommended time", "Best season"],
+      es: ["Aspectos destacados", "Ubicación y acceso", "Hora recomendada", "Mejor temporada"],
+      ru: ["Главные особенности", "Местоположение и доступ", "Рекомендуемое время", "Лучший сезон"],
+      zh: ["参观亮点", "位置与交通", "推荐时间", "最佳季节"],
+      fr: ["À découvrir", "Emplacement et accès", "Durée conseillée", "Meilleure saison"],
+      ja: ["見どころ", "場所とアクセス", "見学時間の目安", "おすすめの季節"],
+      ko: ["주요 볼거리", "위치 및 교통", "추천 관람 시간", "추천 계절"]
+    }[lang] || ["Highlights", "Location and access", "Recommended time", "Best season"];
+    document.getElementById("infoModalTitle").textContent = title;
+    document.getElementById("infoModalLocation").textContent = `${city} · ${countryName}`;
+    const landmarkImages = worldLandmark.images || [];
+    const modalImage = document.getElementById("infoModalImage");
+    const infoModal = document.getElementById("infoModal");
+    modalImage.src = landmarkImages[0] || createImageFallback(title);
+    modalImage.alt = title;
+    document.getElementById("infoModalKicker").textContent = localizedWorldText(worldLandmark.category, worldLandmark, "category");
+    document.getElementById("infoModalDescription").textContent = localizedWorldText(worldLandmark.description, worldLandmark, "description");
+    document.getElementById("infoModalHistory").textContent = localizedWorldText(worldLandmark.history, worldLandmark, "history");
+    document.getElementById("infoModalTip").textContent = {
+      ar: "تحقق من مواعيد الزيارة؛ سعر التذكرة تقديري وقد يتغير.",
+      en: "Check current opening hours; ticket prices are estimates and may change.",
+      es: "Consulta los horarios; los precios son estimados y pueden cambiar.",
+      ru: "Проверьте часы работы; цены ориентировочные и могут измениться.",
+      zh: "请查看开放时间；门票价格为估算值，可能会变动。",
+      fr: "Vérifiez les horaires d’ouverture ; les tarifs indiqués sont estimatifs et peuvent changer.",
+      ja: "開館時間をご確認ください。入場料は目安であり、変更される場合があります。",
+      ko: "운영 시간을 확인하세요. 입장료는 예상 금액이며 변경될 수 있습니다."
+    }[lang] || "Check current opening hours; ticket prices are estimates and may change.";
+    document.getElementById("infoModalHighlights").textContent =
+      `${localizedWorldText(worldLandmark.description, worldLandmark, "description")} ${dict.ticketLabel}: ${formatLocalPrice(ticketPrices[key].amount, ticketPrices[key].currency)}`;
+    document.getElementById("infoModalLocationInfo").textContent = `${city} · ${countryName}`;
+    document.getElementById("infoModalTime").textContent = duration;
+    document.getElementById("infoModalSeason").textContent = dict.seasonCheck;
+    document.getElementById("infoModalHighlightsLabel").textContent = labels[0];
+    document.getElementById("infoModalLocationLabel").textContent = labels[1];
+    document.getElementById("infoModalTimeLabel").textContent = labels[2];
+    document.getElementById("infoModalSeasonLabel").textContent = labels[3];
+    renderInfoGallery(landmarkImages.slice(1, 5), title);
+    infoModal.dataset.landmark = key;
+    updateDetailFeatures(key, title, card);
+    infoModal.classList.add("open");
+    infoModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (landmarkImages.length < 5) {
+      document.getElementById("infoModalGallery").textContent = featureTranslation("photosLoading");
+      loadCommonsLandmarkImages(worldLandmark, country).then(images => {
+        worldLandmark.images = images;
+        const cardImage = card.querySelector(".card-image img");
+        if (cardImage) {
+          delete cardImage.dataset.fallbackApplied;
+          cardImage.src = images[0];
+        }
+        if (infoModal.dataset.landmark !== key) return;
+        dayImageSource = images[0];
+        if (!activeNightView) modalImage.src = images[0];
+        const currentTitle = localizedWorldText(worldLandmark.name, worldLandmark, "name");
+        modalImage.alt = currentTitle;
+        renderInfoGallery(images.slice(1, 5), currentTitle);
+      }).catch(() => {
+        if (infoModal.dataset.landmark === key) {
+          document.getElementById("infoModalGallery").textContent = featureTranslation("photosLoadFailed");
+        }
+      });
+    }
+    return;
+  }
+
+  const copy = detailContent[lang]?.[key] || detailContent.en[key];
+  const visitor = detailedVisitorInfo[key]?.[lang] || detailedVisitorInfo[key]?.en;
+  const titleKey = card.querySelector("h3")?.dataset.i18n;
+  const title = dict[titleKey] || card.querySelector("h3")?.textContent || "";
+  const locationKey = card.querySelector("[data-location]")?.dataset.location;
+  document.getElementById("infoModal").dataset.landmark = key;
+
+  document.getElementById("infoModalTitle").textContent = title;
+  document.getElementById("infoModalLocation").textContent = dict[locationKey] || "";
+  document.getElementById("infoModalImage").src = card.querySelector(".card-image img").src;
+  document.getElementById("infoModalImage").alt = title;
+  updateDetailFeatures(key, title, card);
+  renderInfoGallery([landmarkDetails[key].main, ...landmarkDetails[key].gallery], title);
+  document.getElementById("infoModalKicker").textContent = copy.subtitle;
+  document.getElementById("infoModalDescription").textContent = copy.description;
+  document.getElementById("infoModalHistory").textContent = copy.history;
+  document.getElementById("infoModalTip").textContent = visitor ? `${visitor[1]} ${visitor[0]}.` : "";
+  document.getElementById("infoModalHighlights").textContent =
+    `${copy.description} ${copy.facts ? copy.facts.slice(0, 3).join(" • ") : ""}`;
+  document.getElementById("infoModalLocationInfo").textContent =
+    visitor ? `${visitor[2]} — ${visitor[3]}.` : "";
+  document.getElementById("infoModalTime").textContent =
+    visitor ? `${visitor[0]} • ${dict.recommendedDuration}` : "";
+  document.getElementById("infoModalSeason").textContent = visitor?.[4] || "";
+
+  const modalLabels = {
+    ar: ["أبرز معالم الزيارة", "الموقع والوصول", "الوقت المقترح", "الموسم الأفضل"],
+    en: ["Highlights", "Location and access", "Recommended time", "Best season"],
+    es: ["Aspectos destacados", "Ubicación y acceso", "Hora recomendada", "Mejor temporada"],
+    ru: ["Главные особенности", "Местоположение и доступ", "Рекомендуемое время", "Лучший сезон"],
+    zh: ["参观亮点", "位置与交通", "推荐时间", "最佳季节"],
+    fr: ["À découvrir", "Emplacement et accès", "Durée conseillée", "Meilleure saison"],
+    ja: ["見どころ", "場所とアクセス", "見学時間の目安", "おすすめの季節"],
+    ko: ["주요 볼거리", "위치 및 교통", "추천 관람 시간", "추천 계절"]
+  }[lang] || ["Highlights", "Location and access", "Recommended time", "Best season"];
+  document.getElementById("infoModalHighlightsLabel").textContent = modalLabels[0];
+  document.getElementById("infoModalLocationLabel").textContent = modalLabels[1];
+  document.getElementById("infoModalTimeLabel").textContent = modalLabels[2];
+  document.getElementById("infoModalSeasonLabel").textContent = modalLabels[3];
+
+  document.getElementById("infoModal").classList.add("open");
+  document.getElementById("infoModal").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+const moodKeywords = {
+  relaxation: [
+    "هادئ", "هادي", "هدوء", "استرخاء", "راحة", "طبيعة", "relax", "quiet", "calm", "peaceful", "nature",
+    "tranquilo", "relaj", "ruhig", "спокой", "отдых", "安静", "放松", "静か", "癒", "조용", "휴식", "calme", "détente"
+  ],
+  adventure: [
+    "مغامر", "أدرينالين", "اثارة", "إثارة", "تسلق", "adventure", "adrenaline", "thrill", "hiking",
+    "aventura", "abenteuer", "приключ", "冒险", "アドベンチャー", "모험", "aventure"
+  ],
+  culture: [
+    "تاريخ", "ثقاف", "حضار", "اثار", "آثار", "تاريخي", "history", "culture", "historic", "heritage", "museum",
+    "historia", "cultura", "geschichte", "kultur", "истори", "культур", "历史", "文化", "歴史", "文化", "역사", "문화"
+  ],
+  romance: [
+    "رومانسي", "رومانسية", "حب", "honeymoon", "romantic", "romance", "pareja", "romantisch",
+    "романтик", "情人", "浪漫", "ロマンチック", "데이트", "romantique"
+  ],
+  family: [
+    "عائلي", "عائلة", "اسرة", "أسرة", "اطفال", "أطفال", "أولاد", "family", "kids", "children",
+    "familia", "kinder", "семь", "дет", "家庭", "家族", "가족", "en famille"
+  ],
+  budget: [
+    "مش غالي", "مش مكلف", "رخيص", "اقتصادي", "بميزانية", "ببلاش", "مجاني", "cheap", "affordable",
+    "low cost", "budget", "inexpensive", "not expensive", "not too expensive", "free", "no cost",
+    "barato", "gratis", "económico", "günstig", "billig", "недорог", "дешев", "бесплат",
+    "便宜", "实惠", "免费", "安い", "お手頃", "無料", "저렴", "가성비", "무료", "abordable", "petit budget", "gratuit"
+  ]
+};
+
+function normalizePrompt(value) {
+  return value.toLocaleLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, "")
+    .trim();
+}
+
+function inferMoodsFromPrompt(prompt) {
+  const normalized = normalizePrompt(prompt);
+  return Object.entries(moodKeywords)
+    .filter(([, keywords]) => keywords.some(keyword => normalized.includes(normalizePrompt(keyword))))
+    .map(([mood]) => mood);
+}
+
+function getLandmarkCard(key) {
+  return [...document.querySelectorAll(".landmark-card")]
+    .find(card => card.dataset.landmark === key);
+}
+
+function getLandmarkTitle(card) {
+  const landmark = worldLandmarks.find(item => item.id === card.dataset.landmark);
+  return landmark
+    ? localizedWorldText(landmark.name, landmark, "name")
+    : card.querySelector("h3")?.textContent || "";
+}
+
+function getTicketPrice(key) {
+  if (ticketPrices[key]) return ticketPrices[key];
+  const card = getLandmarkCard(key);
+  const amount = Number(card?.querySelector("[data-egypt-price]")?.dataset.egyptPrice);
+  return Number.isFinite(amount) ? { amount, currency: "EGP" } : null;
+}
+
+function getTicketCostEGP(key) {
+  const price = getTicketPrice(key);
+  if (!price) return null;
+  const currency = currencies.find(item => item.code === price.currency);
+  if (!currency) throw new Error(`Missing exchange rate for ${price.currency}`);
+  return price.amount / currency.rate;
+}
+
+function formatCurrencyAmount(amount, currencyCode) {
+  const locale = localeTags[document.documentElement.lang] || "en";
+  const digits = amount >= 100 ? 0 : amount >= 10 ? 1 : 2;
+  return `${amount.toLocaleString(locale, { maximumFractionDigits: digits })} ${currencyCode}`;
+}
+
+function replaceTemplate(template, values) {
+  return template.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
+}
+
+function renderMoodRecommendations() {
+  const results = document.getElementById("moodResults");
+  if (!results) return;
+  results.replaceChildren();
+  const prompt = lastMoodPrompt || document.getElementById("moodPrompt").value.trim();
+  if (!activeMood && !prompt) {
+    document.getElementById("moodWelcome").textContent = "";
+    return;
+  }
+
+  const inferredMoods = activeMood ? [activeMood] : inferMoodsFromPrompt(prompt);
+  const usedFallback = inferredMoods.length === 0;
+  const targetMoods = usedFallback ? ["culture"] : inferredMoods;
+  const ranked = [...document.querySelectorAll(".landmark-card")]
+    .map(card => {
+      const key = card.dataset.landmark;
+      const moods = landmarkFeatures[key]?.moods || [];
+      const cost = getTicketCostEGP(key);
+      const matchedMoods = targetMoods.filter(mood => moods.includes(mood)).length;
+      return { card, key, moods, cost, matchedMoods };
+    })
+    .filter(item => item.matchedMoods > 0)
+    .sort((a, b) => {
+      if (a.matchedMoods !== b.matchedMoods) return b.matchedMoods - a.matchedMoods;
+      if (targetMoods.includes("budget") && a.cost !== b.cost) return (a.cost ?? Infinity) - (b.cost ?? Infinity);
+      return (a.cost ?? Infinity) - (b.cost ?? Infinity);
+    })
+    .slice(0, 3);
+
+  if (!ranked.length) {
+    document.getElementById("moodWelcome").textContent = "";
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "mood-no-results";
+    emptyMessage.textContent = featureTranslation("moodNoResults");
+    results.appendChild(emptyMessage);
+    return;
+  }
+
+  const moodLabel = featureTranslation(`mood${targetMoods[0][0].toUpperCase()}${targetMoods[0].slice(1)}`);
+  const welcomeKey = activeMood ? "moodWelcomeSelected" : usedFallback ? "moodFallback" : "moodWelcomePrompt";
+  document.getElementById("moodWelcome").textContent = activeMood
+    ? replaceTemplate(featureTranslation(welcomeKey), { mood: moodLabel })
+    : featureTranslation(welcomeKey);
+
+  ranked.forEach(({ card, key, cost }) => {
+    const result = document.createElement("article");
+    result.className = "mood-result-card";
+    const title = document.createElement("h3");
+    title.textContent = getLandmarkTitle(card);
+    const description = document.createElement("p");
+    description.textContent = card.querySelector(".card-description")?.textContent || "";
+    const meta = document.createElement("div");
+    meta.className = "mood-result-meta";
+    const country = document.createElement("span");
+    const countryInfo = worldCountries.find(item => item.id === card.dataset.country);
+    country.textContent = countryInfo ? localizedWorldText(countryInfo.name) : "";
+    const price = document.createElement("span");
+    const ticketPrice = getTicketPrice(key);
+    price.textContent = cost === 0
+      ? featureTranslation("calculatorFree")
+      : cost === null
+        ? featureTranslation("calculatorDisclaimer")
+        : formatLocalPrice(ticketPrice.amount, ticketPrice.currency);
+    meta.append(country, price);
+    const button = document.createElement("button");
+    button.className = "mood-result-action mood-view-button";
+    button.type = "button";
+    button.dataset.landmark = key;
+    button.textContent = featureTranslation("moodView");
+    result.append(title, description, meta, button);
+    results.appendChild(result);
+  });
+}
+
+const scaleReferences = window.WORLD_GUIDE_ADDITIONAL_DATA.scaleReferenceObjects;
+if (!Array.isArray(scaleReferences) || scaleReferences.length !== 50) {
+  throw new Error("The scale visualizer requires exactly 50 reference objects.");
+}
+let activeScaleReference = "human";
+let activeExperienceLandmark = "";
+let activeNightView = false;
+let povIsMuted = true;
+let dayImageSource = "";
+const weatherCache = new Map();
+
+function localizedExperience(value) {
+  const lang = document.documentElement.lang || "ar";
+  if (typeof value === "string") return value;
+  return value?.[lang] || value?.en || value?.ar || "";
+}
+
+function formatExperienceNumber(value, digits = 1) {
+  const locale = localeTags[document.documentElement.lang] || "en";
+  return Number(value).toLocaleString(locale, { maximumFractionDigits: digits });
+}
+
+function renderScaleReferences() {
+  const container = document.getElementById("scaleReferences");
+  const search = document.getElementById("scaleSearch");
+  const clearButton = document.getElementById("scaleSearchClear");
+  const emptyMessage = document.getElementById("scaleReferenceEmpty");
+  const query = normalizePrompt(search.value.trim());
+  const filteredReferences = scaleReferences.filter(reference => {
+    const searchableText = [
+      reference.id,
+      reference.ar,
+      reference.en,
+      ...Object.values(reference.names),
+      ...Object.values(reference.category)
+    ].join(" ");
+    return normalizePrompt(searchableText).includes(query);
+  });
+  container.replaceChildren();
+  clearButton.hidden = !search.value;
+  emptyMessage.hidden = filteredReferences.length > 0;
+  filteredReferences.forEach(reference => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `scale-reference${reference.id === activeScaleReference ? " active" : ""}`;
+    button.dataset.reference = reference.id;
+    button.setAttribute("aria-pressed", String(reference.id === activeScaleReference));
+    const lang = document.documentElement.lang || "en";
+    const name = document.createElement("span");
+    name.textContent = reference.names[lang] || reference.en;
+    const category = document.createElement("small");
+    category.textContent = reference.category[lang] || reference.category.en;
+    button.append(name, category);
+    container.appendChild(button);
+  });
+}
+
+function getScaleReferenceName(reference) {
+  const lang = document.documentElement.lang || "en";
+  return reference.names[lang] || reference.en;
+}
+
+function getScaleReferenceMeasurement(reference) {
+  return Number.isFinite(reference.lengthMeters)
+    ? reference.lengthMeters
+    : reference.heightMeters;
+}
+
+function renderScaleComparison(key, title) {
+  const experience = landmarkExperiences[key];
+  const dimensions = experience?.dimensions;
+  const chart = document.getElementById("scaleChart");
+  const comparison = document.getElementById("scaleComparison");
+  chart.replaceChildren();
+  const reference = scaleReferences.find(item => item.id === activeScaleReference) || scaleReferences[0];
+  const referenceMeters = getScaleReferenceMeasurement(reference);
+  if (!dimensions || !Number.isFinite(dimensions.heightMeters) || dimensions.heightMeters <= 0) {
+    comparison.textContent = featureTranslation("scaleDataUnavailable");
+    return;
+  }
+
+  const height = dimensions.heightMeters;
+  const referenceName = getScaleReferenceName(reference);
+  const maxHeight = Math.max(height, referenceMeters);
+  const renderBar = (name, meters, isReference) => {
+    const column = document.createElement("div");
+    column.className = `scale-column${isReference ? " reference" : ""}`;
+    const track = document.createElement("div");
+    track.className = "scale-bar-track";
+    const bar = document.createElement("div");
+    bar.className = "scale-bar";
+    bar.style.setProperty("--bar-height", `${Math.max(6, meters / maxHeight * 240)}px`);
+    track.appendChild(bar);
+    const label = document.createElement("strong");
+    label.textContent = name;
+    const metrics = document.createElement("span");
+    const feet = meters * 3.28084;
+    const width = isReference || !dimensions.widthMeters
+      ? ""
+      : ` · ${featureTranslation("scaleWidth")}: ${dimensions.estimated ? "≈ " : ""}${formatExperienceNumber(dimensions.widthMeters)} m`;
+    metrics.className = "scale-metrics";
+    const isLength = isReference && Number.isFinite(reference.lengthMeters);
+    const measurementLabel = featureTranslation(isLength ? "scaleLength" : "scaleHeight");
+    const approximate = isReference ? reference.estimated : dimensions.estimated;
+    const estimateMark = approximate ? "≈ " : "";
+    metrics.textContent = `${measurementLabel}: ${estimateMark}${formatExperienceNumber(meters)} m · ${estimateMark}${formatExperienceNumber(feet)} ${featureTranslation("scaleFeet")}${width}`;
+    column.append(track, label, metrics);
+    chart.appendChild(column);
+  };
+  renderBar(title, height, false);
+  renderBar(referenceName, referenceMeters, true);
+
+  const ratio = height / referenceMeters;
+  const approximateRatio = dimensions.estimated || reference.estimated;
+  const ratioText = `${approximateRatio ? "≈ " : ""}${formatExperienceNumber(ratio, 2)}`;
+  comparison.textContent = replaceTemplate(featureTranslation(ratio >= 1 ? "scaleGreaterThan" : "scaleFractionOf"), {
+      landmark: title,
+      reference: referenceName,
+      ratio: ratioText
+    });
+  document.getElementById("scaleFootnote").textContent = dimensions.estimated
+    || reference.estimated
+    ? featureTranslation("scaleApproximate")
+    : "";
+}
+
+function renderPopCulture(experience) {
+  const list = document.getElementById("popCultureList");
+  list.replaceChildren();
+  const items = Array.isArray(experience?.popCulture) ? experience.popCulture : [];
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "pop-culture-empty";
+    empty.textContent = featureTranslation("popCultureEmpty");
+    list.appendChild(empty);
+    return;
+  }
+  const types = {
+    movie: ["🎬", "popCultureMovie"],
+    game: ["🎮", "popCultureGame"],
+    anime: ["🎞️", "popCultureAnime"]
+  };
+  items.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "pop-culture-item";
+    const header = document.createElement("header");
+    const [icon, labelKey] = types[item.type] || types.movie;
+    const kind = document.createElement("span");
+    kind.textContent = `${icon} ${featureTranslation(labelKey)}`;
+    const year = document.createElement("span");
+    year.textContent = Number.isFinite(item.year) ? String(item.year) : "";
+    header.append(kind, year);
+    const title = document.createElement("strong");
+    title.textContent = localizedExperience(item.title);
+    const note = document.createElement("p");
+    note.textContent = localizedExperience(item.note);
+    card.append(header, title, note);
+    list.appendChild(card);
+  });
+}
+
+function renderPovWalk(experience, title, city) {
+  const player = document.getElementById("povPlayer");
+  const soundButton = document.getElementById("povSoundToggle");
+  const fullscreenButton = document.getElementById("povFullscreen");
+  const youtubeLink = document.getElementById("povYoutubeLink");
+  const pov = experience?.povWalk;
+  const videoId = typeof pov?.youtubeId === "string" && /^[A-Za-z0-9_-]{11}$/.test(pov.youtubeId)
+    ? pov.youtubeId
+    : "";
+  player.replaceChildren();
+  soundButton.disabled = !videoId;
+  fullscreenButton.disabled = !videoId;
+  povIsMuted = true;
+  soundButton.textContent = featureTranslation("povSound");
+  if (videoId) {
+    const startSeconds = Number.isFinite(pov.startSeconds) ? Math.max(0, Math.floor(pov.startSeconds)) : 0;
+    const parameters = new URLSearchParams({
+      start: String(startSeconds),
+      autoplay: "1",
+      mute: "1",
+      controls: "0",
+      loop: "1",
+      playlist: videoId,
+      modestbranding: "1",
+      rel: "0",
+      enablejsapi: "1"
+    });
+    if (location.origin !== "null") parameters.set("origin", location.origin);
+    const frame = document.createElement("iframe");
+    frame.id = "povVideoFrame";
+    frame.src = `https://www.youtube.com/embed/${videoId}?${parameters.toString()}`;
+    frame.title = `${title} — ${featureTranslation("povTitle")}`;
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    player.appendChild(frame);
+    youtubeLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+  } else {
+    const placeholder = document.createElement("p");
+    placeholder.className = "pov-placeholder";
+    placeholder.textContent = featureTranslation("povUnavailable");
+    player.appendChild(placeholder);
+    const query = `${title} ${city} walking tour POV`;
+    youtubeLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  }
+}
+
+function updateDayNightView() {
+  const frame = document.getElementById("infoModalImageFrame");
+  const image = document.getElementById("infoModalImage");
+  const button = document.getElementById("dayNightToggle");
+  const label = document.getElementById("dayNightToggleLabel");
+  const copy = document.getElementById("nightViewCopy");
+  const experience = landmarkExperiences[activeExperienceLandmark];
+  const nightView = experience?.nightView;
+  activeNightView = !activeNightView;
+  frame.classList.add("is-transitioning");
+  if (activeNightView) {
+    if (nightView?.image) {
+      image.src = nightView.image;
+      frame.classList.remove("night-filter");
+    } else {
+      image.src = dayImageSource;
+      frame.classList.add("night-filter");
+    }
+    document.getElementById("nightViewDescription").textContent = localizedExperience(nightView?.description);
+    document.getElementById("nightViewActivity").textContent = localizedExperience(nightView?.nightActivity);
+    copy.hidden = false;
+    label.textContent = featureTranslation("nightViewLabel");
+    button.querySelector("[aria-hidden='true']").textContent = "🌙";
+  } else {
+    image.src = dayImageSource;
+    frame.classList.remove("night-filter");
+    copy.hidden = true;
+    label.textContent = featureTranslation("dayViewLabel");
+    button.querySelector("[aria-hidden='true']").textContent = "☀️";
+  }
+  button.setAttribute("aria-pressed", String(activeNightView));
+  window.setTimeout(() => frame.classList.remove("is-transitioning"), 180);
+}
+
+function renderVibeTrack(experience, title, city) {
+  const track = experience?.vibeTrack || {};
+  const trackTitle = localizedExperience(track.title) || `${city} travel music`;
+  const artist = localizedExperience(track.artist);
+  const mood = localizedExperience(track.mood);
+  document.getElementById("vibeTrackTitle").textContent = trackTitle;
+  document.getElementById("vibeTrackArtist").textContent = artist;
+  document.getElementById("vibeTrackMood").textContent = mood;
+  const query = `${trackTitle} ${artist} ${title}`.trim();
+  document.getElementById("vibeYoutubeMusic").href = `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
+  document.getElementById("vibeSpotify").href = `https://open.spotify.com/search/${encodeURIComponent(query)}`;
+}
+
+function renderLandmarkExperiencePanels(key, title, card) {
+  activeExperienceLandmark = key;
+  activeNightView = false;
+  const experience = landmarkExperiences[key] || {};
+  const worldLandmark = worldLandmarks.find(item => item.id === key);
+  const city = experience.city?.en || worldLandmark?.city?.en || card.querySelector("[data-location]")?.textContent || "";
+  const sourceImage = document.getElementById("infoModalImage").src || card.querySelector(".card-image img")?.src || "";
+  dayImageSource = sourceImage;
+  const frame = document.getElementById("infoModalImageFrame");
+  frame.classList.remove("night-filter", "is-transitioning");
+  document.getElementById("infoModalImage").src = sourceImage;
+  document.getElementById("nightViewCopy").hidden = true;
+  const toggle = document.getElementById("dayNightToggle");
+  toggle.setAttribute("aria-label", featureTranslation("dayNightTransition"));
+  toggle.setAttribute("aria-pressed", "false");
+  toggle.querySelector("[aria-hidden='true']").textContent = "☀️";
+  document.getElementById("dayNightToggleLabel").textContent = featureTranslation("dayViewLabel");
+
+  renderScaleReferences();
+  renderScaleComparison(key, title);
+  renderPovWalk(experience, title, city);
+  renderPopCulture(experience);
+  renderVibeTrack(experience, title, city);
+  loadDestinationWeather(key, card, experience);
+}
+
+function getDestinationLocation(key, card, experience) {
+  const landmark = worldLandmarks.find(item => item.id === key);
+  const country = worldCountries.find(item => item.id === (landmark?.country || card.dataset.country));
+  return {
+    city: experience.city?.en || landmark?.city?.en || card.querySelector("[data-location]")?.textContent || "",
+    country: country?.name?.en || ""
+  };
+}
+
+function renderWeatherAdvice(temperature) {
+  let iconKey;
+  let adviceKey;
+  if (temperature < 10) {
+    iconKey = "weatherIconCold";
+    adviceKey = "wearCold";
+  } else if (temperature <= 18) {
+    iconKey = "weatherIconCool";
+    adviceKey = "wearCool";
+  } else if (temperature <= 27) {
+    iconKey = "weatherIconMild";
+    adviceKey = "wearMild";
+  } else {
+    iconKey = "weatherIconHot";
+    adviceKey = "wearHot";
+  }
+  const advice = document.getElementById("weatherAdvice");
+  advice.replaceChildren();
+  const icon = document.createElement("span");
+  icon.className = "weather-advice-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = featureTranslation(iconKey);
+  const text = document.createElement("span");
+  text.textContent = featureTranslation(adviceKey);
+  advice.classList.add("weather-advice");
+  advice.append(icon, text);
+}
+
+async function loadDestinationWeather(key, card, experience) {
+  const status = document.getElementById("weatherStatus");
+  const advice = document.getElementById("weatherAdvice");
+  status.textContent = featureTranslation("weatherLoading");
+  advice.replaceChildren();
+  advice.classList.remove("weather-advice");
+  if (weatherCache.has(key)) {
+    const cached = weatherCache.get(key);
+    if (Date.now() - cached.fetchedAt < 15 * 60 * 1000) {
+      status.textContent = replaceTemplate(featureTranslation("weatherCurrent"), {
+        temperature: formatExperienceNumber(cached.temperature)
+      });
+      renderWeatherAdvice(cached.temperature);
+      return;
+    }
+  }
+
+  const { city, country } = getDestinationLocation(key, card, experience);
+  try {
+    const geocodingUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
+    geocodingUrl.search = new URLSearchParams({
+      name: city,
+      count: "10",
+      language: "en",
+      format: "json"
+    }).toString();
+    const geocodingResponse = await fetch(geocodingUrl);
+    if (!geocodingResponse.ok) throw new Error(`Weather geocoding returned ${geocodingResponse.status}.`);
+    const geocodingData = await geocodingResponse.json();
+    const location = geocodingData.results?.find(item =>
+      !country || item.country?.toLocaleLowerCase() === country.toLocaleLowerCase()
+    ) || geocodingData.results?.[0];
+    if (!location) throw new Error(`No weather location found for ${city}.`);
+
+    const forecastUrl = new URL("https://api.open-meteo.com/v1/forecast");
+    forecastUrl.search = new URLSearchParams({
+      latitude: String(location.latitude),
+      longitude: String(location.longitude),
+      current: "temperature_2m",
+      timezone: "auto"
+    }).toString();
+    const forecastResponse = await fetch(forecastUrl);
+    if (!forecastResponse.ok) throw new Error(`Weather forecast returned ${forecastResponse.status}.`);
+    const forecast = await forecastResponse.json();
+    const temperature = Number(forecast.current?.temperature_2m);
+    if (!Number.isFinite(temperature)) throw new Error(`No current temperature available for ${city}.`);
+    weatherCache.set(key, { temperature, fetchedAt: Date.now() });
+    if (activeExperienceLandmark !== key) return;
+    status.textContent = replaceTemplate(featureTranslation("weatherCurrent"), {
+      temperature: formatExperienceNumber(temperature)
+    });
+    renderWeatherAdvice(temperature);
+  } catch (error) {
+    console.warn(`Could not load current weather for landmark "${key}".`, error);
+    if (activeExperienceLandmark !== key) return;
+    status.textContent = featureTranslation("weatherUnavailable");
+  }
+}
+
+function togglePovSound() {
+  const frame = document.getElementById("povVideoFrame");
+  if (!frame?.contentWindow) return;
+  const command = povIsMuted ? "unMute" : "mute";
+  frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: command, args: [] }), "https://www.youtube.com");
+  povIsMuted = !povIsMuted;
+  document.getElementById("povSoundToggle").textContent = featureTranslation(povIsMuted ? "povSound" : "povMute");
+}
+
+async function requestPovFullscreen() {
+  const player = document.getElementById("povPlayer");
+  if (typeof player.requestFullscreen !== "function") return;
+  try {
+    await player.requestFullscreen();
+  } catch (error) {
+    console.warn("Could not enter full-screen video mode.", error);
+  }
+}
+
+document.getElementById("scaleReferences").addEventListener("click", event => {
+  const button = event.target.closest("[data-reference]");
+  if (!button) return;
+  activeScaleReference = button.dataset.reference;
+  renderScaleReferences();
+  const card = getLandmarkCard(activeExperienceLandmark);
+  if (card) renderScaleComparison(activeExperienceLandmark, getLandmarkTitle(card));
+});
+document.getElementById("scaleSearch").addEventListener("input", renderScaleReferences);
+document.getElementById("scaleSearchClear").addEventListener("click", () => {
+  const search = document.getElementById("scaleSearch");
+  search.value = "";
+  renderScaleReferences();
+  search.focus();
+});
+document.getElementById("dayNightToggle").addEventListener("click", updateDayNightView);
+document.getElementById("povSoundToggle").addEventListener("click", togglePovSound);
+document.getElementById("povFullscreen").addEventListener("click", requestPovFullscreen);
+
+function updateDetailFeatures(key, title, card) {
+  const banner = document.getElementById("dupeBanner");
+  const alternativeButton = document.getElementById("dupeButton");
+  const alternativeMessage = document.getElementById("dupeMessage");
+  const alternative = landmarkFeatures[key]?.cheaperAlternative;
+  const alternativeCard = alternative ? getLandmarkCard(alternative.id) : null;
+  banner.hidden = !alternative || !alternativeCard;
+  alternativeButton.dataset.landmark = "";
+  if (!banner.hidden) {
+    const alternativeTitle = getLandmarkTitle(alternativeCard);
+    alternativeMessage.textContent = replaceTemplate(featureTranslation("dupeMessage"), {
+      percent: alternative.savingPercent,
+      alternative: alternativeTitle,
+      landmark: title
+    });
+    alternativeButton.textContent = featureTranslation("dupeButton");
+    alternativeButton.dataset.landmark = alternative.id;
+  }
+  document.getElementById("monthlySalary").dataset.landmark = key;
+  updateWorkDaysCalculator();
+  renderLandmarkExperiencePanels(key, title, card);
+}
+
+function updateWorkDaysCalculator() {
+  const result = document.getElementById("workDaysResult");
+  const salary = Number(document.getElementById("monthlySalary").value);
+  if (!document.getElementById("monthlySalary").value.trim()) {
+    result.textContent = featureTranslation("calculatorPrompt");
+    return;
+  }
+  if (!Number.isFinite(salary) || salary <= 0) {
+    result.textContent = featureTranslation("calculatorInvalid");
+    return;
+  }
+
+  const key = document.getElementById("monthlySalary").dataset.landmark;
+  const price = getTicketPrice(key);
+  const costEGP = getTicketCostEGP(key);
+  const salaryCurrency = currencies.find(item => item.code === document.getElementById("salaryCurrency").value);
+  if (!price || costEGP === null || !salaryCurrency) {
+    result.textContent = featureTranslation("calculatorDisclaimer");
+    return;
+  }
+  const visitCost = costEGP * salaryCurrency.rate;
+  const workDays = visitCost === 0 ? 0 : Math.ceil(visitCost / (salary / 22));
+  const savingsMonths = visitCost === 0 ? 0 : Math.ceil(visitCost / (salary * 0.2));
+  const costLabel = visitCost === 0
+    ? featureTranslation("calculatorFree")
+    : formatCurrencyAmount(visitCost, salaryCurrency.code);
+  result.textContent = replaceTemplate(featureTranslation("calculatorResult"), {
+    cost: costLabel,
+    days: workDays,
+    months: savingsMonths
+  });
+}
+
+document.querySelectorAll(".mood-option").forEach(button => {
+  button.addEventListener("click", () => {
+    activeMood = button.dataset.mood;
+    lastMoodPrompt = "";
+    document.getElementById("moodPrompt").value = "";
+    document.querySelectorAll(".mood-option").forEach(option => {
+      option.classList.toggle("active", option === button);
+    });
+    renderMoodRecommendations();
+  });
+});
+
+document.getElementById("moodPromptForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const prompt = document.getElementById("moodPrompt").value.trim();
+  if (!prompt) return;
+  activeMood = null;
+  lastMoodPrompt = prompt;
+  document.querySelectorAll(".mood-option").forEach(option => option.classList.remove("active"));
+  // Future Gemini integration belongs behind a server-side function; never expose API keys in the browser.
+  renderMoodRecommendations();
+});
+document.getElementById("moodPrompt").addEventListener("input", () => {
+  if (!activeMood) lastMoodPrompt = "";
+});
+
+document.getElementById("monthlySalary").addEventListener("input", updateWorkDaysCalculator);
+document.getElementById("salaryCurrency").addEventListener("change", updateWorkDaysCalculator);
+document.getElementById("dupeButton").addEventListener("click", event => {
+  const card = getLandmarkCard(event.currentTarget.dataset.landmark);
+  if (card) openInfoModal(card);
+});
+document.getElementById("moodResults").addEventListener("click", event => {
+  const button = event.target.closest(".mood-view-button");
+  if (!button) return;
+  const card = getLandmarkCard(button.dataset.landmark);
+  if (card) openInfoModal(card);
+});
+
+function renderInfoGallery(images, title) {
+  const gallery = document.getElementById("infoModalGallery");
+  gallery.replaceChildren();
+  images.slice(0, 4).forEach((src, index) => {
+    const link = document.createElement("a");
+    link.className = "gallery-photo";
+    link.href = src.includes("wikimedia.org")
+      ? commonsSourceUrl(src)
+      : src;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", `${title} · ${featureTranslation("photoLabel")} ${index + 2}`);
+    const image = document.createElement("img");
+    image.src = src;
+    image.alt = `${title} · ${featureTranslation("photoLabel")} ${index + 2}`;
+    image.loading = "lazy";
+    const credit = document.createElement("span");
+    credit.textContent = src.includes("wikimedia.org")
+      ? featureTranslation("photoCredit")
+      : featureTranslation("openPhoto");
+    link.append(image, credit);
+    gallery.appendChild(link);
+  });
+}
+
+const commonsImageCache = new Map();
+const commonsImageRequests = new Map();
+
+function observeLandmarkCardPhotos() {
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      const landmark = worldLandmarks.find(item => item.id === entry.target.closest(".landmark-card")?.dataset.landmark);
+      const country = worldCountries.find(item => item.id === landmark?.country);
+      if (!landmark || !country || landmark.images.length >= 5) return;
+      loadCommonsLandmarkImages(landmark, country).then(images => {
+        landmark.images = images;
+        delete entry.target.dataset.fallbackApplied;
+        entry.target.src = images[0];
+      }).catch(() => {
+        entry.target.dataset.photoLoadFailed = "true";
+      });
+    });
+  }, { rootMargin: "180px" });
+
+  document.querySelectorAll(".landmark-card").forEach(card => {
+    const landmark = worldLandmarks.find(item => item.id === card.dataset.landmark);
+    if (landmark && landmark.images.length < 5) {
+      observer.observe(card.querySelector(".card-image img"));
+    }
+  });
+}
+
+function loadCommonsLandmarkImages(landmark, country) {
+  if (commonsImageCache.has(landmark.id)) return Promise.resolve(commonsImageCache.get(landmark.id));
+  if (commonsImageRequests.has(landmark.id)) return commonsImageRequests.get(landmark.id);
+
+  const searchTerms = [
+    `filetype:bitmap "${landmark.name.en}" ${landmark.city.en} ${country.name.en}`,
+    `filetype:bitmap ${landmark.name.en} ${landmark.city.en} ${country.name.en}`
+  ];
+  const request = (async () => {
+    const images = new Set();
+    for (const term of searchTerms) {
+      if (images.size >= 5) break;
+      const search = new URLSearchParams({
+        action: "query",
+        generator: "search",
+        gsrsearch: term,
+        gsrnamespace: "6",
+        gsrsize: "large",
+        gsrlimit: "30",
+        prop: "imageinfo",
+        iiprop: "url",
+        iiurlwidth: "1400",
+        format: "json",
+        origin: "*"
+      });
+      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${search}`);
+      if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}.`);
+      const result = await response.json();
+      const pages = Object.values(result.query?.pages || {})
+        .sort((a, b) => a.index - b.index);
+      pages.forEach(page => {
+        const url = page.imageinfo?.[0]?.thumburl;
+        if (typeof url === "string" && url.startsWith("https://thumb.wikimedia.org/")) images.add(url);
+      });
+    }
+    if (images.size < 5) throw new Error(featureTranslation("photosLoadFailed"));
+    const selectedImages = [...images].slice(0, 5);
+    commonsImageCache.set(landmark.id, selectedImages);
+    return selectedImages;
+  })()
+    .finally(() => commonsImageRequests.delete(landmark.id));
+  commonsImageRequests.set(landmark.id, request);
+  return request;
+}
+
+observeLandmarkCardPhotos();
+
+function commonsSourceUrl(imageUrl) {
+  const pathname = new URL(imageUrl).pathname;
+  const filename = decodeURIComponent(pathname.split("/").pop()).replace(/^\d+px[-_]/, "");
+  return `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename)}`;
+}
+
+function closeInfoModal() {
+  document.getElementById("infoModal").classList.remove("open");
+  document.getElementById("infoModal").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest(".learn-button");
+  if (button) {
+    event.stopPropagation();
+    openInfoModal(button.closest(".landmark-card"));
+  }
+});
+document.getElementById("infoModalClose").addEventListener("click", closeInfoModal);
+document.getElementById("infoModalBackdrop").addEventListener("click", closeInfoModal);
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeInfoModal();
+});
+
+function createImageFallback(title = featureTranslation("brandTitle")) {
+  const safeTitle = String(title).replace(/[<>&"]/g, "");
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bfcdd1"/><stop offset="1" stop-color="#efe0b7"/></linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky)"/>
+      <circle cx="950" cy="160" r="74" fill="#efd78d" opacity=".9"/>
+      <path d="M0 590 1200 500V800H0Z" fill="#d5b574"/>
+      <rect x="420" y="300" width="360" height="290" rx="8" fill="#0b3029" opacity=".75"/>
+      <rect x="470" y="350" width="260" height="240" rx="4" fill="#f3efe7"/>
+      <circle cx="600" cy="455" r="48" fill="#c69b58"/>
+      <text x="70" y="720" fill="#17352e" font-family="Arial, sans-serif" font-size="44" font-weight="700">${safeTitle}</text>
+    </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || image.dataset.fallbackApplied) return;
+  image.dataset.fallbackApplied = "true";
+  const title = image.alt || featureTranslation("brandTitle");
+  image.src = createImageFallback(title);
+}, true);
+
+const accountOverlay = document.getElementById("accountOverlay");
+const plannerOverlay = document.getElementById("plannerOverlay");
+const authForm = document.getElementById("authForm");
+const accountStatus = document.getElementById("accountStatus");
+const plannerStatus = document.getElementById("plannerStatus");
+const authModeToggle = document.getElementById("authModeToggle");
+const accountSession = document.getElementById("accountSession");
+const tripHistory = document.getElementById("tripHistory");
+const generatedTrip = document.getElementById("generatedTrip");
+const saveTripButton = document.getElementById("saveTripButton");
+const appConfig = window.WORLD_GUIDE_CONFIG || {};
+let supabaseClient = null;
+let supabaseSetupProblem = "";
+let supabaseInitializationError = "";
+if (!["http:", "https:"].includes(window.location.protocol)) {
+  supabaseSetupProblem = "fileProtocol";
+} else if (!appConfig.supabaseUrl || !appConfig.supabaseAnonKey) {
+  supabaseSetupProblem = "configMissing";
+} else if (!window.supabase?.createClient) {
+  supabaseSetupProblem = "sdkMissing";
+} else {
+  try {
+    supabaseClient = window.supabase.createClient(appConfig.supabaseUrl, appConfig.supabaseAnonKey);
+  } catch (error) {
+    supabaseSetupProblem = "invalidSupabaseConfig";
+    supabaseInitializationError = error?.message || "";
+  }
+}
+
+let authMode = "signin";
+let activeUser = null;
+let currentGeneratedTrip = null;
+let savedTrips = [];
+
+function featureTranslation(key) {
+  const lang = document.documentElement.lang || "ar";
+  return translations[lang]?.[key] || translations.en[key] || key;
+}
+
+function getSupabaseSetupMessage() {
+  const message = featureTranslation(supabaseSetupProblem || "configMissing");
+  return supabaseInitializationError ? `${message} ${supabaseInitializationError}` : message;
+}
+
+function setFeatureStatus(element, message, type = "") {
+  element.textContent = message;
+  element.classList.toggle("error", type === "error");
+  element.classList.toggle("success", type === "success");
+}
+
+function openFeatureOverlay(overlay) {
+  [accountOverlay, plannerOverlay].forEach(item => {
+    item.classList.remove("open");
+    item.setAttribute("aria-hidden", "true");
+  });
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  overlay.querySelector("input, button")?.focus();
+}
+
+function closeFeatureOverlay(overlay) {
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  if (!document.querySelector(".feature-overlay.open, .info-modal.open")) {
+    document.body.style.overflow = "";
+  }
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signingUp = mode === "signup";
+  document.getElementById("accountTitle").textContent =
+    featureTranslation(signingUp ? "createAccount" : "accountTitle");
+  document.getElementById("authSubmit").textContent =
+    featureTranslation(signingUp ? "signUpButton" : "signInButton");
+  authModeToggle.textContent =
+    featureTranslation(signingUp ? "hasAccount" : "createAccount");
+  document.getElementById("authPassword").autocomplete =
+    signingUp ? "new-password" : "current-password";
+}
+
+function updateAccountView() {
+  const configured = Boolean(supabaseClient);
+  authForm.hidden = !configured || Boolean(activeUser);
+  authModeToggle.hidden = !configured || Boolean(activeUser);
+  accountSession.hidden = !configured || !activeUser;
+  document.getElementById("accountEmail").textContent = activeUser?.email || "";
+  document.getElementById("accountToggle").textContent = activeUser
+    ? featureTranslation("myAccount")
+    : featureTranslation("signInButton");
+  if (!configured) {
+    setFeatureStatus(accountStatus, getSupabaseSetupMessage(), "error");
+  } else if (activeUser) {
+    setFeatureStatus(accountStatus, featureTranslation("authSuccess"), "success");
+  }
+}
+
+function setGeneratedTripBusy(isBusy) {
+  document.getElementById("generateTripButton").disabled = isBusy;
+  document.getElementById("plannerForm").setAttribute("aria-busy", String(isBusy));
+}
+
+async function plannerFunctionErrorMessage(error) {
+  const response = error?.context;
+  if (response && typeof response.status === "number") {
+    if (response.status === 404) return featureTranslation("plannerFunctionMissing");
+    if (response.status === 401) return featureTranslation("plannerSignInRequired");
+    if (typeof response.clone === "function") {
+      try {
+        const body = await response.clone().json();
+        if (typeof body?.error === "string" && body.error.trim()) return body.error;
+      } catch {
+        return error?.message || featureTranslation("planError");
+      }
+    }
+  }
+  return error?.message || featureTranslation("planError");
+}
+
+function normalizeClientItinerary(value, durationDays) {
+  if (!value || typeof value.title !== "string" || !Array.isArray(value.days)) {
+    throw new Error(featureTranslation("invalidItinerary"));
+  }
+  const days = value.days.slice(0, durationDays).map((day, index) => {
+    if (!day || !Array.isArray(day.activities)) {
+      throw new Error(featureTranslation("invalidItinerary"));
+    }
+    return {
+      day: Math.min(durationDays, Math.max(1, Number(day.day) || index + 1)),
+      title: String(day.title || "").slice(0, 120),
+      activities: day.activities.slice(0, 8).map(activity => ({
+        time: String(activity?.time || "").slice(0, 40),
+        title: String(activity?.title || "").slice(0, 120),
+        description: String(activity?.description || "").slice(0, 500)
+      })).filter(activity => activity.title)
+    };
+  }).filter(day => day.activities.length > 0);
+  if (!days.length || !String(value.title).trim()) {
+    throw new Error(featureTranslation("invalidItinerary"));
+  }
+  return { title: String(value.title).slice(0, 160), days };
+}
+
+function renderGeneratedItinerary(trip) {
+  currentGeneratedTrip = trip;
+  document.getElementById("generatedTripTitle").textContent =
+    `${trip.plan.title} · ${trip.destination}`;
+  const daysContainer = document.getElementById("generatedTripDays");
+  daysContainer.replaceChildren();
+
+  trip.plan.days.forEach(day => {
+    const section = document.createElement("section");
+    section.className = "generated-day";
+    const heading = document.createElement("h4");
+    heading.textContent = `${featureTranslation("dayLabel")} ${day.day}: ${day.title}`;
+    section.appendChild(heading);
+    day.activities.forEach(activity => {
+      const item = document.createElement("div");
+      item.className = "generated-activity";
+      const title = document.createElement("strong");
+      title.textContent = activity.time ? `${activity.time} · ${activity.title}` : activity.title;
+      const description = document.createElement("span");
+      description.textContent = ` — ${activity.description}`;
+      item.append(title, description);
+      section.appendChild(item);
+    });
+    daysContainer.appendChild(section);
+  });
+
+  generatedTrip.hidden = false;
+  saveTripButton.disabled = Boolean(trip.id);
+  saveTripButton.textContent = featureTranslation(trip.id ? "tripSaved" : "saveTrip");
+}
+
+function formatTripDate(dateValue) {
+  if (!dateValue) return featureTranslation("dateNotSet");
+  const locale = { ar: "ar", en: "en", es: "es", ru: "ru", zh: "zh-CN" }[
+    document.documentElement.lang
+  ] || "en";
+  return new Date(`${dateValue}T00:00:00`).toLocaleDateString(locale);
+}
+
+function renderTripHistory(trips) {
+  tripHistory.replaceChildren();
+  if (!trips.length) {
+    const empty = document.createElement("p");
+    empty.className = "trip-history-empty";
+    empty.textContent = featureTranslation("noTrips");
+    tripHistory.appendChild(empty);
+    return;
+  }
+
+  trips.forEach(trip => {
+    const item = document.createElement("article");
+    item.className = "trip-history-item";
+    const summary = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = `${trip.itinerary.title} · ${trip.destination}`;
+    const date = document.createElement("small");
+    date.textContent = `${formatTripDate(trip.start_date)} · ${trip.duration_days} ${featureTranslation("tripDays")}`;
+    summary.append(title, date);
+
+    const actions = document.createElement("div");
+    actions.className = "trip-history-actions";
+    const viewButton = document.createElement("button");
+    viewButton.type = "button";
+    viewButton.dataset.tripAction = "view";
+    viewButton.dataset.tripId = trip.id;
+    viewButton.textContent = featureTranslation("viewTrip");
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-trip";
+    deleteButton.dataset.tripAction = "delete";
+    deleteButton.dataset.tripId = trip.id;
+    deleteButton.textContent = featureTranslation("deleteTrip");
+    actions.append(viewButton, deleteButton);
+    item.append(summary, actions);
+    tripHistory.appendChild(item);
+  });
+}
+
+async function loadTripHistory() {
+  if (!supabaseClient || !activeUser) return;
+  setFeatureStatus(accountStatus, featureTranslation("loadingTrips"));
+  const { data, error } = await supabaseClient
+    .from("trips")
+    .select("id,destination,start_date,duration_days,budget,interests,itinerary,created_at")
+    .order("created_at", { ascending: false });
+  if (error) {
+    setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${error.message}`, "error");
+    return;
+  }
+  savedTrips = data || [];
+  renderTripHistory(savedTrips);
+  setFeatureStatus(accountStatus, featureTranslation("authSuccess"), "success");
+}
+
+function handleAuthSession(session) {
+  const nextUser = session?.user || null;
+  if (activeUser?.id !== nextUser?.id) {
+    savedTrips = [];
+    renderTripHistory(savedTrips);
+  }
+  activeUser = nextUser;
+  updateAccountView();
+  if (activeUser) {
+    window.setTimeout(() => {
+      loadTripHistory().catch(error => {
+        setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${error.message}`, "error");
+      });
+    }, 0);
+  } else {
+    renderTripHistory([]);
+  }
+}
+
+function initializeAccount() {
+  setAuthMode("signin");
+  updateAccountView();
+  if (!supabaseClient) return;
+  supabaseClient.auth.onAuthStateChange((_event, session) => handleAuthSession(session));
+  supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      setFeatureStatus(accountStatus, error.message, "error");
+      return;
+    }
+    handleAuthSession(data.session);
+  }).catch(error => {
+    setFeatureStatus(accountStatus, error.message, "error");
+  });
+}
+
+document.getElementById("accountToggle").addEventListener("click", () => {
+  openFeatureOverlay(accountOverlay);
+  if (!supabaseClient) setFeatureStatus(accountStatus, getSupabaseSetupMessage(), "error");
+  else if (activeUser) loadTripHistory().catch(error => {
+    setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${error.message}`, "error");
+  });
+  else setFeatureStatus(accountStatus, "");
+});
+
+document.getElementById("plannerToggle").addEventListener("click", () => {
+  openFeatureOverlay(plannerOverlay);
+  if (!supabaseClient) setFeatureStatus(plannerStatus, getSupabaseSetupMessage(), "error");
+  else if (!activeUser) setFeatureStatus(plannerStatus, featureTranslation("plannerSignInRequired"), "error");
+  else setFeatureStatus(plannerStatus, "");
+});
+
+document.querySelectorAll("[data-close-overlay]").forEach(button => {
+  button.addEventListener("click", () => {
+    closeFeatureOverlay(document.getElementById(button.dataset.closeOverlay));
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeFeatureOverlay(accountOverlay);
+    closeFeatureOverlay(plannerOverlay);
+  }
+});
+
+authModeToggle.addEventListener("click", () => {
+  setAuthMode(authMode === "signin" ? "signup" : "signin");
+  setFeatureStatus(accountStatus, "");
+});
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!supabaseClient) {
+    setFeatureStatus(accountStatus, getSupabaseSetupMessage(), "error");
+    return;
+  }
+
+  const submitButton = document.getElementById("authSubmit");
+  submitButton.disabled = true;
+  setFeatureStatus(accountStatus, "");
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  try {
+    const result = authMode === "signup"
+      ? await supabaseClient.auth.signUp({ email, password })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (authMode === "signup" && !result.data.session) {
+      setFeatureStatus(accountStatus, featureTranslation("signupCheckEmail"), "success");
+      return;
+    }
+    handleAuthSession(result.data.session);
+    authForm.reset();
+  } catch (error) {
+    setFeatureStatus(accountStatus, error.message || featureTranslation("authError"), "error");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+document.getElementById("signOutButton").addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+    setFeatureStatus(accountStatus, featureTranslation("signOutSuccess"), "success");
+  } catch (error) {
+    setFeatureStatus(accountStatus, error.message || featureTranslation("authError"), "error");
+  }
+});
+
+tripHistory.addEventListener("click", async event => {
+  const button = event.target.closest("[data-trip-action]");
+  if (!button || !supabaseClient || !activeUser) return;
+  const tripId = button.dataset.tripId;
+  if (button.dataset.tripAction === "view") {
+    try {
+      const { data, error } = await supabaseClient
+        .from("trips")
+        .select("id,destination,start_date,duration_days,budget,interests,itinerary")
+        .eq("id", tripId)
+        .single();
+      if (error) throw error;
+      const trip = {
+        id: data.id,
+        destination: data.destination,
+        startDate: data.start_date,
+        durationDays: data.duration_days,
+        budget: data.budget,
+        interests: data.interests || [],
+        plan: normalizeClientItinerary(data.itinerary, data.duration_days)
+      };
+      document.getElementById("tripDestination").value = trip.destination;
+      document.getElementById("tripStartDate").value = trip.startDate || "";
+      document.getElementById("tripDuration").value = trip.durationDays;
+      document.getElementById("tripBudget").value = trip.budget;
+      document.getElementById("tripInterests").value = trip.interests.join(", ");
+      renderGeneratedItinerary(trip);
+      closeFeatureOverlay(accountOverlay);
+      openFeatureOverlay(plannerOverlay);
+    } catch (error) {
+      setFeatureStatus(accountStatus, error.message, "error");
+    }
+    return;
+  }
+
+  if (button.dataset.tripAction === "delete" && window.confirm(featureTranslation("confirmDeleteTrip"))) {
+    button.disabled = true;
+    try {
+      const { error } = await supabaseClient.from("trips").delete().eq("id", tripId);
+      if (error) throw error;
+      setFeatureStatus(accountStatus, featureTranslation("tripDeleted"), "success");
+      await loadTripHistory();
+    } catch (error) {
+      button.disabled = false;
+      setFeatureStatus(accountStatus, error.message || featureTranslation("tripsLoadFailed"), "error");
+    }
+  }
+});
+
+document.getElementById("plannerForm").addEventListener("input", () => {
+  currentGeneratedTrip = null;
+  generatedTrip.hidden = true;
+  saveTripButton.disabled = false;
+});
+
+document.getElementById("plannerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!supabaseClient) {
+    setFeatureStatus(plannerStatus, getSupabaseSetupMessage(), "error");
+    return;
+  }
+  if (!activeUser) {
+    setFeatureStatus(plannerStatus, featureTranslation("plannerSignInRequired"), "error");
+    return;
+  }
+
+  const durationDays = Number(document.getElementById("tripDuration").value);
+  const request = {
+    destination: document.getElementById("tripDestination").value.trim(),
+    startDate: document.getElementById("tripStartDate").value,
+    durationDays,
+    budget: document.getElementById("tripBudget").value,
+    interests: document.getElementById("tripInterests").value.trim(),
+    language: document.documentElement.lang || "ar"
+  };
+  setGeneratedTripBusy(true);
+  setFeatureStatus(plannerStatus, featureTranslation("generatingPlan"));
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("plan-trip", { body: request });
+    if (error) throw error;
+    const plan = normalizeClientItinerary(data?.itinerary, durationDays);
+    renderGeneratedItinerary({
+      destination: request.destination,
+      startDate: request.startDate,
+      durationDays,
+      budget: request.budget,
+      interests: request.interests.split(/[,،\n]/).map(value => value.trim()).filter(Boolean),
+      plan,
+      id: null
+    });
+    setFeatureStatus(plannerStatus, "");
+  } catch (error) {
+    setFeatureStatus(plannerStatus, await plannerFunctionErrorMessage(error), "error");
+  } finally {
+    setGeneratedTripBusy(false);
+  }
+});
+
+saveTripButton.addEventListener("click", async () => {
+  if (!supabaseClient || !activeUser || !currentGeneratedTrip || currentGeneratedTrip.id) return;
+  saveTripButton.disabled = true;
+  setFeatureStatus(plannerStatus, featureTranslation("savingTrip"));
+  const trip = currentGeneratedTrip;
+  try {
+    const { data, error } = await supabaseClient
+      .from("trips")
+      .insert({
+        destination: trip.destination,
+        start_date: trip.startDate || null,
+        duration_days: trip.durationDays,
+        budget: trip.budget,
+        interests: trip.interests,
+        itinerary: trip.plan
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    currentGeneratedTrip.id = data.id;
+    saveTripButton.textContent = featureTranslation("tripSaved");
+    setFeatureStatus(plannerStatus, featureTranslation("tripSaved"), "success");
+    loadTripHistory().catch(loadError => {
+      setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${loadError.message}`, "error");
+    });
+  } catch (error) {
+    saveTripButton.disabled = false;
+    setFeatureStatus(plannerStatus, error.message, "error");
+  }
+});
+
+initializeAccount();

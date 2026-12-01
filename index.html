@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b3029" />
+  <title>دليلك إلى العالم — معالم وثقافات</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("siteTheme");
+      document.documentElement.dataset.theme = ["light", "night", "pitch-dark"].includes(savedTheme) ? savedTheme : "light";
+    } catch (error) {
+      console.warn("Could not read the saved site theme.", error);
+      document.documentElement.dataset.theme = "light";
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-strip">
+    <div class="shell strip-inner">
+      <span class="strip-title" data-i18n="brandTitle">دليلك إلى العالم</span>
+      <div class="language-switcher" aria-label="اختر اللغة" data-i18n-aria-label="chooseLanguage">
+        <span class="language-label" data-i18n="languageLabel">لغة :</span>
+        <button type="button" data-lang="ar" class="active">العربية</button>
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="es">Español</button>
+        <button type="button" data-lang="ru">Русский</button>
+        <button type="button" data-lang="zh">中文</button>
+        <button type="button" data-lang="fr">Français</button>
+        <button type="button" data-lang="ja">日本語</button>
+        <button type="button" data-lang="ko">한국어</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <nav class="shell nav">
+      <a class="brand" href="#">
+        <span class="brand-mark">WG</span>
+        <span class="brand-copy" data-i18n="brandTitle">دليلك إلى العالم</span>
+      </a>
+      <div class="nav-actions">
+        <button class="nav-feature-button" id="plannerToggle" type="button" data-i18n="plannerButton">منظم الرحلات</button>
+        <button class="nav-feature-button" id="accountToggle" type="button" data-i18n="signInButton">تسجيل الدخول</button>
+        <button class="theme-button" id="themeToggle" type="button" aria-label="تغيير وضع الإضاءة" data-i18n-aria-label="themeToggleAria">
+          <span aria-hidden="true">◐</span><span id="themeToggleLabel">فاتح</span>
+        </button>
+        <button class="icon-button" id="searchToggle" type="button" aria-label="البحث" data-i18n-aria-label="searchAria">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button class="currency-button" id="currencyToggle" type="button">
+          <span>EGP</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="hero-ornament"></div>
+    <div class="shell hero-content">
+      <p class="eyebrow" data-i18n="eyebrow">دليلك لاكتشاف العالم</p>
+      <h1 data-i18n="heroTitle">اكتشف العالم<br>حكايات حضاراته</h1>
+      <p class="hero-subtitle" data-i18n="heroSubtitle">من أهرامات مصر إلى سور الصين العظيم، اكتشف أشهر المعالم التي صنعت تاريخ العالم.</p>
+      <a class="explore-button" href="#landmarks">
+        <span data-i18n="explore">استكشف المعالم</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <section class="mood-recommender shell" aria-labelledby="moodTitle">
+    <div class="mood-heading">
+      <p class="section-kicker" data-i18n="moodKicker">اختيار ذكي لرحلتك</p>
+      <h2 id="moodTitle" data-i18n="moodTitle">سافر حسب مزاجك</h2>
+      <p data-i18n="moodIntro">اختر مزاجك أو اكتب ما تبحث عنه لنقترح لك 3 معالم مناسبة.</p>
+    </div>
+    <div class="mood-options" role="group" aria-label="اختر مزاج رحلتك" data-i18n-aria-label="moodTitle">
+      <button class="mood-option" type="button" data-mood="relaxation"><span aria-hidden="true">☁</span><span data-i18n="moodRelaxation">هدوء واسترخاء</span></button>
+      <button class="mood-option" type="button" data-mood="adventure"><span aria-hidden="true">⛰</span><span data-i18n="moodAdventure">مغامرة وأدرينالين</span></button>
+      <button class="mood-option" type="button" data-mood="culture"><span aria-hidden="true">🏛</span><span data-i18n="moodCulture">تاريخ وثقافة</span></button>
+      <button class="mood-option" type="button" data-mood="romance"><span aria-hidden="true">♡</span><span data-i18n="moodRomance">رومانسية</span></button>
+      <button class="mood-option" type="button" data-mood="family"><span aria-hidden="true">♧</span><span data-i18n="moodFamily">عائلي</span></button>
+      <button class="mood-option" type="button" data-mood="budget"><span aria-hidden="true">◉</span><span data-i18n="moodBudget">اقتصادي</span></button>
+    </div>
+    <form class="mood-prompt" id="moodPromptForm">
+      <label class="sr-only" for="moodPrompt" data-i18n="moodPromptLabel">اكتب وصف رحلتك المثالية</label>
+      <input id="moodPrompt" type="search" maxlength="240" data-i18n-placeholder="moodPromptPlaceholder" placeholder="مثال: عايز مكان هادي ومش غالي">
+      <button class="feature-primary" type="submit" data-i18n="moodSubmit">اقترح لي</button>
+    </form>
+    <p class="mood-welcome" id="moodWelcome" aria-live="polite"></p>
+    <div class="mood-results" id="moodResults" aria-live="polite"></div>
+  </section>
+
+  <main class="shell main-layout" id="landmarks">
+    <section class="landmarks-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker" data-i18n="mustSee">وجهات يجب رؤيتها</p>
+          <h2 data-i18n="discover">اكتشف معالم العالم</h2>
+        </div>
+        <div class="result-count">        <strong id="resultCount">109</strong> <span data-i18n="places">معالم</span></div>
+      </div>
+
+      <div class="destination-controls">
+        <label class="destination-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="destinationSearch" type="search" data-i18n-placeholder="searchPlaces" placeholder="ابحث عن دولة أو معلم...">
+        </label>
+        <label class="destination-search country-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="countrySearch" type="search" data-i18n-placeholder="searchCountries" placeholder="ابحث عن دولة...">
+        </label>
+        <div class="country-filters" id="countryFilters" role="group" aria-label="اختر دولة"></div>
+        <p class="country-search-empty" id="countrySearchEmpty" hidden aria-live="polite" data-i18n="noCountryResults">لا توجد دول مطابقة للبحث.</p>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid">
+        <article class="landmark-card" data-landmark="pyramids" data-country="egypt" data-name="الأهرامات pyramid pyramids giza egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/960px-All_Gizah_Pyramids.jpg" alt="أهرامات الجيزة">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="giza">الجيزة</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="ancientWonder">أحد عجائب الدنيا القديمة</p>
+              <h3 data-i18n="pyramidsName" data-name="الأهرامات">الأهرامات</h3>
+              <p class="card-description" data-i18n="pyramidsDesc">أقدم عظمة في العالم، وشواهد على عبقرية الحضارة المصرية القديمة.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="from">تبدأ من</span><strong data-egypt-price="540">540 <small>جنيه</small></strong></div>
+              <button class="ticket-button" type="button" data-place="الأهرامات"><span data-i18n="tickets">التذاكر</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="landmark-card" data-landmark="khan" data-country="egypt" data-name="خان الخليلي khan el khalili cairo egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/The_Khan_el-Khalili_market_in_Cairo%2C_Egypt_%282743501345%29.jpg/960px-The_Khan_el-Khalili_market_in_Cairo%2C_Egypt_%282743501345%29.jpg" alt="سوق خان الخليلي">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="cairo">القاهرة</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="historicMarket">سوق تاريخي</p>
+              <h3 data-i18n="khanName" data-name="خان الخليلي">خان الخليلي</h3>
+              <p class="card-description" data-i18n="khanDesc">متاهة ساحرة من الحرف اليدوية والمقاهي والمساحات التي تحمل روح القاهرة القديمة.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="entry">الدخول</span><strong data-egypt-price="0">مجاني</strong></div>
+              <button class="ticket-button" type="button" data-place="خان الخليلي"><span data-i18n="explorePlace">استكشف</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="landmark-card" data-landmark="karnak" data-country="egypt" data-name="معبد الكرنك karnak temple luxor egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Templo_de_Karnak%2C_Luxor%2C_Egipto%2C_2022-04-03%2C_DD_144.jpg/960px-Templo_de_Karnak%2C_Luxor%2C_Egipto%2C_2022-04-03%2C_DD_144.jpg" alt="معبد الكرنك">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="luxor">الأقصر</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="temple">معبد فرعوني</p>
+              <h3 data-i18n="karnakName" data-name="معبد الكرنك">معبد الكرنك</h3>
+              <p class="card-description" data-i18n="karnakDesc">أكبر مجمع ديني في العالم القديم، تحيط به أعمدة ضخمة ونقوش فرعونية.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="from">تبدأ من</span><strong data-egypt-price="400">400 <small>جنيه</small></strong></div>
+              <button class="ticket-button" type="button" data-place="معبد الكرنك"><span data-i18n="tickets">التذاكر</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="landmark-card" data-landmark="valley" data-country="egypt" data-name="وادي الملوك والملكات valley kings queens luxor egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Thebes%2C_Luxor%2C_Egypt%2C_Panoramic_view_of_the_Valley_of_the_Kings.jpg/960px-Thebes%2C_Luxor%2C_Egypt%2C_Panoramic_view_of_the_Valley_of_the_Kings.jpg" alt="وادي الملوك والملكات">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="luxor">الأقصر</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="royalNecropolis">مقبرة ملكية</p>
+              <h3 data-i18n="valleyName" data-name="وادي الملوك والملكات">وادي الملوك والملكات</h3>
+              <p class="card-description" data-i18n="valleyDesc">تابع رحلة الفراعنة إلى الحياة الآخرة عبر مقابر محفورة بألوانها النادرة.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="from">تبدأ من</span><strong data-egypt-price="700">700 <small>جنيه</small></strong></div>
+              <button class="ticket-button" type="button" data-place="وادي الملوك والملكات"><span data-i18n="tickets">التذاكر</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="landmark-card" data-landmark="philae" data-country="egypt" data-name="معبد فيلة philae temple aswan egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Philae_Temple_R01.jpg/960px-Philae_Temple_R01.jpg" alt="معبد فيلة">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="aswan">أسوان</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="islandTemple">معبد جزيرة</p>
+              <h3 data-i18n="philaeName" data-name="معبد فيلة">معبد فيلة</h3>
+              <p class="card-description" data-i18n="philaeDesc">معبد مكرس للإلهة إيزيس، يرتفع فوق مياه النيل في مشهد هادئ لا يُنسى.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="from">تبدأ من</span><strong data-egypt-price="230">230 <small>جنيه</small></strong></div>
+              <button class="ticket-button" type="button" data-place="معبد فيلة"><span data-i18n="tickets">التذاكر</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="landmark-card" data-landmark="qaitbay" data-country="egypt" data-name="قلعة قايتباي citadel alexandria egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Citadel_of_Qaitbay_014.JPG/960px-Citadel_of_Qaitbay_014.JPG" alt="قلعة قايتباي">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="alexandria">الإسكندرية</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="coastalFortress">قلعة ساحلية</p>
+              <h3 data-i18n="qaitbayName" data-name="قلعة قايتباي">قلعة قايتباي</h3>
+              <p class="card-description" data-i18n="qaitbayDesc">حصن مملوكي عند الميناء الشرقي، يطل على المتوسط ويجسد تاريخ الإسكندرية.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="from">تبدأ من</span><strong data-egypt-price="180">180 <small>جنيه</small></strong></div>
+              <button class="ticket-button" type="button" data-place="قلعة قايتباي"><span data-i18n="tickets">التذاكر</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="landmark-card" data-landmark="gem" data-country="egypt" data-name="المتحف المصري الكبير gem grand egyptian museum giza egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Grand_Egyptian_Museum_2025.jpg/960px-Grand_Egyptian_Museum_2025.jpg" alt="المتحف المصري الجديد">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="giza">الجيزة</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="modernMuseum">متحف عصري</p>
+              <h3 data-i18n="gemName" data-name="المتحف المصري الجديد">المتحف المصري الجديد</h3>
+              <p class="card-description" data-i18n="gemDesc">أكبر متحف آثار في العالم، يجمع كنوز مصر القديمة في عرض معاصر استثنائي.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="from">تبدأ من</span><strong data-egypt-price="650">650 <small>جنيه</small></strong></div>
+              <button class="ticket-button" type="button" data-place="المتحف المصري الجديد"><span data-i18n="tickets">التذاكر</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="landmark-card" data-landmark="museum" data-country="egypt" data-name="متحف التحرير egyptian museum tahrir cairo egypt مصر">
+          <div class="card-image">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Facade_of_the_Egyptian_Museum%2C_Tahrir_Square%2C_Cairo%2C_Egypt1.jpg/960px-Facade_of_the_Egyptian_Museum%2C_Tahrir_Square%2C_Cairo%2C_Egypt1.jpg" alt="المتحف المصري بالتحرير">
+            <span class="location-badge"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b data-location="cairo">القاهرة</b></span>
+          </div>
+          <div class="card-body">
+            <div>
+              <p class="card-label" data-i18n="classicMuseum">متحف كلاسيكي</p>
+              <h3 data-i18n="museumName" data-name="المتحف المصري بالتحرير">المتحف المصري بالتحرير</h3>
+              <p class="card-description" data-i18n="museumDesc">كنوز توت عنخ آمون والتحف النادرة في قلب ميدان التحرير التاريخي.</p>
+            </div>
+            <div class="card-footer">
+              <div class="price"><span data-i18n="from">تبدأ من</span><strong data-egypt-price="300">300 <small>جنيه</small></strong></div>
+              <button class="ticket-button" type="button" data-place="المتحف المصري بالتحرير"><span data-i18n="tickets">التذاكر</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="no-results" id="noResults" hidden data-i18n="noResults">لا توجد معالم مطابقة لبحثك.</p>
+    </section>
+
+    <aside class="guide-panel">
+      <div class="guide-header">
+        <div class="guide-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v6M12 7h.01"/></svg>
+        </div>
+        <div>
+          <p data-i18n="guideLabel">دليل الزيارة</p>
+          <h2 data-i18n="guideTitle">قبل أن تذهب</h2>
+        </div>
+      </div>
+      <div class="guide-list">
+        <div class="guide-item">
+          <span class="guide-number">01</span>
+          <div><h3 data-i18n="bestTimeTitle">أفضل وقت للزيارة</h3><p data-i18n="bestTime">من أكتوبر إلى أبريل؛ الأجواء معتدلة ومثالية للتنقل بين المعالم.</p></div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-number">02</span>
+          <div><h3 data-i18n="dressTitle">الملابس المناسبة</h3><p data-i18n="dress">ارتدِ ملابس مريحة وتذكّر أن الشمس قوية؛ أحضر قبعة ونظارة شمسية وماءً.</p></div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-number">03</span>
+          <div><h3 data-i18n="photoTitle">تصوير فوتوغرافي</h3><p data-i18n="photo">الصوت وتصوير الكاميرات له قواعد داخلية؛ اسأل قبل التصوير والتصوير التجاري يحتاج إذنًا.</p></div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-number">04</span>
+          <div><h3 data-i18n="transportTitle">التنقل</h3><p data-i18n="transport">استخدم تطبيقات السيارات أو وسائل النقل المحلية المعتمدة؛ احجز الرحلات مبكرًا في الموسم.</p></div>
+        </div>
+      </div>
+      <div class="guide-quote">
+        <svg viewBox="0 0 24 24"><path d="M8 11H5a5 5 0 0 1 5-5v2a3 3 0 0 0-3 3h1v6H5v-6Zm11 0h-3a5 5 0 0 1 5-5v2a3 3 0 0 0-3 3h1v6h-3v-6Z"/></svg>
+        <p data-i18n="quote">كل حجر هنا يحكي حكاية، وكل طريق يقود إلى فصل جديد من التاريخ.</p>
+      </div>
+    </aside>
+  </main>
+
+  <div class="search-overlay" id="searchOverlay" aria-hidden="true">
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="ابحث عن معلم..." aria-label="البحث عن معلم" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchLandmarksAria">
+      <button id="closeSearch" type="button" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
+    </div>
+  </div>
+
+  <div class="currency-drawer" id="currencyDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div><p data-i18n="currencyLabel">تحويل العملات</p><h2 data-i18n="currencyTitle">اختر عملتك</h2></div>
+      <button id="closeCurrency" type="button" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
+    </div>
+    <div class="currency-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="currencySearch" type="search" data-i18n-placeholder="currencySearchPlaceholder" placeholder="ابحث عن دولة أو عملة..."></div>
+    <div class="currency-list" id="currencyList"></div>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="info-modal" id="infoModal" aria-hidden="true">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <article class="info-modal-card" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+      <button class="info-modal-close" id="infoModalClose" type="button" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
+      <div class="info-modal-image" id="infoModalImageFrame">
+        <img id="infoModalImage" src="" alt="">
+        <span id="infoModalLocation"></span>
+        <button class="day-night-toggle" id="dayNightToggle" type="button" aria-pressed="false">
+          <span aria-hidden="true">☀️</span><span id="dayNightToggleLabel" data-i18n="dayViewLabel">النهار</span>
+        </button>
+      </div>
+      <div class="info-modal-gallery" id="infoModalGallery"></div>
+      <section class="night-view-copy" id="nightViewCopy" hidden>
+        <p id="nightViewDescription"></p><strong id="nightViewActivity"></strong>
+      </section>
+      <section class="dupe-banner" id="dupeBanner" aria-live="polite" hidden>
+        <div><strong data-i18n="dupeTitle">بديل أرخص</strong><p id="dupeMessage"></p></div>
+        <button class="feature-primary" id="dupeButton" type="button"></button>
+      </section>
+      <div class="info-modal-content">
+        <p id="infoModalKicker"></p>
+        <h2 id="infoModalTitle"></h2>
+        <p id="infoModalDescription"></p>
+        <div class="info-modal-grid">
+          <div><span data-i18n="historyTitle">نبذة وتاريخ</span><p id="infoModalHistory"></p></div>
+          <div><span data-i18n="visitorTipsTitle">نصيحة للزيارة</span><p id="infoModalTip"></p></div>
+          <div><span id="infoModalHighlightsLabel">أبرز معالم الزيارة</span><p id="infoModalHighlights"></p></div>
+          <div><span id="infoModalLocationLabel">الموقع والوصول</span><p id="infoModalLocationInfo"></p></div>
+          <div><span id="infoModalTimeLabel">الوقت المقترح</span><p id="infoModalTime"></p></div>
+          <div><span id="infoModalSeasonLabel">الموسم الأفضل</span><p id="infoModalSeason"></p></div>
+        </div>
+        <section class="work-days-calculator" id="workDaysCalculator" aria-labelledby="workDaysTitle">
+          <div>
+            <p class="section-kicker" data-i18n="workDaysKicker">خطط ميزانيتك</p>
+            <h3 id="workDaysTitle" data-i18n="workDaysTitle">كم يوم عمل أحتاج للسفر؟</h3>
+            <p data-i18n="workDaysHelp">أدخل راتبك لحساب أيام العمل والشهور اللازمة إذا ادخرت 20%. لا يتم حفظ بياناتك.</p>
+          </div>
+          <div class="work-days-fields">
+            <label><span data-i18n="monthlySalaryLabel">راتبك الشهري</span><input id="monthlySalary" type="number" min="1" step="any" inputmode="decimal" data-i18n-placeholder="salaryPlaceholder" placeholder="مثال: 15000"></label>
+            <label><span data-i18n="salaryCurrencyLabel">العملة</span><select id="salaryCurrency"><option value="EGP" data-i18n="currencyEGP">جنيه مصري (EGP)</option><option value="SAR" data-i18n="currencySAR">ريال سعودي (SAR)</option><option value="USD" data-i18n="currencyUSD">دولار أمريكي (USD)</option></select></label>
+          </div>
+          <p class="work-days-result" id="workDaysResult" aria-live="polite" data-i18n="calculatorPrompt">أدخل راتبك الشهري لعرض التقدير.</p>
+        </section>
+        <section class="experience-section" id="scaleSection" aria-labelledby="scaleTitle">
+          <p class="section-kicker" data-i18n="scaleKicker">شاهد الحجم الحقيقي</p>
+          <h3 id="scaleTitle" data-i18n="scaleTitle">قارن الحجم</h3>
+          <p class="experience-description" data-i18n="scaleDescription">اختر عنصرًا مرجعيًا لمقارنة الارتفاعات بمقياس نسبي.</p>
+          <div class="scale-picker-controls">
+            <input id="scaleSearch" type="search" aria-label="ابحث عن عنصر للمقارنة" data-i18n-aria-label="scaleSearchPlaceholder" data-i18n-placeholder="scaleSearchPlaceholder" placeholder="ابحث عن حيوان أو مركبة أو معلم...">
+            <button id="scaleSearchClear" type="button" data-i18n="scaleSearchClear" hidden>مسح</button>
+          </div>
+          <div class="scale-references" id="scaleReferences" role="group" aria-label="عناصر المقارنة" data-i18n-aria-label="scaleReferencesLabel"></div>
+          <p class="scale-reference-empty" id="scaleReferenceEmpty" aria-live="polite" hidden data-i18n="scaleNoResults">لا توجد عناصر مطابقة. امسح البحث لعرض العناصر كلها.</p>
+          <div class="scale-chart" id="scaleChart" aria-live="polite"></div>
+          <p class="scale-comparison" id="scaleComparison"></p>
+          <p class="scale-footnote" id="scaleFootnote"></p>
+        </section>
+        <section class="experience-section" id="povSection" aria-labelledby="povTitle">
+          <p class="section-kicker" data-i18n="povKicker">تجوّل من منزلك</p>
+          <h3 id="povTitle" data-i18n="povTitle">جولة مباشرة ولقطات POV</h3>
+          <div class="pov-player" id="povPlayer"></div>
+          <div class="pov-controls">
+            <button class="experience-button" id="povSoundToggle" type="button" disabled data-i18n="povSound">تشغيل الصوت</button>
+            <button class="experience-button" id="povFullscreen" type="button" disabled data-i18n="povFullscreen">ملء الشاشة</button>
+            <a class="experience-button" id="povYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="povYoutube">مشاهدة على يوتيوب</a>
+          </div>
+        </section>
+        <section class="experience-section" id="popCultureSection" aria-labelledby="popCultureTitle">
+          <p class="section-kicker" data-i18n="popCultureKicker">ظهرت في الثقافة الشعبية</p>
+          <h3 id="popCultureTitle" data-i18n="popCultureTitle">أفلام وألعاب صُوّرت هنا</h3>
+          <div class="pop-culture-list" id="popCultureList"></div>
+        </section>
+        <section class="experience-section weather-card" id="weatherSection" aria-labelledby="weatherTitle">
+          <p class="section-kicker" data-i18n="weatherKicker">الطقس واللبس المناسب</p>
+          <h3 id="weatherTitle" data-i18n="weatherTitle">ماذا أرتدي الآن؟</h3>
+          <p id="weatherStatus" aria-live="polite" data-i18n="weatherLoading">جارٍ جلب توقعات الطقس...</p>
+          <p id="weatherAdvice"></p>
+        </section>
+        <section class="experience-section vibe-card" id="vibeSection" aria-labelledby="vibeTitle">
+          <p class="section-kicker" data-i18n="vibeKicker">الموسيقى المناسبة للوجهة</p>
+          <h3 id="vibeTitle" data-i18n="vibeTitle">قائمة أجواء المكان</h3>
+          <p id="vibeTrackTitle"></p>
+          <p id="vibeTrackArtist"></p>
+          <p id="vibeTrackMood"></p>
+          <p data-i18n="vibeSearchDescription">اختيار موسيقي مستوحى من أجواء الوجهة (اقتراح بحث، وليس بثًا مباشرًا).</p>
+          <div class="vibe-links">
+            <a class="experience-button" id="vibeYoutubeMusic" href="#" target="_blank" rel="noopener noreferrer" data-i18n="searchYouTubeMusic">ابحث في YouTube Music</a>
+            <a class="experience-button" id="vibeSpotify" href="#" target="_blank" rel="noopener noreferrer" data-i18n="searchSpotify">ابحث في Spotify</a>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+
+  <div class="feature-overlay" id="accountOverlay" aria-hidden="true">
+    <div class="feature-overlay-backdrop" data-close-overlay="accountOverlay"></div>
+    <section class="feature-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <button class="feature-close" type="button" data-close-overlay="accountOverlay" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
+      <p class="feature-kicker" data-i18n="accountKicker">حسابك ورحلاتك</p>
+      <h2 id="accountTitle" data-i18n="accountTitle">تسجيل الدخول</h2>
+      <p class="feature-status" id="accountStatus" role="status" aria-live="polite"></p>
+      <a class="feature-link setup-help" id="accountSetupHelp" href="SUPABASE_SETUP.md" data-i18n="setupHelp">إعداد الحسابات ومساعد AI</a>
+      <form class="feature-form" id="authForm">
+        <label><span data-i18n="emailLabel">البريد الإلكتروني</span><input id="authEmail" type="email" autocomplete="email" required></label>
+        <label><span data-i18n="passwordLabel">كلمة المرور</span><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required></label>
+        <button class="feature-primary" id="authSubmit" type="submit" data-i18n="signInButton">تسجيل الدخول</button>
+      </form>
+      <button class="feature-link" id="authModeToggle" type="button" data-i18n="createAccount">إنشاء حساب جديد</button>
+      <div class="account-session" id="accountSession" hidden>
+        <div class="account-session-head">
+          <strong id="accountEmail"></strong>
+          <button class="feature-link" id="signOutButton" type="button" data-i18n="signOut">تسجيل الخروج</button>
+        </div>
+        <h3 data-i18n="myTrips">رحلاتي المحفوظة</h3>
+        <div class="trip-history" id="tripHistory"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="feature-overlay" id="plannerOverlay" aria-hidden="true">
+    <div class="feature-overlay-backdrop" data-close-overlay="plannerOverlay"></div>
+    <section class="feature-panel planner-panel" role="dialog" aria-modal="true" aria-labelledby="plannerTitle">
+      <button class="feature-close" type="button" data-close-overlay="plannerOverlay" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
+      <p class="feature-kicker" data-i18n="plannerKicker">خطط رحلتك بمساعدة Gemini</p>
+      <h2 id="plannerTitle" data-i18n="plannerTitle">منظم الرحلات الذكي</h2>
+      <p class="feature-status" id="plannerStatus" role="status" aria-live="polite"></p>
+      <a class="feature-link setup-help" id="plannerSetupHelp" href="SUPABASE_SETUP.md" data-i18n="setupHelp">إعداد الحسابات ومساعد AI</a>
+      <form class="feature-form" id="plannerForm">
+        <label><span data-i18n="destinationLabel">الوجهة</span><input id="tripDestination" type="text" maxlength="120" required></label>
+        <div class="planner-fields">
+          <label><span data-i18n="startDateLabel">تاريخ البداية</span><input id="tripStartDate" type="date"></label>
+          <label><span data-i18n="durationLabel">عدد الأيام</span><input id="tripDuration" type="number" min="1" max="30" value="3" required></label>
+        </div>
+        <label><span data-i18n="budgetLabel">الميزانية</span><select id="tripBudget">
+          <option value="budget" data-i18n="budgetLow">اقتصادية</option>
+          <option value="moderate" selected data-i18n="budgetMedium">متوسطة</option>
+          <option value="comfortable" data-i18n="budgetHigh">مريحة</option>
+        </select></label>
+        <label><span data-i18n="interestsLabel">اهتماماتك</span><textarea id="tripInterests" rows="3" maxlength="500" data-i18n-placeholder="interestsPlaceholder" placeholder="مثال: التاريخ، الأكل المحلي، الطبيعة"></textarea></label>
+        <button class="feature-primary" id="generateTripButton" type="submit" data-i18n="generateTrip">أنشئ خطة الرحلة</button>
+      </form>
+      <div class="generated-trip" id="generatedTrip" hidden>
+        <h3 id="generatedTripTitle"></h3>
+        <div id="generatedTripDays"></div>
+        <button class="feature-primary" id="saveTripButton" type="button" data-i18n="saveTrip">احفظ الرحلة في حسابي</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="world-landmarks-data.js"></script>
+  <script src="world-landmarks-expansion.js"></script>
+  <script src="world-landmarks-500.js"></script>
+  <script src="world-landmarks-900.js"></script>
+  <script src="scale-reference-data.js"></script>
+  <script src="app-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
