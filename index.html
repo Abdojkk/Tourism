@@ -418,7 +418,6 @@
       <p class="feature-kicker" data-i18n="accountKicker">حسابك ورحلاتك</p>
       <h2 id="accountTitle" data-i18n="accountTitle">تسجيل الدخول</h2>
       <p class="feature-status" id="accountStatus" role="status" aria-live="polite"></p>
-      <a class="feature-link setup-help" id="accountSetupHelp" href="SUPABASE_SETUP.md" data-i18n="setupHelp">إعداد الحسابات ومساعد AI</a>
       <form class="feature-form" id="authForm">
         <label><span data-i18n="emailLabel">البريد الإلكتروني</span><input id="authEmail" type="email" autocomplete="email" required></label>
         <label><span data-i18n="passwordLabel">كلمة المرور</span><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required></label>
@@ -426,11 +425,36 @@
       </form>
       <button class="feature-link" id="authModeToggle" type="button" data-i18n="createAccount">إنشاء حساب جديد</button>
       <div class="account-session" id="accountSession" hidden>
+        <section class="account-dashboard" aria-labelledby="accountDashboardTitle">
+          <div class="account-profile">
+            <div class="account-avatar-wrap">
+              <img class="account-avatar" id="accountAvatar" alt="" hidden>
+              <span class="account-avatar-fallback" id="accountAvatarFallback" aria-hidden="true"></span>
+              <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+              <button class="avatar-change-button" id="avatarChangeButton" type="button" data-i18n="changePhoto">تغيير الصورة</button>
+            </div>
+            <div class="account-profile-identity">
+              <h3 id="accountDashboardTitle" data-i18n="accountDashboard">لوحة حسابك</h3>
+              <strong id="accountDisplayName"></strong>
+              <small id="accountEmail"></small>
+            </div>
+            <button class="feature-link account-sign-out" id="signOutButton" type="button" data-i18n="signOut">تسجيل الخروج</button>
+          </div>
+          <form class="account-profile-form" id="profileForm">
+            <label for="profileName" data-i18n="profileNameLabel">الاسم الظاهر</label>
+            <div class="profile-edit-row">
+              <input id="profileName" type="text" maxlength="80" autocomplete="name">
+              <button class="feature-primary" id="saveProfileButton" type="submit" data-i18n="saveProfile">حفظ الملف</button>
+            </div>
+          </form>
+          <div class="account-stats" aria-label="ملخص حسابك" data-i18n-aria-label="accountSummary">
+            <div class="account-stat"><strong id="savedTripCount">0</strong><span data-i18n="savedTripsCount">رحلات محفوظة</span></div>
+            <div class="account-stat"><strong id="plannedDayCount">0</strong><span data-i18n="plannedDaysCount">أيام مخططة</span></div>
+          </div>
+        </section>
         <div class="account-session-head">
-          <strong id="accountEmail"></strong>
-          <button class="feature-link" id="signOutButton" type="button" data-i18n="signOut">تسجيل الخروج</button>
+          <h3 data-i18n="myTrips">رحلاتي المحفوظة</h3>
         </div>
-        <h3 data-i18n="myTrips">رحلاتي المحفوظة</h3>
         <div class="trip-history" id="tripHistory"></div>
       </div>
     </section>
@@ -443,7 +467,6 @@
       <p class="feature-kicker" data-i18n="plannerKicker">خطط رحلتك بمساعدة Gemini</p>
       <h2 id="plannerTitle" data-i18n="plannerTitle">منظم الرحلات الذكي</h2>
       <p class="feature-status" id="plannerStatus" role="status" aria-live="polite"></p>
-      <a class="feature-link setup-help" id="plannerSetupHelp" href="SUPABASE_SETUP.md" data-i18n="setupHelp">إعداد الحسابات ومساعد AI</a>
       <form class="feature-form" id="plannerForm">
         <label><span data-i18n="destinationLabel">الوجهة</span><input id="tripDestination" type="text" maxlength="120" required></label>
         <div class="planner-fields">

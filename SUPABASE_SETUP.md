@@ -2,7 +2,7 @@
 
 The site now uses Supabase Auth and a row-level-secured `trips` table. Trip planning calls Gemini through a Supabase Edge Function; the Gemini API key is never put in browser code.
 
-The integration cannot authenticate or generate plans until a Supabase project is configured. The checked-in `app-config.js` intentionally contains empty values; the site now displays a setup link and a specific error instead of presenting a non-working login form.
+The integration uses the Supabase project URL and public anon/publishable key in `app-config.js`. Keep service-role and Gemini keys out of browser code.
 
 ## 1. Create a Supabase project
 
@@ -22,6 +22,10 @@ The integration cannot authenticate or generate plans until a Supabase project i
 ## 2. Create the private trip store
 
 Run `supabase/schema.sql` once in the Supabase SQL Editor. Row-level security policies restrict reading, creating, updating, and deleting trips to their owner.
+
+### Enable profile photo uploads
+
+Run `supabase/avatar-storage.sql` in the Supabase SQL Editor. It creates the public `avatars` bucket (images are limited to 5 MB) and allows each signed-in user to manage files only in their own user-ID folder. The account dashboard stores the display name and public avatar URL in that user's Supabase Auth metadata.
 
 ## 3. Enable email sign-in
 

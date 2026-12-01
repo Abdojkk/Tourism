@@ -816,6 +816,11 @@ const translations = {
     accountKicker: "حسابك ورحلاتك", accountTitle: "تسجيل الدخول", emailLabel: "البريد الإلكتروني",
     passwordLabel: "كلمة المرور", signUpButton: "إنشاء الحساب", createAccount: "إنشاء حساب جديد",
     hasAccount: "لديك حساب؟ تسجيل الدخول", signOut: "تسجيل الخروج", myTrips: "رحلاتي المحفوظة",
+    accountDashboard: "لوحة حسابك", accountAvatarAlt: "الصورة الشخصية للحساب", profileNameLabel: "الاسم الظاهر", saveProfile: "حفظ الملف",
+    changePhoto: "تغيير الصورة", savedTripsCount: "رحلات محفوظة", plannedDaysCount: "أيام مخططة",
+    accountSummary: "ملخص حسابك", savingProfile: "جارٍ حفظ الملف الشخصي...", profileUpdated: "تم تحديث الملف الشخصي.", profileSaveFailed: "تعذر حفظ الملف الشخصي.",
+    avatarTypeError: "اختر صورة بصيغة JPG أو PNG أو WebP أو GIF.", avatarSizeError: "يجب ألا يتجاوز حجم الصورة 5 ميجابايت.",
+    avatarUploadFailed: "تعذر رفع الصورة. تحقق من bucket الصور وسياسات التخزين في Supabase.",
     destinationLabel: "الوجهة", startDateLabel: "تاريخ البداية", durationLabel: "عدد الأيام",
     budgetLabel: "الميزانية", budgetLow: "اقتصادية", budgetMedium: "متوسطة", budgetHigh: "مريحة",
     interestsLabel: "اهتماماتك", interestsPlaceholder: "مثال: التاريخ، الأكل المحلي، الطبيعة",
@@ -879,6 +884,11 @@ const translations = {
     accountKicker: "Your account and trips", accountTitle: "Sign in", emailLabel: "Email address",
     passwordLabel: "Password", signUpButton: "Create account", createAccount: "Create a new account",
     hasAccount: "Already have an account? Sign in", signOut: "Sign out", myTrips: "My saved trips",
+    accountDashboard: "Your account dashboard", accountAvatarAlt: "Account profile photo", profileNameLabel: "Display name", saveProfile: "Save profile",
+    changePhoto: "Change photo", savedTripsCount: "Saved trips", plannedDaysCount: "Planned days",
+    accountSummary: "Account summary", savingProfile: "Saving your profile...", profileUpdated: "Profile updated.", profileSaveFailed: "Could not save your profile.",
+    avatarTypeError: "Choose a JPG, PNG, WebP, or GIF image.", avatarSizeError: "The image must be 5 MB or smaller.",
+    avatarUploadFailed: "Could not upload the photo. Check the avatars bucket and its Supabase Storage policies.",
     destinationLabel: "Destination", startDateLabel: "Start date", durationLabel: "Number of days",
     budgetLabel: "Budget", budgetLow: "Budget", budgetMedium: "Moderate", budgetHigh: "Comfortable",
     interestsLabel: "Your interests", interestsPlaceholder: "For example: history, local food, nature",
@@ -942,6 +952,11 @@ const translations = {
     accountKicker: "Tu cuenta y tus viajes", accountTitle: "Iniciar sesión", emailLabel: "Correo electrónico",
     passwordLabel: "Contraseña", signUpButton: "Crear cuenta", createAccount: "Crear una cuenta nueva",
     hasAccount: "¿Ya tienes una cuenta? Inicia sesión", signOut: "Cerrar sesión", myTrips: "Mis viajes guardados",
+    accountDashboard: "Panel de tu cuenta", accountAvatarAlt: "Foto de perfil de la cuenta", profileNameLabel: "Nombre visible", saveProfile: "Guardar perfil",
+    changePhoto: "Cambiar foto", savedTripsCount: "Viajes guardados", plannedDaysCount: "Días planificados",
+    accountSummary: "Resumen de la cuenta", savingProfile: "Guardando tu perfil...", profileUpdated: "Perfil actualizado.", profileSaveFailed: "No se pudo guardar el perfil.",
+    avatarTypeError: "Elige una imagen JPG, PNG, WebP o GIF.", avatarSizeError: "La imagen debe pesar 5 MB o menos.",
+    avatarUploadFailed: "No se pudo subir la foto. Comprueba el bucket avatars y sus políticas de almacenamiento en Supabase.",
     destinationLabel: "Destino", startDateLabel: "Fecha de inicio", durationLabel: "Número de días",
     budgetLabel: "Presupuesto", budgetLow: "Económico", budgetMedium: "Moderado", budgetHigh: "Cómodo",
     interestsLabel: "Tus intereses", interestsPlaceholder: "Por ejemplo: historia, comida local, naturaleza",
@@ -1007,6 +1022,11 @@ const translations = {
     accountKicker: "Ваш аккаунт и поездки", accountTitle: "Войти", emailLabel: "Электронная почта",
     passwordLabel: "Пароль", signUpButton: "Создать аккаунт", createAccount: "Создать новый аккаунт",
     hasAccount: "Уже есть аккаунт? Войти", signOut: "Выйти", myTrips: "Мои сохраненные поездки",
+    accountDashboard: "Панель аккаунта", accountAvatarAlt: "Фото профиля аккаунта", profileNameLabel: "Отображаемое имя", saveProfile: "Сохранить профиль",
+    changePhoto: "Изменить фото", savedTripsCount: "Сохраненные поездки", plannedDaysCount: "Запланировано дней",
+    accountSummary: "Сводка аккаунта", savingProfile: "Сохранение профиля...", profileUpdated: "Профиль обновлен.", profileSaveFailed: "Не удалось сохранить профиль.",
+    avatarTypeError: "Выберите изображение JPG, PNG, WebP или GIF.", avatarSizeError: "Размер изображения не должен превышать 5 МБ.",
+    avatarUploadFailed: "Не удалось загрузить фото. Проверьте bucket avatars и политики Supabase Storage.",
     destinationLabel: "Направление", startDateLabel: "Дата начала", durationLabel: "Количество дней",
     budgetLabel: "Бюджет", budgetLow: "Экономный", budgetMedium: "Средний", budgetHigh: "Комфортный",
     interestsLabel: "Ваши интересы", interestsPlaceholder: "Например: история, местная кухня, природа",
@@ -1072,6 +1092,11 @@ const translations = {
     accountKicker: "您的账户与行程", accountTitle: "登录", emailLabel: "电子邮箱",
     passwordLabel: "密码", signUpButton: "创建账户", createAccount: "创建新账户",
     hasAccount: "已有账户？登录", signOut: "退出登录", myTrips: "我保存的行程",
+    accountDashboard: "账户面板", accountAvatarAlt: "账户头像", profileNameLabel: "显示名称", saveProfile: "保存资料",
+    changePhoto: "更换照片", savedTripsCount: "已保存行程", plannedDaysCount: "计划天数",
+    accountSummary: "账户摘要", savingProfile: "正在保存资料...", profileUpdated: "资料已更新。", profileSaveFailed: "无法保存资料。",
+    avatarTypeError: "请选择 JPG、PNG、WebP 或 GIF 图片。", avatarSizeError: "图片大小不能超过 5 MB。",
+    avatarUploadFailed: "无法上传照片。请检查 Supabase 中的 avatars 存储桶及其策略。",
     destinationLabel: "目的地", startDateLabel: "出发日期", durationLabel: "旅行天数",
     budgetLabel: "预算", budgetLow: "经济", budgetMedium: "适中", budgetHigh: "舒适",
     interestsLabel: "您的兴趣", interestsPlaceholder: "例如：历史、当地美食、自然风光",
@@ -1141,6 +1166,11 @@ const addedLanguageTranslations = {
     accountKicker: "Votre compte et vos voyages", accountTitle: "Se connecter", emailLabel: "Adresse e-mail",
     passwordLabel: "Mot de passe", signUpButton: "Créer un compte", createAccount: "Créer un nouveau compte",
     hasAccount: "Vous avez déjà un compte ? Connectez-vous", signOut: "Se déconnecter", myTrips: "Mes voyages enregistrés",
+    accountDashboard: "Tableau de bord", accountAvatarAlt: "Photo de profil du compte", profileNameLabel: "Nom affiché", saveProfile: "Enregistrer le profil",
+    changePhoto: "Changer la photo", savedTripsCount: "Voyages enregistrés", plannedDaysCount: "Jours planifiés",
+    accountSummary: "Résumé du compte", savingProfile: "Enregistrement du profil...", profileUpdated: "Profil mis à jour.", profileSaveFailed: "Impossible d’enregistrer le profil.",
+    avatarTypeError: "Choisissez une image JPG, PNG, WebP ou GIF.", avatarSizeError: "L’image ne doit pas dépasser 5 Mo.",
+    avatarUploadFailed: "Impossible d’envoyer la photo. Vérifiez le bucket avatars et ses règles Supabase Storage.",
     destinationLabel: "Destination", startDateLabel: "Date de départ", durationLabel: "Nombre de jours",
     budgetLabel: "Budget", budgetLow: "Économique", budgetMedium: "Modéré", budgetHigh: "Confortable",
     interestsLabel: "Vos centres d’intérêt", interestsPlaceholder: "Ex. : histoire, cuisine locale, nature",
@@ -1206,6 +1236,11 @@ const addedLanguageTranslations = {
     accountKicker: "アカウントと旅行", accountTitle: "ログイン", emailLabel: "メールアドレス",
     passwordLabel: "パスワード", signUpButton: "アカウントを作成", createAccount: "新しいアカウントを作成",
     hasAccount: "アカウントをお持ちですか？ログイン", signOut: "ログアウト", myTrips: "保存した旅行",
+    accountDashboard: "アカウントダッシュボード", accountAvatarAlt: "アカウントのプロフィール写真", profileNameLabel: "表示名", saveProfile: "プロフィールを保存",
+    changePhoto: "写真を変更", savedTripsCount: "保存した旅行", plannedDaysCount: "計画日数",
+    accountSummary: "アカウント概要", savingProfile: "プロフィールを保存中...", profileUpdated: "プロフィールを更新しました。", profileSaveFailed: "プロフィールを保存できませんでした。",
+    avatarTypeError: "JPG、PNG、WebP、GIF形式の画像を選択してください。", avatarSizeError: "画像サイズは5MB以下にしてください。",
+    avatarUploadFailed: "写真をアップロードできません。Supabase の avatars バケットと Storage ポリシーを確認してください。",
     destinationLabel: "目的地", startDateLabel: "出発日", durationLabel: "旅行日数",
     budgetLabel: "予算", budgetLow: "節約", budgetMedium: "標準", budgetHigh: "ゆったり",
     interestsLabel: "興味・関心", interestsPlaceholder: "例：歴史、郷土料理、自然",
@@ -1271,6 +1306,11 @@ const addedLanguageTranslations = {
     accountKicker: "계정 및 여행", accountTitle: "로그인", emailLabel: "이메일 주소",
     passwordLabel: "비밀번호", signUpButton: "계정 만들기", createAccount: "새 계정 만들기",
     hasAccount: "이미 계정이 있나요? 로그인", signOut: "로그아웃", myTrips: "저장한 여행",
+    accountDashboard: "계정 대시보드", accountAvatarAlt: "계정 프로필 사진", profileNameLabel: "표시 이름", saveProfile: "프로필 저장",
+    changePhoto: "사진 변경", savedTripsCount: "저장한 여행", plannedDaysCount: "계획한 일수",
+    accountSummary: "계정 요약", savingProfile: "프로필 저장 중...", profileUpdated: "프로필이 업데이트되었습니다.", profileSaveFailed: "프로필을 저장하지 못했습니다.",
+    avatarTypeError: "JPG, PNG, WebP 또는 GIF 이미지를 선택하세요.", avatarSizeError: "이미지는 5MB 이하여야 합니다.",
+    avatarUploadFailed: "사진을 업로드하지 못했습니다. Supabase의 avatars 버킷과 Storage 정책을 확인하세요.",
     destinationLabel: "여행지", startDateLabel: "출발 날짜", durationLabel: "여행 일수",
     budgetLabel: "예산", budgetLow: "절약형", budgetMedium: "보통", budgetHigh: "여유로운",
     interestsLabel: "관심사", interestsPlaceholder: "예: 역사, 현지 음식, 자연",
@@ -3158,6 +3198,11 @@ const plannerStatus = document.getElementById("plannerStatus");
 const authModeToggle = document.getElementById("authModeToggle");
 const accountSession = document.getElementById("accountSession");
 const tripHistory = document.getElementById("tripHistory");
+const profileForm = document.getElementById("profileForm");
+const profileNameInput = document.getElementById("profileName");
+const avatarFileInput = document.getElementById("avatarFile");
+const accountAvatar = document.getElementById("accountAvatar");
+const accountAvatarFallback = document.getElementById("accountAvatarFallback");
 const generatedTrip = document.getElementById("generatedTrip");
 const saveTripButton = document.getElementById("saveTripButton");
 const appConfig = window.WORLD_GUIDE_CONFIG || {};
@@ -3183,6 +3228,8 @@ let authMode = "signin";
 let activeUser = null;
 let currentGeneratedTrip = null;
 let savedTrips = [];
+let selectedAvatarFile = null;
+let avatarPreviewUrl = "";
 
 function featureTranslation(key) {
   const lang = document.documentElement.lang || "ar";
@@ -3237,7 +3284,15 @@ function updateAccountView() {
   authForm.hidden = !configured || Boolean(activeUser);
   authModeToggle.hidden = !configured || Boolean(activeUser);
   accountSession.hidden = !configured || !activeUser;
+  document.getElementById("accountTitle").textContent = featureTranslation(
+    activeUser ? "myAccount" : authMode === "signup" ? "createAccount" : "accountTitle"
+  );
+  document.getElementById("accountDisplayName").textContent =
+    activeUser?.user_metadata?.display_name || activeUser?.email || "";
   document.getElementById("accountEmail").textContent = activeUser?.email || "";
+  const displayName = activeUser?.user_metadata?.display_name || "";
+  profileNameInput.value = displayName;
+  renderAccountAvatar(activeUser);
   document.getElementById("accountToggle").textContent = activeUser
     ? featureTranslation("myAccount")
     : featureTranslation("signInButton");
@@ -3246,6 +3301,22 @@ function updateAccountView() {
   } else if (activeUser) {
     setFeatureStatus(accountStatus, featureTranslation("authSuccess"), "success");
   }
+}
+
+function renderAccountAvatar(user) {
+  const displayName = user?.user_metadata?.display_name || user?.email || "";
+  const avatarUrl = user?.user_metadata?.avatar_url || "";
+  const initial = [...displayName.trim()][0] || "•";
+  accountAvatarFallback.textContent = initial.toLocaleUpperCase();
+  accountAvatarFallback.hidden = Boolean(avatarUrl);
+  accountAvatar.hidden = !avatarUrl;
+  accountAvatar.alt = featureTranslation("accountAvatarAlt");
+  accountAvatar.onerror = () => {
+    accountAvatar.hidden = true;
+    accountAvatarFallback.hidden = false;
+  };
+  if (avatarUrl) accountAvatar.src = avatarUrl;
+  else accountAvatar.removeAttribute("src");
 }
 
 function setGeneratedTripBusy(isBusy) {
@@ -3335,6 +3406,9 @@ function formatTripDate(dateValue) {
 
 function renderTripHistory(trips) {
   tripHistory.replaceChildren();
+  document.getElementById("savedTripCount").textContent = trips.length.toLocaleString(document.documentElement.lang);
+  const plannedDays = trips.reduce((total, trip) => total + (Number(trip.duration_days) || 0), 0);
+  document.getElementById("plannedDayCount").textContent = plannedDays.toLocaleString(document.documentElement.lang);
   if (!trips.length) {
     const empty = document.createElement("p");
     empty.className = "trip-history-empty";
@@ -3495,6 +3569,83 @@ document.getElementById("signOutButton").addEventListener("click", async () => {
     setFeatureStatus(accountStatus, featureTranslation("signOutSuccess"), "success");
   } catch (error) {
     setFeatureStatus(accountStatus, error.message || featureTranslation("authError"), "error");
+  }
+});
+
+document.getElementById("avatarChangeButton").addEventListener("click", () => avatarFileInput.click());
+
+avatarFileInput.addEventListener("change", () => {
+  const file = avatarFileInput.files?.[0] || null;
+  selectedAvatarFile = null;
+  if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+  avatarPreviewUrl = "";
+  if (!file) {
+    renderAccountAvatar(activeUser);
+    return;
+  }
+  const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  if (!validTypes.includes(file.type)) {
+    avatarFileInput.value = "";
+    renderAccountAvatar(activeUser);
+    setFeatureStatus(accountStatus, featureTranslation("avatarTypeError"), "error");
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    avatarFileInput.value = "";
+    renderAccountAvatar(activeUser);
+    setFeatureStatus(accountStatus, featureTranslation("avatarSizeError"), "error");
+    return;
+  }
+  selectedAvatarFile = file;
+  avatarPreviewUrl = URL.createObjectURL(file);
+  accountAvatar.src = avatarPreviewUrl;
+  accountAvatar.alt = featureTranslation("accountAvatarAlt");
+  accountAvatar.hidden = false;
+  accountAvatarFallback.hidden = true;
+  setFeatureStatus(accountStatus, "");
+});
+
+profileForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!supabaseClient || !activeUser) return;
+  const saveButton = document.getElementById("saveProfileButton");
+  saveButton.disabled = true;
+  setFeatureStatus(accountStatus, featureTranslation("savingProfile"));
+  try {
+    let avatarUrl = activeUser.user_metadata?.avatar_url || null;
+    if (selectedAvatarFile) {
+      const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+      const path = `${activeUser.id}/avatar.${extensions[selectedAvatarFile.type]}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from("avatars")
+        .upload(path, selectedAvatarFile, {
+          cacheControl: "3600",
+          contentType: selectedAvatarFile.type,
+          upsert: true
+        });
+      if (uploadError) throw new Error(`${featureTranslation("avatarUploadFailed")} ${uploadError.message}`);
+      avatarUrl = `${supabaseClient.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+    }
+
+    const { data, error } = await supabaseClient.auth.updateUser({
+      data: {
+        ...activeUser.user_metadata,
+        display_name: profileNameInput.value.trim(),
+        avatar_url: avatarUrl
+      }
+    });
+    if (error) throw error;
+    activeUser = data.user;
+    selectedAvatarFile = null;
+    avatarFileInput.value = "";
+    if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+    avatarPreviewUrl = "";
+    updateAccountView();
+    setFeatureStatus(accountStatus, featureTranslation("profileUpdated"), "success");
+  } catch (error) {
+    setFeatureStatus(accountStatus, `${featureTranslation("profileSaveFailed")} ${error.message || ""}`.trim(), "error");
+  } finally {
+    saveButton.disabled = false;
   }
 });
 

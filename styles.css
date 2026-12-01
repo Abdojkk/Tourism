@@ -448,6 +448,7 @@ html[dir="ltr"] .feature-close { left: auto; right: 14px; }
 .feature-status.error { color: #a53e35; }
 .feature-status.success { color: #276247; }
 .feature-form { display: grid; gap: 13px; }
+.feature-form[hidden] { display: none; }
 .feature-form label { display: grid; gap: 6px; color: #59665f; font-size: 10px; font-weight: 600; }
 .feature-form input, .feature-form select, .feature-form textarea {
   width: 100%; min-height: 42px; border: 1px solid #ddd8cd; border-radius: 2px;
@@ -463,9 +464,41 @@ html[dir="ltr"] .feature-close { left: auto; right: 14px; }
 .feature-primary:hover { background: var(--green-2); }
 .feature-primary:disabled { opacity: .6; cursor: wait; }
 .feature-link { border: 0; background: transparent; color: #8d6a38; padding: 9px 0; cursor: pointer; font-size: 10px; font-weight: 700; }
-.setup-help { display: inline-block; }
 .account-session { margin-top: 15px; padding-top: 12px; border-top: 1px solid #e5dfd1; }
+.account-dashboard { padding: 14px; background: #f1ede3; border: 1px solid #e3ded2; }
+.account-profile { display: flex; align-items: center; gap: 12px; }
+.account-avatar-wrap { position: relative; flex: none; width: 72px; height: 72px; }
+.account-avatar, .account-avatar-fallback {
+  display: grid; width: 72px; height: 72px; place-items: center; overflow: hidden;
+  border: 2px solid #fff; border-radius: 50%; background: var(--green); color: #fff;
+}
+.account-avatar[hidden], .account-avatar-fallback[hidden] { display: none; }
+.account-avatar { object-fit: cover; }
+.account-avatar-fallback { font-size: 25px; font-weight: 700; }
+.avatar-change-button {
+  position: absolute; right: -7px; bottom: -7px; padding: 5px 7px; border: 1px solid #d5c9ad;
+  background: #fff; color: #70552e; font-size: 8px; cursor: pointer; white-space: nowrap;
+}
+html[dir="ltr"] .avatar-change-button { right: auto; left: -7px; }
+.account-profile-identity { min-width: 0; flex: 1; }
+.account-profile-identity h3 { margin: 0 0 4px; font-size: 14px; }
+.account-profile-identity strong { display: block; overflow-wrap: anywhere; color: var(--green); font-size: 12px; }
+.account-profile-identity small { display: block; margin-top: 3px; overflow-wrap: anywhere; color: #65736b; font-size: 9px; }
+.account-sign-out { flex: none; }
+.account-profile-form { margin-top: 15px; }
+.account-profile-form label { display: block; margin-bottom: 6px; color: #59665f; font-size: 10px; font-weight: 600; }
+.profile-edit-row { display: flex; gap: 8px; }
+.profile-edit-row input {
+  width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid #ddd8cd;
+  outline: 0; background: #fff; color: var(--ink); font-size: 11px;
+}
+.profile-edit-row .feature-primary { flex: none; min-height: 40px; padding: 8px 12px; }
+.account-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.account-stat { display: grid; gap: 4px; padding: 10px; background: rgba(255,255,255,.62); border: 1px solid #e3ded2; }
+.account-stat strong { color: var(--green); font-size: 18px; }
+.account-stat span { color: #65736b; font-size: 9px; }
 .account-session-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.account-session-head h3 { margin: 18px 0 10px; }
 .account-session-head strong { overflow-wrap: anywhere; color: var(--green); font-size: 11px; }
 .trip-history { display: grid; gap: 8px; }
 .trip-history-empty { margin: 0; color: #78827b; font-size: 10px; }
@@ -590,6 +623,7 @@ html[data-theme] .work-days-fields select,
 html[data-theme] .feature-form input,
 html[data-theme] .feature-form select,
 html[data-theme] .feature-form textarea,
+html[data-theme] .profile-edit-row input,
 html[data-theme] .currency-search input { background-color: var(--surface); color: var(--ink); }
 html[data-theme] .section-heading h2,
 html[data-theme] .mood-heading h2,
@@ -641,6 +675,13 @@ html[data-theme] .currency-option,
 html[data-theme] .guide-header,
 html[data-theme] .guide-item,
 html[data-theme] .account-session { border-color: var(--surface-border); }
+html[data-theme] .account-dashboard,
+html[data-theme] .account-stat { background: var(--surface-muted); border-color: var(--surface-border); }
+html[data-theme] .account-profile-identity small,
+html[data-theme] .account-profile-form label,
+html[data-theme] .account-stat span { color: var(--text-muted); }
+html[data-theme] .account-stat strong { color: var(--ink); }
+html[data-theme] .avatar-change-button { background: var(--surface); color: var(--ink); border-color: var(--surface-border); }
 html[data-theme] .card-description,
 html[data-theme] .detail-fact strong,
 html[data-theme] .detail-extra-card strong,
