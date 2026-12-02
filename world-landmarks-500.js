@@ -284,6 +284,7 @@ window.WORLD_GUIDE_ADDITIONAL_DATA = window.WORLD_GUIDE_ADDITIONAL_DATA || {};
     const dimensions = { heightMeters: height, estimated: true };
     data.landmarkExperienceProfiles.dimensions[id] = dimensions;
     data.landmarkExperiences[id] = {
+      ...data.createHomepageLandmarkFields(id, country, category, cityEn, nameEn),
       dimensions,
       city,
       countryId: country,

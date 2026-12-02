@@ -623,6 +623,364 @@ const allExperienceRows = [
   ...experienceRows,
   ...Object.entries(coreExperienceNames).map(([id, names]) => [id, "", "monument", names[2], names[3], names[0], names[1]])
 ];
+const bilingual = (ar, en) => ({ ar, en });
+const homepageCountryContinents = {
+  africa: "egypt morocco tunisia algeria south-africa kenya nigeria zimbabwe botswana zambia malawi mozambique benin cote-divoire burkina-faso mali niger cameroon dr-congo seychelles mauritius ethiopia tanzania uganda rwanda ghana senegal namibia madagascar",
+  europe: "italy greece turkey france spain uk portugal germany austria netherlands belgium switzerland czechia poland russia ireland norway sweden denmark finland croatia slovenia hungary romania bulgaria serbia albania bosnia-herzegovina montenegro ukraine cyprus malta iceland",
+  asia: "china india japan cambodia indonesia thailand saudi-arabia south-korea vietnam nepal sri-lanka uae oman qatar laos myanmar bangladesh pakistan uzbekistan kazakhstan iran georgia armenia azerbaijan mongolia iraq lebanon syria kyrgyzstan tajikistan turkmenistan afghanistan",
+  "north-america": "usa canada mexico costa-rica guatemala cuba jamaica panama",
+  "south-america": "brazil argentina chile bolivia colombia ecuador peru",
+  oceania: "australia new-zealand"
+};
+const homepageCountryCoordinates = {
+  egypt: [26.8206, 30.8025], italy: [41.8719, 12.5674], greece: [39.0742, 21.8243],
+  china: [35.8617, 104.1954], india: [20.5937, 78.9629], japan: [36.2048, 138.2529],
+  mexico: [23.6345, -102.5528], peru: [-9.19, -75.0152], turkey: [38.9637, 35.2433],
+  france: [46.2276, 2.2137], spain: [40.4637, -3.7492], usa: [39.8283, -98.5795],
+  brazil: [-14.235, -51.9253], jordan: [30.5852, 36.2384], morocco: [31.7917, -7.0926],
+  cambodia: [12.5657, 104.991], indonesia: [-0.7893, 113.9213], thailand: [15.87, 100.9925],
+  uk: [55.3781, -3.436], "saudi-arabia": [23.8859, 45.0792], portugal: [39.3999, -8.2245],
+  germany: [51.1657, 10.4515], austria: [47.5162, 14.5501], netherlands: [52.1326, 5.2913],
+  belgium: [50.5039, 4.4699], switzerland: [46.8182, 8.2275], czechia: [49.8175, 15.473],
+  poland: [51.9194, 19.1451], russia: [61.524, 105.3188], australia: [-25.2744, 133.7751],
+  "new-zealand": [-40.9006, 174.886], "south-korea": [35.9078, 127.7669], vietnam: [14.0583, 108.2772],
+  nepal: [28.3949, 84.124], "sri-lanka": [7.8731, 80.7718], uae: [23.4241, 53.8478],
+  oman: [21.4735, 55.9754], qatar: [25.3548, 51.1839], "south-africa": [-30.5595, 22.9375],
+  kenya: [-0.0236, 37.9062], argentina: [-38.4161, -63.6167], chile: [-35.6751, -71.543],
+  bolivia: [-16.2902, -63.5887], colombia: [4.5709, -74.2973], ecuador: [-1.8312, -78.1834],
+  "costa-rica": [9.7489, -83.7534], guatemala: [15.7835, -90.2308], cuba: [21.5218, -77.7812],
+  jamaica: [18.1096, -77.2975], panama: [8.538, -80.7821], iceland: [64.9631, -19.0208],
+  ireland: [53.1424, -7.6921], norway: [60.472, 8.4689], sweden: [60.1282, 18.6435],
+  denmark: [56.2639, 9.5018], finland: [61.9241, 25.7482], croatia: [45.1, 15.2],
+  slovenia: [46.1512, 14.9955], hungary: [47.1625, 19.5033], romania: [45.9432, 24.9668],
+  tunisia: [33.8869, 9.5375], algeria: [28.0339, 1.6596], ethiopia: [9.145, 40.4897],
+  tanzania: [-6.369, 34.8888], uganda: [1.3733, 32.2903], rwanda: [-1.9403, 29.8739],
+  ghana: [7.9465, -1.0232], senegal: [14.4974, -14.4524], namibia: [-22.9576, 18.4904],
+  madagascar: [-18.7669, 46.8691], philippines: [12.8797, 121.774], malaysia: [4.2105, 101.9758],
+  singapore: [1.3521, 103.8198], laos: [19.8563, 102.4955], myanmar: [21.9162, 95.956],
+  bangladesh: [23.685, 90.3563], pakistan: [30.3753, 69.3451], uzbekistan: [41.3775, 64.5853],
+  kazakhstan: [48.0196, 66.9237], iran: [32.4279, 53.688], canada: [56.1304, -106.3468],
+  nigeria: [9.082, 8.6753], zimbabwe: [-19.0154, 29.1549], botswana: [-22.3285, 24.6849],
+  zambia: [-13.1339, 27.8493], malawi: [-13.2543, 34.3015], mozambique: [-18.6657, 35.5296],
+  benin: [9.3077, 2.3158], "cote-divoire": [7.54, -5.5471], "burkina-faso": [12.2383, -1.5616],
+  mali: [17.5707, -3.9962], niger: [17.6078, 8.0817], cameroon: [7.3697, 12.3547],
+  "dr-congo": [-4.0383, 21.7587], seychelles: [-4.6796, 55.492], mauritius: [-20.3484, 57.5522],
+  bulgaria: [42.7339, 25.4858], serbia: [44.0165, 21.0059], albania: [41.1533, 20.1683],
+  "bosnia-herzegovina": [43.9159, 17.6791], montenegro: [42.7087, 19.3744], ukraine: [48.3794, 31.1656],
+  georgia: [42.3154, 43.3569], armenia: [40.0691, 45.0382], azerbaijan: [40.1431, 47.5769],
+  cyprus: [35.1264, 33.4299], malta: [35.9375, 14.3754], mongolia: [46.8625, 103.8467],
+  iraq: [33.2232, 43.6793], lebanon: [33.8547, 35.8623], syria: [34.8021, 38.9968],
+  kyrgyzstan: [41.2044, 74.7661], tajikistan: [38.861, 71.2761], turkmenistan: [38.9697, 59.5563],
+  afghanistan: [33.9391, 67.71]
+};
+const homepageCityCoordinates = {
+  "Abu Simbel": [22.3372, 31.6258], Cairo: [30.0444, 31.2357], Giza: [29.9792, 31.1342],
+  Alexandria: [31.2001, 29.9187], Luxor: [25.6872, 32.6396], Aswan: [24.0889, 32.8998],
+  Rome: [41.9028, 12.4964], Florence: [43.7696, 11.2558], Venice: [45.4408, 12.3155],
+  Athens: [37.9838, 23.7275], Beijing: [39.9042, 116.4074], Shanghai: [31.2304, 121.4737],
+  Tokyo: [35.6762, 139.6503], Kyoto: [35.0116, 135.7681], Delhi: [28.6139, 77.209],
+  Agra: [27.1767, 78.0081], Jaipur: [26.9124, 75.7873], Paris: [48.8566, 2.3522],
+  London: [51.5072, -0.1276], Madrid: [40.4168, -3.7038], Barcelona: [41.3874, 2.1686],
+  Istanbul: [41.0082, 28.9784], Cusco: [-13.532, -71.9675], Lima: [-12.0464, -77.0428],
+  "Mexico City": [19.4326, -99.1332], "New York": [40.7128, -74.006], "Washington DC": [38.9072, -77.0369],
+  "San Francisco": [37.7749, -122.4194], "Rio de Janeiro": [-22.9068, -43.1729],
+  "Buenos Aires": [-34.6037, -58.3816], Amman: [31.9454, 35.9284], Petra: [30.3285, 35.4444],
+  Marrakesh: [31.6295, -7.9811], Fes: [34.0331, -5.0003], "Siem Reap": [13.3671, 103.8448],
+  Bangkok: [13.7563, 100.5018], Jakarta: [-6.2088, 106.8456], Lisbon: [38.7223, -9.1393],
+  Berlin: [52.52, 13.405], Vienna: [48.2082, 16.3738], Amsterdam: [52.3676, 4.9041],
+  Prague: [50.0755, 14.4378], Moscow: [55.7558, 37.6173], Sydney: [-33.8688, 151.2093],
+  Melbourne: [-37.8136, 144.9631], Auckland: [-36.8509, 174.7645], Seoul: [37.5665, 126.978],
+  Hanoi: [21.0278, 105.8342], Kathmandu: [27.7172, 85.324], "Cape Town": [-33.9249, 18.4241],
+  Nairobi: [-1.2921, 36.8219], "Addis Ababa": [8.9806, 38.7578], Toronto: [43.6532, -79.3832],
+  Montreal: [45.5019, -73.5674], "Sao Paulo": [-23.5505, -46.6333], Santiago: [-33.4489, -70.6693],
+  Bogota: [4.711, -74.0721], Quito: [-0.1807, -78.4678], Havana: [23.1136, -82.3666],
+  Reykjavik: [64.1466, -21.9426], Dublin: [53.3498, -6.2603], Oslo: [59.9139, 10.7522],
+  Stockholm: [59.3293, 18.0686], Copenhagen: [55.6761, 12.5683], Helsinki: [60.1699, 24.9384],
+  Dubrovnik: [42.6507, 18.0944], Budapest: [47.4979, 19.0402], Bucharest: [44.4268, 26.1025],
+  Tunis: [36.8065, 10.1815], Algiers: [36.7538, 3.0588], Accra: [5.6037, -0.187],
+  Dakar: [14.7167, -17.4677], Manila: [14.5995, 120.9842], "Kuala Lumpur": [3.139, 101.6869],
+  Singapore: [1.3521, 103.8198], Dhaka: [23.8103, 90.4125], Karachi: [24.8607, 67.0011],
+  Tehran: [35.6892, 51.389], Tbilisi: [41.7151, 44.8271], Baku: [40.4093, 49.8671]
+};
+const homepageContinentFallbacks = {
+  africa: [0, 20], europe: [48, 12], asia: [30, 90], "north-america": [39, -98],
+  "south-america": [-15, -60], oceania: [-25, 133]
+};
+function getHomepageContinent(countryId) {
+  return Object.entries(homepageCountryContinents).find(([, ids]) => ids.split(" ").includes(countryId))?.[0] || "asia";
+}
+function getHomepageCoordinates(countryId, city) {
+  if (homepageCityCoordinates[city]) return { lat: homepageCityCoordinates[city][0], lng: homepageCityCoordinates[city][1], estimated: false };
+  const coordinates = homepageCountryCoordinates[countryId];
+  if (coordinates) return { lat: coordinates[0], lng: coordinates[1], estimated: true };
+  const fallback = homepageContinentFallbacks[getHomepageContinent(countryId)] || homepageContinentFallbacks.asia;
+  return { lat: fallback[0], lng: fallback[1], estimated: true };
+}
+function createHomepageLandmarkFields(id, countryId, category, city, name) {
+  const continent = getHomepageContinent(countryId);
+  const climateType = category === "nature"
+    ? "mountain"
+    : ["egypt", "saudi-arabia", "uae", "oman", "qatar", "morocco", "tunisia", "algeria", "jordan"].includes(countryId)
+      ? "desert"
+    : ["market", "museum", "palace"].includes(category)
+      ? "urban"
+      : continent === "africa" || continent === "asia"
+        ? "historic"
+        : "coastal";
+  const colorTheme = climateType === "coastal" ? "coastal-blue"
+    : climateType === "mountain" ? "snow-white"
+      : continent === "africa" ? "desert-gold"
+        : climateType === "urban" ? "urban-vibrant" : "tropical-green";
+  const coordinates = getHomepageCoordinates(countryId, city);
+  const bestMonths = continent === "south-america" || continent === "oceania"
+    ? [4, 5, 6, 7, 8, 9]
+    : continent === "europe" || continent === "north-america"
+      ? [5, 6, 7, 8, 9, 10]
+      : [10, 11, 12, 1, 2, 3, 4];
+  const countryCostTier = ["france", "uk", "usa", "switzerland", "japan", "singapore", "australia", "uae"].includes(countryId) ? 2 : 1;
+  const ticketUsd = ["market", "nature"].includes(category) ? 0 : ["museum", "palace"].includes(category) ? 18 : 12;
+  const dailyBudgetUsd = (countryCostTier === 2 ? 85 : 48) + (climateType === "coastal" ? 15 : 0);
+  const season = climateType === "mountain"
+    ? bilingual("تحقق من أحوال الطقس الجبلي والطرق قبل الزيارة؛ قد تتبدل الظروف سريعاً.", "Check mountain weather and route conditions before visiting; conditions can change quickly.")
+    : climateType === "coastal"
+      ? bilingual("قد تتغير الرياح وحالة البحر موسمياً؛ راجع التنبيهات المحلية قبل الأنشطة الساحلية.", "Winds and sea conditions vary seasonally; check local advisories before coastal activities.")
+      : climateType === "desert"
+        ? bilingual("تكون الزيارات الخارجية ألطف عادةً في الأشهر المعتدلة؛ استعد للحرارة الشديدة صيفاً.", "Outdoor visits are often more comfortable in milder months; prepare for intense summer heat.")
+        : bilingual("تتغير الأجواء وساعات الزيارة بحسب الموسم؛ راجع الطقس ومواعيد المكان الرسمية.", "Conditions and visiting hours vary by season; check the forecast and official opening times.");
+  return {
+    continent,
+    climateType,
+    colorTheme,
+    bestMonths,
+    crowdLevel: ["market", "museum", "palace"].includes(category) ? "high" : category === "nature" ? "low" : "moderate",
+    dailyBudgetUsd,
+    recommendedDays: climateType === "mountain" ? 3 : 1,
+    coords: coordinates,
+    cityCosts: { mealUsd: countryCostTier === 2 ? 24 : 12, transportUsd: countryCostTier === 2 ? 18 : 7, ticketUsd },
+    seasonalEvent: season
+  };
+}
+const egyptClimateByCity = {
+  Cairo: [14, 15, 18, 22, 26, 29, 30, 30, 28, 25, 20, 16],
+  Giza: [14, 15, 18, 22, 26, 29, 30, 30, 28, 25, 20, 16],
+  Luxor: [16, 18, 22, 27, 32, 35, 36, 36, 33, 29, 23, 18],
+  Aswan: [17, 19, 23, 28, 33, 36, 37, 37, 34, 30, 24, 19],
+  Alexandria: [14, 15, 17, 20, 23, 26, 28, 28, 27, 24, 20, 16]
+};
+const egyptSiteTimeZones = {
+  Cairo: "Africa/Cairo", Giza: "Africa/Cairo", Luxor: "Africa/Cairo",
+  Aswan: "Africa/Cairo", Alexandria: "Africa/Cairo"
+};
+const egyptLocalPhrases = [
+  { local: "أهلاً", pronunciation: "ahlan", meaning: bilingual("مرحباً", "Hello") },
+  { local: "شكراً", pronunciation: "shokran", meaning: bilingual("شكراً", "Thank you") },
+  { local: "من فضلك", pronunciation: "min faḍlak", meaning: bilingual("من فضلك", "Please") },
+  { local: "بكام ده؟", pronunciation: "bikam da?", meaning: bilingual("كم سعر هذا؟", "How much is this?") }
+];
+const egyptTimeline = {
+  pyramids: [
+    ["عصر خوفو", "Khufu's reign", "c. 2580–2560 BCE", "شُيّد الهرم الأكبر بوصفه مقبرة ملكية للملك خوفو.", "The Great Pyramid was built as the royal tomb of King Khufu."],
+    ["العصور القديمة", "Antiquity", "Antiquity", "أصبح جزءاً من جبانة منف الملكية على هضبة الجيزة.", "It became part of the royal necropolis of Memphis on the Giza plateau."],
+    ["التراث العالمي", "World Heritage", "1979", "أُدرجت منف وجبانتها، بما فيها أهرامات الجيزة، على قائمة اليونسكو.", "Memphis and its Necropolis, including the Giza pyramids, joined the UNESCO World Heritage List."]
+  ],
+  khan: [
+    ["التأسيس", "Foundation", "1382 CE", "أُنشئ خان الخليلي في القاهرة المملوكية على يد الأمير جهاركس الخليلي.", "Khan el-Khalili was established in Mamluk Cairo by Emir Jaharkas al-Khalili."],
+    ["مركز تجاري", "Trading quarter", "Mamluk and Ottoman periods", "تطورت المنطقة إلى سوق وشبكة خانات للتجار والحرفيين.", "The quarter developed into a market and network of khans serving merchants and craftspeople."],
+    ["القاهرة التاريخية", "Historic Cairo", "1979", "أُدرجت القاهرة التاريخية على قائمة اليونسكو للتراث العالمي.", "Historic Cairo joined the UNESCO World Heritage List."]
+  ],
+  karnak: [
+    ["بدايات المجمع", "Early complex", "Middle Kingdom", "بدأت أجزاء من مجمع الكرنك في النمو خلال الدولة الوسطى.", "Parts of the Karnak complex began to develop during the Middle Kingdom."],
+    ["عصر الدولة الحديثة", "New Kingdom", "c. 1550–1070 BCE", "وسّع ملوك متعاقبون معبد آمون وأقاموا الصروح والأعمدة.", "Successive rulers expanded the Temple of Amun and added pylons and columns."],
+    ["التراث العالمي", "World Heritage", "1979", "أُدرجت طيبة القديمة ومقبرتها ضمن مواقع التراث العالمي.", "Ancient Thebes with its Necropolis joined the UNESCO World Heritage List."]
+  ],
+  valley: [
+    ["مقبرة ملكية", "Royal necropolis", "c. 16th century BCE", "اختار ملوك الدولة الحديثة الوادي لدفنهم في مقابر صخرية.", "New Kingdom rulers chose the valley for rock-cut royal tombs."],
+    ["استخدام الوادي", "Use of the valley", "c. 1550–1070 BCE", "نُحتت وزُخرفت مقابر ملكية عديدة خلال الدولة الحديثة.", "Many royal tombs were cut and decorated during the New Kingdom."],
+    ["اكتشاف مقبرة توت عنخ آمون", "Tutankhamun's tomb discovered", "1922", "اكتشف هوارد كارتر مقبرة توت عنخ آمون شبه السليمة.", "Howard Carter discovered the largely intact tomb of Tutankhamun."]
+  ],
+  philae: [
+    ["موقع ديني قديم", "Ancient sacred site", "Late Period", "تطورت عبادة إيزيس في جزيرة فيلة ومحيطها عبر عصور مصرية متعددة.", "Worship of Isis at Philae developed across several periods of ancient Egyptian history."],
+    ["معبد إيزيس", "Temple of Isis", "Ptolemaic period", "شُيّدت أجزاء بارزة من مجمع المعبد خلال العصر البطلمي.", "Major parts of the temple complex were built during the Ptolemaic period."],
+    ["إنقاذ ونقل المعابد", "Rescue and relocation", "1970s", "نُقلت آثار فيلة إلى جزيرة أجيليكا ضمن حملة إنقاذ آثار النوبة.", "Philae's monuments were relocated to Agilkia Island as part of the Nubian Monuments rescue campaign."]
+  ],
+  qaitbay: [
+    ["الإنشاء", "Construction", "1477–1479 CE", "بنى السلطان الأشرف قايتباي القلعة عند ميناء الإسكندرية.", "Sultan al-Ashraf Qaitbay built the fort beside Alexandria's harbor."],
+    ["حماية الميناء", "Harbor defense", "Ottoman period", "استُخدم الموقع ضمن منظومة الدفاع الساحلي للمدينة.", "The site served as part of the city's coastal defenses."],
+    ["مَعلم الإسكندرية", "Alexandria landmark", "Today", "تُزار القلعة بوصفها حصناً تاريخياً مطلاً على البحر المتوسط.", "The fort is visited as a historic landmark overlooking the Mediterranean."]
+  ],
+  gem: [
+    ["إطلاق المشروع", "Project announced", "2002", "أُعلن مشروع المتحف المصري الكبير ليكون متحفاً مخصصاً للحضارة المصرية.", "The Grand Egyptian Museum project was announced as a museum dedicated to Egyptian civilization."],
+    ["بدء الإنشاء", "Construction began", "2005", "بدأت أعمال البناء قرب هضبة الجيزة.", "Construction began near the Giza plateau."],
+    ["الافتتاح", "Opening", "2025", "افتُتح المتحف رسمياً في نوفمبر 2025.", "The museum officially opened in November 2025."]
+  ],
+  museum: [
+    ["تأسيس المتحف", "Museum established", "1835", "أُنشئت أول مجموعة متحفية مصرية رسمية لحماية الآثار.", "Egypt's first official museum collection was established to protect antiquities."],
+    ["مبنى التحرير", "Tahrir building", "1902", "افتُتح مبنى المتحف المصري في ميدان التحرير.", "The Egyptian Museum building in Tahrir Square opened."],
+    ["تطور المجموعات", "Collections evolve", "21st century", "انتقلت بعض المجموعات إلى متاحف ومواقع جديدة، بينما يواصل مبنى التحرير عرض مقتنياته.", "Some collections have moved to new museums and sites while the Tahrir building continues to display its holdings."]
+  ]
+};
+const egyptSiteDetails = {
+  pyramids: {
+    personalityTags: ["adventure", "history", "culture", "early-start"],
+    biggestSurprise: bilingual("الموقع أوسع مما توحي به الصور، والحرارة والمسافات بين نقاط الزيارة قد تكون مرهقة.", "The site is larger than photos suggest; heat and distances between stops can be tiring."),
+    benchmark: bilingual("يبلغ ارتفاع الهرم الأكبر الأصلي نحو 146.6 م، أي أقل من ارتفاع برج القاهرة (187 م) بنحو 40 م تقريباً.", "The Great Pyramid originally stood about 146.6 m tall, roughly 40 m shorter than Cairo Tower (187 m)."),
+    souvenir: ["نسخة ورقية أو بردية موثقة", "A documented papyrus print", "10–35"]
+  },
+  khan: {
+    personalityTags: ["nightlife", "culture", "food", "spontaneous"],
+    biggestSurprise: bilingual("تزدحم الأزقة مساءً، والتفاوض على السعر شائع في بعض المتاجر لكنه ليس مناسباً لكل سلعة.", "The lanes become busiest in the evening; bargaining is common at some shops, but not for every item."),
+    benchmark: bilingual("خان الخليلي شبكة أزقة وأسواق متداخلة، لا ساحة مفتوحة؛ تخيّله كحي تجاري تاريخي متصل بشوارع القاهرة القديمة.", "Khan el-Khalili is a network of connected lanes and markets rather than one open plaza, much like a historic Cairo quarter."),
+    souvenir: ["مصباح نحاسي أو حرفة يدوية من متجر موثوق", "A brass lantern or craft from a reputable workshop", "15–60"]
+  },
+  karnak: {
+    personalityTags: ["early-start", "history", "culture", "walking"],
+    biggestSurprise: bilingual("المجمع واسع جداً؛ زيارة قاعة الأعمدة وحدها لا تعطي صورة كاملة عن امتداد الموقع.", "The complex is extensive; seeing the Hypostyle Hall alone does not convey the full scale of the site."),
+    benchmark: bilingual("يصل ارتفاع بعض أعمدة قاعة الأعمدة الكبرى إلى نحو 20 م، أي ما يقارب مبنى من ستة أو سبعة طوابق.", "Some columns in the Great Hypostyle Hall reach about 20 m, comparable to a six- or seven-storey building."),
+    souvenir: ["نسخة فنية لخرطوشة فرعونية من متجر موثوق", "An artistic cartouche replica from a reputable shop", "8–30"]
+  },
+  valley: {
+    personalityTags: ["early-start", "adventure", "history", "walking"],
+    biggestSurprise: bilingual("الزيارة تشمل تنقلاً بين مداخل مقابر مختلفة، وقد تكون بعض المقابر مغلقة بالتناوب لأعمال الصيانة.", "Visits involve moving between separate tomb entrances, and some tombs may close in rotation for conservation."),
+    benchmark: bilingual("المقابر منحوتة داخل سفوح صخرية؛ التجربة أقرب إلى استكشاف ممرات أثرية في وادٍ صحراوي منها إلى زيارة مبنى واحد.", "The tombs are cut into rocky slopes; the visit feels like exploring archaeological passages across a desert valley, not one building."),
+    souvenir: ["كتاب أو نسخة مصورة من متجر المتحف", "A book or reproduction from the museum shop", "8–35"]
+  },
+  philae: {
+    personalityTags: ["calm", "romance", "culture", "boat"],
+    biggestSurprise: bilingual("الوصول إلى المعبد يتضمن عادة رحلة بالقارب، لذلك يعتمد توقيت الزيارة على حركة القوارب والطقس.", "Reaching the temple usually involves a boat ride, so timing depends on boat operations and weather."),
+    benchmark: bilingual("مثل معابد أبو سمبل، نُقلت آثار فيلة إلى موقع أعلى لحمايتها من مياه السد العالي.", "Like Abu Simbel, Philae's monuments were relocated to higher ground to protect them from the High Dam's waters."),
+    souvenir: ["سلة أو قطعة نسيج من حرفة نوبية محلية", "A locally made Nubian basket or textile", "10–40"]
+  },
+  qaitbay: {
+    personalityTags: ["sea", "history", "walking", "family"],
+    biggestSurprise: bilingual("الهواء والرشح البحري قد يجعلان الجو أبرد من وسط الإسكندرية، خصوصاً قرب الغروب.", "Sea breeze can make it feel cooler than central Alexandria, especially near sunset."),
+    benchmark: bilingual("القلعة حصن ساحلي مملوكي يطل على موقع فنار الإسكندرية القديم؛ قارنها بحصون الموانئ المصرية لا بقلاع الداخل.", "This Mamluk coastal fort overlooks the site of the ancient Lighthouse of Alexandria; compare it with Egypt's harbor forts, not inland castles."),
+    souvenir: ["رسم أو مجسم صغير لفنار الإسكندرية", "A print or small model inspired by the Lighthouse of Alexandria", "5–25"]
+  },
+  gem: {
+    personalityTags: ["modern", "culture", "family", "planned"],
+    biggestSurprise: bilingual("المتحف ضخم؛ خصص وقتاً كافياً ولا تفترض أن زيارة سريعة تكفي لجميع القاعات.", "The museum is very large; allow ample time rather than expecting to see every gallery quickly."),
+    benchmark: bilingual("يقع المتحف المصري الكبير على مقربة من أهرامات الجيزة، ويجمع تجربة متحفية حديثة مع إطلالة على آثار مصر القديمة.", "The Grand Egyptian Museum is close to the Giza pyramids, pairing a modern museum experience with views toward ancient monuments."),
+    souvenir: ["نسخة أثرية رسمية من متجر المتحف", "An official museum reproduction", "10–50"]
+  },
+  museum: {
+    personalityTags: ["culture", "history", "planned", "indoors"],
+    biggestSurprise: bilingual("المتحف في ميدان التحرير يختلف عن المتحف المصري الكبير؛ تحقق مسبقاً من القاعات والمجموعات المعروضة حالياً.", "The Tahrir museum differs from the Grand Egyptian Museum; check which galleries and collections are currently on display."),
+    benchmark: bilingual("يقع مبنى المتحف المصري بجوار ميدان التحرير، وهو معلم ثقافي داخل قلب القاهرة لا مجمعاً صحراوياً مثل مواقع الجيزة.", "The Egyptian Museum stands beside Tahrir Square in central Cairo, unlike the open desert setting of Giza's monuments."),
+    souvenir: ["بطاقة بريدية أو نسخة أثرية من متجر المتحف", "A postcard or reproduction from the museum shop", "5–25"]
+  }
+};
+const egyptVisitorGuidance = {
+  cultureShock: {
+    dailySchedule: bilingual(
+      "ساعات المحلات والمطاعم تختلف حسب الحي واليوم؛ كثير منها يفتح حتى المساء. مواعيد المواقع الأثرية رسمية ومتغيرة، فتحقق منها قبل الزيارة.",
+      "Shop and restaurant hours vary by neighborhood and day; many stay open into the evening. Archaeological-site hours are official and can change, so check before visiting."
+    ),
+    socialStyle: bilingual(
+      "التحية الودية شائعة. استخدم عبارات مهذبة، واستأذن قبل تصوير الأشخاص، وارتدِ لباساً مناسباً عند زيارة المواقع الدينية.",
+      "Friendly greetings are common. Use polite phrases, ask before photographing people, and dress appropriately at religious sites."
+    )
+  },
+  tippingAndFees: {
+    tippingRule: bilingual("البقشيش اختياري وشائع في خدمات كثيرة؛ تحقق من إضافة رسوم خدمة إلى الفاتورة.", "Tipping is optional and common for many services; check whether a service charge is already included."),
+    tipPercentage: bilingual("٥٪–١٠٪ عند ملاءمة الخدمة؛ ويظل اختيارياً", "5%–10% when appropriate; discretionary"),
+    hiddenTaxNote: bilingual("قد تختلف رسوم الخدمة والضرائب بين التذاكر والمطاعم؛ راجع الإجمالي قبل الدفع.", "Service charges and taxes vary between tickets and restaurants; review the total before paying.")
+  },
+  connectivity: {
+    wifiAvailability: bilingual("الواي فاي متوفر غالباً في الفنادق وبعض المقاهي، لكنه غير مضمون داخل المواقع المفتوحة.", "Wi-Fi is common at hotels and some cafés but is not guaranteed across outdoor archaeological sites."),
+    bestOption: bilingual("شريحة محلية أو eSIM عادةً أوثق للتنقل؛ تحقق من التغطية في المناطق الصحراوية.", "A local SIM or eSIM is usually more reliable for navigation; check coverage in desert areas."),
+    speedRating: 3
+  },
+  fineAlerts: [
+    {
+      rule: bilingual("لا تتسلق الآثار ولا تلمس أو تنقش الأحجار أو القطع الأثرية.", "Do not climb monuments or touch or mark stones and artifacts."),
+      penalty: bilingual("قد يُطلب منك مغادرة الموقع أو تُطبق لوائح حماية الآثار؛ لا توجد قيمة موحدة مؤكدة هنا.", "Removal or heritage-protection penalties may apply; no uniform fine amount is verified here.")
+    },
+    {
+      rule: bilingual("التزم بالمسارات وتعليمات التصوير والطائرات المسيّرة المعلنة في الموقع.", "Follow marked routes and posted photography and drone rules."),
+      penalty: bilingual("العواقب تعتمد على تعليمات الموقع والقوانين السارية؛ تحقق من اللوحات الرسمية.", "Consequences depend on site rules and current law; check official notices.")
+    }
+  ],
+  localPhrases: egyptLocalPhrases
+};
+function getCurrentUtcOffset(timeZone) {
+  const offsetText = new Intl.DateTimeFormat("en", { timeZone, timeZoneName: "longOffset" })
+    .formatToParts(new Date()).find(part => part.type === "timeZoneName")?.value || "GMT+00:00";
+  const match = offsetText.match(/GMT([+-])(\d{2}):(\d{2})/);
+  if (!match) return 0;
+  const offset = Number(match[2]) + Number(match[3]) / 60;
+  return match[1] === "-" ? -offset : offset;
+}
+const egyptClimateNote = bilingual(
+  "المتوسطات الشهرية تقديرية للمقارنة المناخية وليست توقعاً؛ الطقس الفعلي يتغير يومياً.",
+  "Monthly normals are approximate climate comparisons, not forecasts; actual weather changes daily."
+);
+const egyptFineSiteOverrides = {
+  pyramids: bilingual("لا تتسلق الهرم ولا تتجاوز الحواجز المخصصة لحماية الآثار.", "Do not climb the pyramid or cross conservation barriers."),
+  khan: bilingual("لا تدخل المناطق المغلقة ولا تصوّر الأشخاص دون موافقتهم.", "Do not enter closed areas or photograph people without consent."),
+  karnak: bilingual("لا تلمس أو تتسلق أو تنقش جدران وأعمدة المعبد.", "Do not touch, climb, or mark temple walls and columns."),
+  valley: bilingual("لا تلمس الرسوم الجنائزية، ولا تستخدم الفلاش حيث يُمنع.", "Do not touch tomb paintings or use flash where prohibited."),
+  philae: bilingual("اتبع تعليمات القوارب والوصول إلى الجزيرة والمعبد.", "Follow boat, island, and monument-access instructions."),
+  qaitbay: bilingual("التزم بمسارات الزيارة وإشارات السلامة الساحلية.", "Stay within visitor routes and follow coastal safety signs."),
+  gem: bilingual("لا تلمس المعروضات واتبع قيود التصوير داخل القاعات.", "Do not touch displays; follow gallery photography restrictions."),
+  museum: bilingual("لا تلمس القطع الأثرية واتبع قيود التصوير داخل القاعات.", "Do not touch exhibits; follow gallery photography restrictions.")
+};
+const egyptVerifiedFeatures = Object.fromEntries(Object.entries(egyptSiteDetails).map(([id, site]) => {
+  const row = allExperienceRows.find(item => item[0] === id);
+  const city = row?.[4] || "Cairo";
+  const timeZone = egyptSiteTimeZones[city] || "Africa/Cairo";
+  const timeline = egyptTimeline[id].map(([eraAr, eraEn, year, eventAr, eventEn]) => ({
+    era: bilingual(eraAr, eraEn),
+    year,
+    event: bilingual(eventAr, eventEn)
+  }));
+  const climate = egyptClimateByCity[city] || egyptClimateByCity.Cairo;
+  return [id, {
+    personalityTags: site.personalityTags,
+    companionAdvice: {
+      solo: bilingual(`خطط لزيارتك على مهل في ${row[5]}، واحتفظ بعنوان العودة ومياه الشرب.`, `Explore ${row[6]} at your own pace; keep your return details and drinking water handy.`),
+      friends: bilingual(`اتفقوا على نقطة لقاء ووقت عودة قبل استكشاف ${row[5]} معاً.`, `Choose a meeting point and return time before exploring ${row[6]} together.`),
+      family: bilingual(`خططوا لفترات راحة وظل ومياه، وتحققوا من ملاءمة المسارات للأطفال قبل الدخول.`, `Plan shade, water, and rest breaks; check whether routes suit children before entering.`)
+    },
+    evolutionTimeline: timeline,
+    cultureShock: {
+      ...egyptVisitorGuidance.cultureShock,
+      biggestSurprise: site.biggestSurprise
+    },
+    localBenchmark: site.benchmark,
+    souvenirGuide: {
+      item: bilingual(site.souvenir[0], site.souvenir[1]),
+      howToSpotReal: bilingual(
+        "اسأل عن بلد الصنع واسم الحرفي أو التعاونية، واطلب فاتورة؛ لا تعتبر عبارة «أثري أصلي» دليلاً على الأصالة.",
+        "Ask where it was made and who made it, request a receipt, and do not treat an 'authentic ancient' claim as proof."
+      ),
+      fairPriceUsd: bilingual(
+        `$${site.souvenir[2]} (سعر استرشادي؛ قارن الأسعار محلياً)`,
+        `$${site.souvenir[2]} (indicative; compare locally)`
+      )
+    },
+    quickStories: timeline.map(stage => ({
+      text: stage.event,
+      highlight: stage.era
+    })),
+    tippingAndFees: egyptVisitorGuidance.tippingAndFees,
+    connectivity: {
+      ...egyptVisitorGuidance.connectivity,
+      speedRating: ["valley", "karnak", "philae"].includes(id) ? 2 : 3
+    },
+    fineAlerts: egyptVisitorGuidance.fineAlerts.map(alert => ({
+      ...alert,
+      rule: id === "pyramids" && alert === egyptVisitorGuidance.fineAlerts[0]
+        ? egyptFineSiteOverrides[id]
+        : alert.rule
+    })),
+    fineSiteNote: egyptFineSiteOverrides[id],
+    timeZone,
+    utcOffset: getCurrentUtcOffset(timeZone),
+    monthlyAvgTemps: [...climate],
+    monthlyAvgTempsNote: egyptClimateNote,
+    localPhrases: egyptVisitorGuidance.localPhrases
+  }];
+}));
 window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperienceProfiles = experienceProfiles;
 window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperiences = Object.fromEntries(allExperienceRows.map(row => {
   const [id, , category, cityAr, cityEn, nameAr, nameEn] = row;
@@ -630,6 +988,7 @@ window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperiences = Object.fromEntries(allE
   const city = { ar: cityAr, en: cityEn };
   const name = { ar: names.ar || nameAr, en: names.en || nameEn };
   return [id, {
+    ...createHomepageLandmarkFields(id, row[1] || "egypt", row[2], cityEn, name.en),
     dimensions: experienceDimensions[id] || { heightMeters: defaultDimensions[category] || 20, estimated: true },
     city,
     countryId: row[1],
@@ -650,6 +1009,8 @@ window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperiences = Object.fromEntries(allE
       title: { ar: `موسيقى وأجواء ${city.ar}`, en: `${city.en} travel music` },
       artist: { ar: "موسيقى محلية تقليدية", en: "Local traditional music" },
       mood: { ar: `أجواء موسيقية مستوحاة من ${city.ar}.`, en: `A musical mood inspired by ${city.en}.` }
-    }
+    },
+    ...(egyptVerifiedFeatures[id] || {})
   }];
 }));
+window.WORLD_GUIDE_ADDITIONAL_DATA.createHomepageLandmarkFields = createHomepageLandmarkFields;

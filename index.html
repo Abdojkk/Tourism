@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b3029" />
-  <title>دليلك إلى العالم — معالم وثقافات</title>
+  <title>World Guide — Landmarks & Cultures</title>
   <script>
     try {
       const savedTheme = localStorage.getItem("siteTheme");
@@ -19,20 +19,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="home-compact-view">
   <div class="top-strip">
     <div class="shell strip-inner">
       <span class="strip-title" data-i18n="brandTitle">دليلك إلى العالم</span>
-      <div class="language-switcher" aria-label="اختر اللغة" data-i18n-aria-label="chooseLanguage">
-        <span class="language-label" data-i18n="languageLabel">لغة :</span>
-        <button type="button" data-lang="ar" class="active">العربية</button>
-        <button type="button" data-lang="en">English</button>
-        <button type="button" data-lang="es">Español</button>
-        <button type="button" data-lang="ru">Русский</button>
-        <button type="button" data-lang="zh">中文</button>
-        <button type="button" data-lang="fr">Français</button>
-        <button type="button" data-lang="ja">日本語</button>
-        <button type="button" data-lang="ko">한국어</button>
+      <div class="language-switcher" aria-label="Choose language" data-i18n-aria-label="chooseLanguage">
+        <label class="language-label" for="languageSearch" data-i18n="languageLabel">Language:</label>
+        <div class="language-picker">
+          <input id="languageSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="languageOptions" placeholder="Search languages..." data-i18n-placeholder="languageSearchPlaceholder"
+            autocomplete="off">
+          <div class="language-options" id="languageOptions" role="listbox" hidden></div>
+        </div>
       </div>
     </div>
   </div>
@@ -64,14 +62,57 @@
       <p class="eyebrow" data-i18n="eyebrow">دليلك لاكتشاف العالم</p>
       <h1 data-i18n="heroTitle">اكتشف العالم<br>حكايات حضاراته</h1>
       <p class="hero-subtitle" data-i18n="heroSubtitle">من أهرامات مصر إلى سور الصين العظيم، اكتشف أشهر المعالم التي صنعت تاريخ العالم.</p>
-      <a class="explore-button" href="#landmarks">
-        <span data-i18n="explore">استكشف المعالم</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
-      </a>
+      <div class="hero-actions">
+        <a class="explore-button" href="#landmarks">
+          <span data-i18n="explore">استكشف المعالم</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
+        </a>
+        <button class="personality-quiz-trigger" id="personalityQuizOpen" type="button" data-i18n="quizOpen">اكتشف وجهتك المثالية</button>
+      </div>
     </div>
   </header>
 
-  <section class="mood-recommender shell" aria-labelledby="moodTitle">
+  <section class="live-ribbon shell" id="liveRibbon" aria-label="Live travel information" data-i18n-aria-label="liveRibbonTitle">
+    <div class="live-ribbon-heading">
+      <div>
+        <p class="section-kicker" data-i18n="liveRibbonKicker">مؤشرات مستكشف العالم</p>
+        <h2 data-i18n="liveRibbonTitle">العالم في لمحة</h2>
+      </div>
+      <div class="live-stat-grid">
+        <article class="live-stat"><strong id="liveLandmarkCount">0</strong><span data-i18n="statLandmarks">معلم</span></article>
+        <article class="live-stat"><strong id="liveCountryCount">0</strong><span data-i18n="statCountries">دولة</span></article>
+        <article class="live-stat"><strong id="liveContinentCount">0</strong><span data-i18n="statContinents">قارة</span></article>
+        <article class="live-stat live-stat-longest"><strong id="liveTallestName">—</strong><span data-i18n="statTallest">أطول معلم</span></article>
+      </div>
+    </div>
+    <article class="daily-wonder" id="dailyWonder">
+      <div><p data-i18n="dailyWonderLabel">معلومة اليوم</p><h3 id="dailyWonderTitle"></h3><p id="dailyWonderFact"></p></div>
+      <button class="feature-primary" id="dailyWonderOpen" type="button" data-i18n="exploreLandmark">استكشف المعلم</button>
+    </article>
+    <div class="world-time-panel">
+      <h3 data-i18n="worldTimeTitle">الوقت الآن حول العالم</h3>
+      <label class="world-time-search">
+        <span class="sr-only" data-i18n="searchTimeZonesLabel">ابحث عن مدينة أو منطقة زمنية</span>
+        <input id="worldTimeSearch" type="search" autocomplete="off" data-i18n-placeholder="searchTimeZones" data-i18n-aria-label="searchTimeZonesLabel" placeholder="ابحث عن مدينة أو منطقة زمنية...">
+      </label>
+      <div id="worldTimeSearchResults" class="world-time-search-results" role="listbox" aria-label="Time zone search results" data-i18n-aria-label="timeZoneResults" hidden></div>
+      <p id="worldTimeSearchStatus" class="world-time-search-status" role="status" aria-live="polite"></p>
+      <div class="world-time-list" id="worldTimeList" aria-live="off"></div>
+    </div>
+    <div class="global-greeting">
+      <span data-i18n="globalGreetingTitle">تحية من العالم</span>
+      <strong id="globalGreetingPhrase"></strong>
+      <small id="globalGreetingMeaning"></small>
+      <button id="copyGlobalGreeting" type="button" data-i18n="copyGreeting">انسخ التحية</button>
+      <span id="globalGreetingStatus" class="sr-only" role="status" aria-live="polite"></span>
+    </div>
+    <div class="seasonal-ticker" aria-label="Seasonal travel notes" data-i18n-aria-label="seasonalTickerLabel">
+      <span data-i18n="seasonalTickerLabel">ملاحظات موسمية</span>
+      <button id="seasonalTickerButton" type="button"></button>
+    </div>
+  </section>
+
+  <section class="mood-recommender shell" id="moodRecommenderSection" aria-labelledby="moodTitle">
     <div class="mood-heading">
       <p class="section-kicker" data-i18n="moodKicker">اختيار ذكي لرحلتك</p>
       <h2 id="moodTitle" data-i18n="moodTitle">سافر حسب مزاجك</h2>
@@ -94,14 +135,166 @@
     <div class="mood-results" id="moodResults" aria-live="polite"></div>
   </section>
 
-  <main class="shell main-layout" id="landmarks">
+  <section class="travel-tools-hub shell" id="travelToolsHub" aria-labelledby="travelToolsTitle">
+    <div class="travel-tools-heading">
+      <div><p class="section-kicker" data-i18n="travelToolsKicker">مركز تجهيز الرحلة</p><h2 id="travelToolsTitle" data-i18n="travelToolsTitle">أدوات السفر التفاعلية</h2></div>
+      <p data-i18n="travelToolsIntro">قارن الوجهات، خطط ميزانيتك، واستعد لرحلتك في مكان واحد.</p>
+    </div>
+    <div class="travel-tools-launcher" id="travelToolsLauncher">
+      <h3 data-i18n="toolLauncherTitle">افتح أداة</h3>
+      <div class="travel-tools-buttons" role="group" aria-label="Travel tools" data-i18n-aria-label="travelToolsTitle">
+        <button type="button" data-feature-view="overview" data-i18n="liveRibbonTitle">العالم في لمحة</button>
+        <button type="button" data-feature-view="mood" data-i18n="moodTitle">سافر حسب مزاجك</button>
+        <button type="button" data-feature-view="discovery" data-i18n="discoveryTitle">فلاتر الرحلة السريعة</button>
+        <button type="button" data-feature-view="guide" data-i18n="guideTitle">قبل أن تذهب</button>
+        <button type="button" data-feature-view="weather" data-i18n="toolWeather">الطقس</button>
+        <button type="button" data-feature-view="compare" data-i18n="toolCompare">مقارنة المعالم</button>
+        <button type="button" data-feature-view="costs" data-i18n="toolCosts">تكاليف المدن</button>
+        <button type="button" data-feature-view="packing" data-i18n="toolPacking">قائمة الشنطة</button>
+        <button type="button" data-feature-view="game" data-i18n="toolGame">تحدي المعالم</button>
+      </div>
+    </div>
+    <div class="standalone-feature-view" id="standaloneFeatureView" hidden>
+      <button type="button" id="backFromFeature" class="secondary-tool-button" data-i18n="backToLandmarks">العودة إلى المعالم</button>
+      <h3 id="standaloneFeatureTitle"></h3>
+      <div id="standaloneFeatureContent"></div>
+    </div>
+    <div id="toolPanelStorage" hidden>
+    <section class="travel-tool-panel" id="toolPanelWeather" data-tool-panel="weather" aria-labelledby="weatherToolHeading" hidden>
+      <div class="tool-panel-heading"><h3 id="weatherToolHeading" data-i18n="weatherToolTitle">طقس الوجهة مقابل القاهرة</h3><p data-i18n="weatherToolNote">بيانات الطقس الحالية تعتمد على خدمة الطقس وقد لا تتوفر دون اتصال.</p></div>
+      <div class="tool-form-row">
+        <div class="tool-select-control">
+          <label for="weatherDestination" data-i18n="chooseDestination">اختر معلماً</label>
+          <input id="weatherDestinationSearch" class="tool-select-search" type="search" data-select-search="weatherDestination" data-i18n-placeholder="searchToolLandmarks" data-i18n-aria-label="searchToolLandmarks" placeholder="ابحث عن معلم..." aria-label="Search landmarks">
+          <span class="sr-only tool-search-status" data-search-status-for="weatherDestination" role="status" aria-live="polite"></span>
+          <select id="weatherDestination"></select>
+          <button type="button" class="tool-open-landmark" data-open-selected="weatherDestination" hidden data-i18n="openSelectedLandmark">عرض تفاصيل المعلم</button>
+        </div>
+        <button type="button" class="feature-primary" id="compareWeatherButton" data-i18n="compareWeather">قارن الطقس</button>
+      </div>
+      <div id="globalWeatherResult" class="tool-result" aria-live="polite"></div>
+    </section>
+    <section class="travel-tool-panel" id="toolPanelCompare" data-tool-panel="compare" aria-labelledby="compareToolHeading" hidden>
+      <div class="tool-panel-heading"><h3 id="compareToolHeading" data-i18n="comparatorTitle">مقارنة معلمين جنباً إلى جنب</h3><p data-i18n="comparisonEstimateNote">الميزانية ومدة الطيران تقديريتان للتخطيط الأولي.</p></div>
+      <div class="tool-form-row two-selects">
+        <div class="tool-select-control">
+          <label for="compareLandmarkOne" data-i18n="landmarkOne">المعلم الأول</label>
+          <input id="compareLandmarkOneSearch" class="tool-select-search" type="search" data-select-search="compareLandmarkOne" data-i18n-placeholder="searchToolLandmarks" data-i18n-aria-label="searchToolLandmarks" placeholder="ابحث عن معلم..." aria-label="Search landmarks">
+          <span class="sr-only tool-search-status" data-search-status-for="compareLandmarkOne" role="status" aria-live="polite"></span>
+          <select id="compareLandmarkOne"></select>
+          <button type="button" class="tool-open-landmark" data-open-selected="compareLandmarkOne" hidden data-i18n="openSelectedLandmark">عرض تفاصيل المعلم الأول</button>
+        </div>
+        <div class="tool-select-control">
+          <label for="compareLandmarkTwo" data-i18n="landmarkTwo">المعلم الثاني</label>
+          <input id="compareLandmarkTwoSearch" class="tool-select-search" type="search" data-select-search="compareLandmarkTwo" data-i18n-placeholder="searchToolLandmarks" data-i18n-aria-label="searchToolLandmarks" placeholder="ابحث عن معلم..." aria-label="Search landmarks">
+          <span class="sr-only tool-search-status" data-search-status-for="compareLandmarkTwo" role="status" aria-live="polite"></span>
+          <select id="compareLandmarkTwo"></select>
+          <button type="button" class="tool-open-landmark" data-open-selected="compareLandmarkTwo" hidden data-i18n="openSelectedLandmark">عرض تفاصيل المعلم الثاني</button>
+        </div>
+      </div>
+      <div class="comparison-table-wrap"><table class="comparison-table"><thead><tr><th data-i18n="compareMetric">المعيار</th><th id="compareHeaderOne"></th><th id="compareHeaderTwo"></th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
+    </section>
+    <section class="travel-tool-panel" id="toolPanelCosts" data-tool-panel="costs" aria-labelledby="costToolHeading" hidden>
+      <div class="tool-panel-heading"><h3 id="costToolHeading" data-i18n="cityCostsTitle">مؤشر تكلفة المدينة</h3><p data-i18n="cityCostsNote">مقارنة تقريبية للوجبة والتنقل والتذكرة بالدولار الأمريكي.</p></div>
+      <div class="tool-form-row two-selects">
+        <div class="tool-select-control">
+          <label for="costLandmarkOne" data-i18n="landmarkOne">المدينة الأولى</label>
+          <input id="costLandmarkOneSearch" class="tool-select-search" type="search" data-select-search="costLandmarkOne" data-i18n-placeholder="searchToolLandmarks" data-i18n-aria-label="searchToolLandmarks" placeholder="ابحث عن معلم..." aria-label="Search landmarks">
+          <span class="sr-only tool-search-status" data-search-status-for="costLandmarkOne" role="status" aria-live="polite"></span>
+          <select id="costLandmarkOne"></select>
+          <button type="button" class="tool-open-landmark" data-open-selected="costLandmarkOne" hidden data-i18n="openSelectedLandmark">عرض تفاصيل المعلم الأول</button>
+        </div>
+        <div class="tool-select-control">
+          <label for="costLandmarkTwo" data-i18n="landmarkTwo">المدينة الثانية</label>
+          <input id="costLandmarkTwoSearch" class="tool-select-search" type="search" data-select-search="costLandmarkTwo" data-i18n-placeholder="searchToolLandmarks" data-i18n-aria-label="searchToolLandmarks" placeholder="ابحث عن معلم..." aria-label="Search landmarks">
+          <span class="sr-only tool-search-status" data-search-status-for="costLandmarkTwo" role="status" aria-live="polite"></span>
+          <select id="costLandmarkTwo"></select>
+          <button type="button" class="tool-open-landmark" data-open-selected="costLandmarkTwo" hidden data-i18n="openSelectedLandmark">عرض تفاصيل المعلم الثاني</button>
+        </div>
+      </div>
+      <div id="cityCostResult" class="tool-result" aria-live="polite"></div>
+    </section>
+    <section class="travel-tool-panel" id="toolPanelPacking" data-tool-panel="packing" aria-labelledby="packingToolHeading" hidden>
+      <div class="tool-panel-heading"><h3 id="packingToolHeading" data-i18n="packingTitle">قائمة تجهيز ذكية</h3><p data-i18n="packingNote">اختياراتك تُحفظ محلياً على هذا الجهاز.</p></div>
+      <div class="tool-form-row packing-controls">
+        <div class="tool-select-control">
+          <label for="packingDestination" data-i18n="chooseDestination">الوجهة</label>
+          <input id="packingDestinationSearch" class="tool-select-search" type="search" data-select-search="packingDestination" data-i18n-placeholder="searchToolLandmarks" data-i18n-aria-label="searchToolLandmarks" placeholder="ابحث عن معلم..." aria-label="Search landmarks">
+          <span class="sr-only tool-search-status" data-search-status-for="packingDestination" role="status" aria-live="polite"></span>
+          <select id="packingDestination"></select>
+          <button type="button" class="tool-open-landmark" data-open-selected="packingDestination" hidden data-i18n="openSelectedLandmark">عرض تفاصيل المعلم</button>
+        </div>
+        <label><span data-i18n="packingDays">عدد الأيام</span><input id="packingDays" type="number" min="1" max="60" value="3"></label>
+        <button type="button" class="feature-primary" id="generatePackingList" data-i18n="generatePacking">أنشئ قائمتي</button>
+      </div>
+      <form class="packing-list" id="packingList"></form>
+      <form class="packing-add-form" id="packingAddForm"><label for="packingCustomItem" data-i18n="addPackingItem">أضف غرضاً خاصاً</label><input id="packingCustomItem" type="text" maxlength="80" data-i18n-placeholder="packingItemPlaceholder"><button type="submit" class="secondary-tool-button" data-i18n="addItem">إضافة</button></form>
+    </section>
+    <section class="travel-tool-panel" id="toolPanelGame" data-tool-panel="game" aria-labelledby="gameToolHeading" hidden>
+      <div class="tool-panel-heading"><h3 id="gameToolHeading" data-i18n="guessGameTitle">خمن المعلم من الصورة</h3><p><span data-i18n="gameScore">نقاطك</span>: <strong id="guessGameScore">0</strong></p></div>
+      <div class="guess-game" id="guessGame">
+        <div class="guess-image-wrap"><img id="guessLandmarkImage" alt="" src=""><span id="guessHint"></span><span class="guess-photo-status" id="guessPhotoStatus" role="status" aria-live="polite"></span></div>
+        <div class="guess-options" id="guessOptions"></div>
+        <p id="guessGameStatus" role="status" aria-live="polite"></p>
+        <button type="button" class="feature-primary" id="nextGuess" data-i18n="nextQuestion">السؤال التالي</button>
+      </div>
+    </section>
+    </div>
+  </section>
+
+  <main class="shell main-layout">
     <section class="landmarks-section">
-      <div class="section-heading">
+      <section class="discovery-tools" id="discoveryTools" aria-labelledby="discoveryTitle">
+        <div class="discovery-heading">
+          <div><p class="section-kicker" data-i18n="discoveryKicker">استكشف بذكاء</p><h3 id="discoveryTitle" data-i18n="discoveryTitle">فلاتر الرحلة السريعة</h3></div>
+          <button type="button" class="reset-discovery" id="resetDiscovery" data-i18n="resetFilters">إعادة ضبط كل الفلاتر</button>
+        </div>
+        <div class="filter-row">
+          <strong data-i18n="colorFilterTitle">استكشف حسب الألوان</strong>
+          <div class="color-filter-list" id="colorFilterList" role="group" aria-label="Color palette filter" data-i18n-aria-label="colorFilterTitle"></div>
+        </div>
+        <div class="filter-row">
+          <strong data-i18n="continentFilterTitle">القارات</strong>
+          <div class="chip-filter-list" id="continentFilterList" role="group" aria-label="Continent filter" data-i18n-aria-label="continentFilterTitle"></div>
+        </div>
+        <div class="filter-row">
+          <strong data-i18n="climateFilterTitle">المناخ والطابع</strong>
+          <div class="chip-filter-list" id="climateFilterList" role="group" aria-label="Climate filter" data-i18n-aria-label="climateFilterTitle"></div>
+        </div>
+        <div class="filter-row month-filter-row">
+          <strong data-i18n="monthFilterTitle">أفضل شهر للزيارة</strong>
+          <div class="month-filter-list" id="monthFilterList" role="group" aria-label="Best month to visit" data-i18n-aria-label="monthFilterTitle"></div>
+        </div>
+        <div class="filter-row quick-filter-controls">
+          <label><span data-i18n="budgetMaxLabel">الميزانية اليومية القصوى</span>
+            <select id="budgetMax"><option value="0" data-i18n="anyBudget">أي ميزانية</option><option value="50">$50</option><option value="100">$100</option><option value="200">$200</option></select>
+          </label>
+          <label><span data-i18n="durationLabel">مدة الرحلة</span>
+            <select id="availableDays"><option value="0" data-i18n="anyDuration">أي مدة</option><option value="3" data-i18n="daysThree">3 أيام</option><option value="7" data-i18n="daysWeek">أسبوع</option><option value="14" data-i18n="daysTwoWeeks">أسبوعان</option></select>
+          </label>
+          <label class="crowd-toggle"><input id="quietPlacesOnly" type="checkbox"><span data-i18n="quietPlaces">أماكن هادئة بعيدة عن الزحام</span></label>
+          <label><span data-i18n="flightDurationLabel">مدة الطيران التقديرية</span>
+            <select id="flightDuration"><option value="0" data-i18n="anyFlight">كل المدد</option><option value="4" data-i18n="flightUnderFour">أقل من 4 ساعات</option><option value="8" data-i18n="flightFourToEight">4–8 ساعات</option><option value="9" data-i18n="flightOverEight">أكثر من 8 ساعات</option></select>
+          </label>
+          <button type="button" id="useMyLocation" class="secondary-tool-button" data-i18n="useMyLocation">استخدم موقعي</button>
+          <button type="button" id="sortNearest" class="secondary-tool-button" aria-pressed="false" data-i18n="sortNearest">رتب من الأقرب</button>
+          <span id="locationStatus" class="location-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="filter-disclaimer" data-i18n="budgetEstimateNote">الميزانية والازدحام والموسم تقديرات إرشادية؛ تحقق من المعلومات المحلية قبل السفر.</p>
+      </section>
+
+      <section class="spotlight-section" id="spotlightSection" aria-labelledby="spotlightTitle">
+        <div class="spotlight-heading"><h3 id="spotlightTitle" data-i18n="spotlightTitle">ترشيحات اليوم</h3><button type="button" class="spin-globe-button" id="spinGlobe"><span aria-hidden="true">🌍 🎲</span><span data-i18n="spinGlobe">لف الكرة الأرضية</span></button></div>
+        <div class="spotlight-grid" id="spotlightGrid"></div>
+        <article class="random-landmark-card" id="randomLandmarkCard" hidden></article>
+      </section>
+
+      <div class="section-heading" id="landmarks">
         <div>
           <p class="section-kicker" data-i18n="mustSee">وجهات يجب رؤيتها</p>
           <h2 data-i18n="discover">اكتشف معالم العالم</h2>
         </div>
-        <div class="result-count">        <strong id="resultCount">109</strong> <span data-i18n="places">معالم</span></div>
+        <div class="result-count"><strong id="resultCount">1250</strong> <span data-i18n="places">معالم</span></div>
       </div>
 
       <div class="destination-controls">
@@ -265,7 +458,7 @@
       <p class="no-results" id="noResults" hidden data-i18n="noResults">لا توجد معالم مطابقة لبحثك.</p>
     </section>
 
-    <aside class="guide-panel">
+    <aside class="guide-panel" id="guidePanel">
       <div class="guide-header">
         <div class="guide-icon">
           <svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v6M12 7h.01"/></svg>
@@ -394,6 +587,7 @@
           <h3 id="weatherTitle" data-i18n="weatherTitle">ماذا أرتدي الآن؟</h3>
           <p id="weatherStatus" aria-live="polite" data-i18n="weatherLoading">جارٍ جلب توقعات الطقس...</p>
           <p id="weatherAdvice"></p>
+          <p id="monthlyWeatherCompare" class="monthly-weather-compare"></p>
         </section>
         <section class="experience-section vibe-card" id="vibeSection" aria-labelledby="vibeTitle">
           <p class="section-kicker" data-i18n="vibeKicker">الموسيقى المناسبة للوجهة</p>
@@ -407,8 +601,116 @@
             <a class="experience-button" id="vibeSpotify" href="#" target="_blank" rel="noopener noreferrer" data-i18n="searchSpotify">ابحث في Spotify</a>
           </div>
         </section>
+        <button class="experience-button story-launch" id="storyLaunchButton" type="button" data-i18n="storyLaunch" hidden>قصة المكان في 30 ثانية</button>
+        <details class="travel-insights" id="travelInsights" hidden>
+          <summary data-i18n="travelInsightsTitle">دليل تفاعلي إضافي</summary>
+          <div class="travel-insights-content">
+            <details class="travel-insight">
+              <summary data-i18n="companionTitle">وضع الرفقة</summary>
+              <div class="companion-modes" role="group" aria-label="Travel companion mode" data-i18n-aria-label="companionGroupLabel">
+                <button type="button" data-companion-mode="solo" data-i18n="companionSolo">فردي</button>
+                <button type="button" data-companion-mode="friends" data-i18n="companionFriends">أصدقاء</button>
+                <button type="button" data-companion-mode="family" data-i18n="companionFamily">عائلة</button>
+              </div>
+              <p id="companionAdvice" aria-live="polite"></p>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="timelineTitle">الخط الزمني عبر العصور</summary>
+              <ol class="evolution-timeline" id="evolutionTimeline"></ol>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="cultureShockTitle">مؤشر الصدمة الثقافية</summary>
+              <div class="travel-facts"><p id="cultureDailySchedule"></p><p id="cultureSocialStyle"></p><p id="cultureBiggestSurprise"></p></div>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="benchmarkTitle">المقارنة ببلدك</summary>
+              <p id="localBenchmark"></p>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="souvenirTitle">الهدايا الأصلية</summary>
+              <p id="souvenirItem"></p><p id="souvenirAuthenticity"></p><p id="souvenirPrice"></p>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="tippingTitle">البقشيش والرسوم</summary>
+              <p id="tippingRule"></p><p id="hiddenTaxNote"></p>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="connectivityTitle">الإنترنت والاتصال</summary>
+              <p id="wifiAvailability"></p><p id="connectivityOption"></p><p id="connectivityRating"></p>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="fineAlertsTitle">تنبيهات قواعد الموقع</summary>
+              <ul class="fine-alert-list" id="fineAlerts"></ul>
+              <p id="fineSiteNote" class="fine-site-note"></p>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="timezoneTitle">الوقت المحلي وفارق التوقيت</summary>
+              <p id="localTimeNow" aria-live="polite"></p><p id="jetLagAdvice"></p>
+            </details>
+            <details class="travel-insight">
+              <summary data-i18n="localPhrasesTitle">عبارات محلية مفيدة</summary>
+              <div class="local-phrases-list" id="localPhrases"></div>
+              <p id="copyPhraseStatus" class="sr-only" aria-live="polite"></p>
+            </details>
+          </div>
+        </details>
       </div>
     </article>
+  </div>
+
+  <div class="feature-overlay" id="personalityQuizOverlay" aria-hidden="true">
+    <div class="feature-overlay-backdrop" data-close-overlay="personalityQuizOverlay"></div>
+    <section class="feature-panel personality-quiz-panel" role="dialog" aria-modal="true" aria-labelledby="personalityQuizTitle">
+      <button class="feature-close" type="button" data-close-overlay="personalityQuizOverlay" aria-label="Close" data-i18n-aria-label="closeAria">×</button>
+      <p class="feature-kicker" data-i18n="quizKicker">اختبار شخصية السفر</p>
+      <h2 id="personalityQuizTitle" data-i18n="quizTitle">أي وجهة تشبه شخصيتك؟</h2>
+      <form id="personalityQuizForm">
+        <fieldset class="quiz-question" data-question="schedule">
+          <legend data-i18n="quizQ1">متى تحب بدء يومك في السفر؟</legend>
+          <button type="button" data-quiz-tag="early-start" data-i18n="quizMorning">مع شروق الشمس</button>
+          <button type="button" data-quiz-tag="nightlife" data-i18n="quizNight">أحب السهر</button>
+        </fieldset>
+        <fieldset class="quiz-question" data-question="planning">
+          <legend data-i18n="quizQ2">كيف تخطط لرحلتك؟</legend>
+          <button type="button" data-quiz-tag="planned" data-i18n="quizPlanned">خطة دقيقة</button>
+          <button type="button" data-quiz-tag="spontaneous" data-i18n="quizSpontaneous">أترك مساحة للعفوية</button>
+        </fieldset>
+        <fieldset class="quiz-question" data-question="pace">
+          <legend data-i18n="quizQ3">أي أجواء تفضّل؟</legend>
+          <button type="button" data-quiz-tag="calm" data-i18n="quizCalm">هدوء واسترخاء</button>
+          <button type="button" data-quiz-tag="vibrant" data-i18n="quizVibrant">حيوية وحركة</button>
+        </fieldset>
+        <fieldset class="quiz-question" data-question="interest">
+          <legend data-i18n="quizQ4">ما النشاط الأقرب لك؟</legend>
+          <button type="button" data-quiz-tag="history" data-i18n="quizHistory">التاريخ والآثار</button>
+          <button type="button" data-quiz-tag="food" data-i18n="quizFood">الطعام والأسواق</button>
+          <button type="button" data-quiz-tag="nature" data-i18n="quizNature">الطبيعة</button>
+          <button type="button" data-quiz-tag="sea" data-i18n="quizSea">البحر والساحل</button>
+        </fieldset>
+        <p id="quizStatus" class="feature-status" role="status" aria-live="polite"></p>
+        <button class="feature-primary" type="submit" data-i18n="quizSubmit">اعثر على وجهتي</button>
+      </form>
+      <section class="quiz-result" id="quizResult" hidden aria-live="polite">
+        <h3 id="quizMatchTitle"></h3>
+        <strong id="quizMatchPercent"></strong>
+        <p id="quizMatchReason"></p>
+        <button class="feature-primary" id="quizMatchOpen" type="button" data-i18n="quizOpenLandmark">افتح تفاصيل المعلم</button>
+      </section>
+    </section>
+  </div>
+
+  <div class="story-viewer" id="storyViewer" hidden aria-hidden="true">
+    <section class="story-viewer-panel" role="dialog" aria-modal="true" aria-labelledby="storyViewerTitle">
+      <div class="story-progress" id="storyProgress" aria-hidden="true"></div>
+      <button class="story-viewer-close" id="storyViewerClose" type="button" aria-label="Close" data-i18n-aria-label="closeAria">×</button>
+      <p id="storyViewerTitle"></p>
+      <strong id="storyHighlight"></strong>
+      <p id="storyText"></p>
+      <div class="story-navigation">
+        <button id="storyPrevious" type="button" data-i18n="storyPrevious">السابق</button>
+        <button id="storyNext" type="button" data-i18n="storyNext">التالي</button>
+      </div>
+    </section>
   </div>
 
   <div class="feature-overlay" id="accountOverlay" aria-hidden="true">
@@ -494,6 +796,7 @@
   <script src="world-landmarks-expansion.js"></script>
   <script src="world-landmarks-500.js"></script>
   <script src="world-landmarks-900.js"></script>
+  <script src="world-landmarks-1250.js"></script>
   <script src="scale-reference-data.js"></script>
   <script src="app-config.js"></script>
   <script src="script.js"></script>

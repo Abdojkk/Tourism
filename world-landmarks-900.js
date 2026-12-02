@@ -571,6 +571,7 @@ window.WORLD_GUIDE_ADDITIONAL_DATA = window.WORLD_GUIDE_ADDITIONAL_DATA || {};
                     `A musical mood inspired by ${cityText[language]}`
     }]));
     data.landmarkExperiences[id] = {
+      ...data.createHomepageLandmarkFields(id, country, category, cityEn, nameEn),
       dimensions,
       city,
       countryId: country,

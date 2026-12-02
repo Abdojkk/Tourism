@@ -104,6 +104,17 @@ const mapLabels = {
   ko: "위치"
 };
 
+const learnMoreLabels = {
+  ar: "اعرف أكتر",
+  en: "Learn more",
+  es: "Saber más",
+  ru: "Подробнее",
+  zh: "了解更多",
+  fr: "En savoir plus",
+  ja: "詳しく見る",
+  ko: "자세히 보기"
+};
+
 const worldLandmarks = [
   {
     id: "colosseum", country: "italy", name: { ar: "الكولوسيوم", en: "Colosseum" }, city: { ar: "روما", en: "Rome" },
@@ -514,7 +525,10 @@ const additionalLandmarks = (window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarks || []
       history[lang] = additionalLandmarkCopy.history[lang](localizedName, localizedCountry);
     });
     ticketPrices[id] = { amount, currency };
-    return { id, country: countryId, name, city, category, description, history, images: [] };
+    return {
+      id, country: countryId, name, city, category, description, history, images: [],
+      worldHeritage: Boolean(window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarkFeatures?.[id]?.worldHeritage)
+    };
   }
 );
 worldLandmarks.push(...additionalLandmarks);
@@ -605,6 +619,16 @@ function renderWorldLandmarks() {
     locationName.textContent = localizedWorldText(landmark.city, landmark, "city");
     location.appendChild(locationName);
     imageWrap.appendChild(location);
+    if (landmark.worldHeritage) {
+      const heritageBadge = document.createElement("span");
+      heritageBadge.className = "world-heritage-badge";
+      heritageBadge.textContent = "UNESCO";
+      heritageBadge.setAttribute(
+        "aria-label",
+        translations[document.documentElement.lang || "ar"]?.unescoLabel || "UNESCO World Heritage Site"
+      );
+      imageWrap.appendChild(heritageBadge);
+    }
 
     const body = document.createElement("div");
     body.className = "card-body";
@@ -634,7 +658,7 @@ function renderWorldLandmarks() {
     learnButton.type = "button";
     learnButton.className = "learn-button";
     learnButton.dataset.landmark = landmark.id;
-    learnButton.textContent = document.documentElement.lang === "ar" ? "اعرف أكتر" : "Learn more";
+    learnButton.textContent = learnMoreLabels[document.documentElement.lang] || learnMoreLabels.en;
     const mapButton = document.createElement("a");
     mapButton.className = "maps-button";
     mapButton.target = "_blank";
@@ -720,12 +744,14 @@ function filterLandmarks(query = document.getElementById("destinationSearch").va
     const matchesCountry = activeCountry === "all" || card.dataset.country === activeCountry;
     const searchable = `${card.dataset.name || ""} ${card.textContent}`.toLocaleLowerCase();
     const matchesQuery = !normalized || searchable.includes(normalized);
-    const visible = matchesCountry && matchesQuery;
+    const matchesDiscovery = typeof window.homeDiscoveryMatches !== "function" || window.homeDiscoveryMatches(card);
+    const visible = matchesCountry && matchesQuery && matchesDiscovery;
     card.classList.toggle("hidden", !visible);
     if (visible) count++;
   });
   document.getElementById("resultCount").textContent = count;
   document.getElementById("noResults").hidden = count !== 0;
+  if (typeof window.sortHomeLandmarkCards === "function") window.sortHomeLandmarkCards();
 }
 
 const landmarkDetails = {
@@ -810,6 +836,7 @@ const translations = {
     eyebrow: "دليلك لاكتشاف العالم", heroTitle: "اكتشف العالم<br>حكايات حضاراته",
     heroSubtitle: "من أهرامات مصر إلى سور الصين العظيم، اكتشف أشهر المعالم التي صنعت تاريخ العالم.",
     explore: "استكشف المعالم", mustSee: "وجهات يجب رؤيتها", discover: "اكتشف معالم العالم", places: "معالم",
+    unescoLabel: "موقع مدرج على قائمة اليونسكو للتراث العالمي",
     searchPlaces: "ابحث عن دولة أو معلم...", searchCountries: "ابحث عن دولة...", noCountryResults: "لا توجد دول مطابقة للبحث.", allCountries: "كل الدول", selectCountry: "اختر دولة", ticketLabel: "سعر تذكرة تقديري", noResults: "لا توجد معالم مطابقة لبحثك.",
     plannerButton: "منظم الرحلات", signInButton: "تسجيل الدخول", myAccount: "حسابي",
     plannerKicker: "خطط رحلتك بمساعدة Gemini", plannerTitle: "منظم الرحلات الذكي",
@@ -830,7 +857,6 @@ const translations = {
     fileProtocol: "افتح الموقع عبر خادم محلي أو استضافة، وليس مباشرة من ملف index.html.",
     invalidSupabaseConfig: "إعداد Supabase غير صالح:",
     plannerFunctionMissing: "وظيفة مخطط الرحلات غير منشورة. اتبع خطوات النشر في ملف SUPABASE_SETUP.md.",
-    setupHelp: "إعداد الحسابات ومساعد AI",
     signInRequired: "سجّل الدخول أولًا لحفظ رحلاتك واستخدام مساعد التخطيط.",
     signupCheckEmail: "تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.",
     authSuccess: "تم تسجيل الدخول.", signOutSuccess: "تم تسجيل الخروج.",
@@ -878,6 +904,7 @@ const translations = {
     eyebrow: "Your guide to the world", heroTitle: "Discover the world<br>through its history",
     heroSubtitle: "From Egypt's pyramids to the Great Wall of China, explore the landmarks that shaped our world.",
     explore: "Explore landmarks", mustSee: "Must-see destinations", discover: "Discover the world", places: "landmarks",
+    unescoLabel: "UNESCO World Heritage Site",
     searchPlaces: "Search countries or landmarks...", searchCountries: "Search countries...", noCountryResults: "No countries match your search.", allCountries: "All countries", selectCountry: "Choose a country", ticketLabel: "Estimated ticket", noResults: "No landmarks match your search.",
     plannerButton: "Trip planner", signInButton: "Sign in", myAccount: "My account",
     plannerKicker: "Plan with Gemini", plannerTitle: "AI trip planner",
@@ -898,7 +925,6 @@ const translations = {
     fileProtocol: "Open the site through a local web server or hosting, not directly from index.html.",
     invalidSupabaseConfig: "Supabase configuration is invalid:",
     plannerFunctionMissing: "The trip-planner function is not deployed. Follow SUPABASE_SETUP.md.",
-    setupHelp: "Set up accounts and AI planner",
     signInRequired: "Sign in first to save trips and use the planner.",
     signupCheckEmail: "Check your email to confirm your account, then sign in.",
     authSuccess: "You are signed in.", signOutSuccess: "You are signed out.",
@@ -946,6 +972,7 @@ const translations = {
     eyebrow: "Tu guía para descubrir el mundo", heroTitle: "Descubre el mundo<br>a través de su historia",
     heroSubtitle: "Desde las pirámides de Egipto hasta la Gran Muralla China, descubre los monumentos que dieron forma al mundo.",
     explore: "Explorar lugares", mustSee: "Destinos imprescindibles", discover: "Descubre el mundo", places: "lugares",
+    unescoLabel: "Lugar Patrimonio Mundial de la UNESCO",
     searchPlaces: "Buscar países o lugares...", searchCountries: "Buscar países...", noCountryResults: "No hay países que coincidan con la búsqueda.", allCountries: "Todos los países", selectCountry: "Elige un país", ticketLabel: "Entrada estimada", noResults: "No hay lugares que coincidan con la búsqueda.",
     plannerButton: "Organizar viaje", signInButton: "Iniciar sesión", myAccount: "Mi cuenta",
     plannerKicker: "Planifica con Gemini", plannerTitle: "Planificador inteligente",
@@ -966,7 +993,6 @@ const translations = {
     fileProtocol: "Abre el sitio con un servidor local o alojamiento, no directamente desde index.html.",
     invalidSupabaseConfig: "La configuración de Supabase no es válida:",
     plannerFunctionMissing: "La función de planificación no está publicada. Sigue SUPABASE_SETUP.md.",
-    setupHelp: "Configurar cuentas y planificador IA",
     signInRequired: "Inicia sesión para guardar viajes y usar el planificador.",
     signupCheckEmail: "Confirma tu cuenta desde el correo electrónico y luego inicia sesión.",
     authSuccess: "Has iniciado sesión.", signOutSuccess: "Has cerrado sesión.",
@@ -1017,6 +1043,7 @@ const translations = {
     heroSubtitle: "От пирамид Египта до Великой Китайской стены — откройте памятники, сформировавшие наш мир.",
     explore: "Исследовать достопримечательности", mustSee: "Обязательные места", discover: "Откройте мир", places: "мест",
     searchPlaces: "Поиск стран и достопримечательностей...", searchCountries: "Поиск стран...", noCountryResults: "Страны по вашему запросу не найдены.", allCountries: "Все страны", selectCountry: "Выберите страну", ticketLabel: "Примерная цена билета", noResults: "Ничего не найдено.",
+    unescoLabel: "Объект Всемирного наследия ЮНЕСКО",
     plannerButton: "План поездки", signInButton: "Войти", myAccount: "Мой аккаунт",
     plannerKicker: "Планирование с Gemini", plannerTitle: "Умный планировщик поездок",
     accountKicker: "Ваш аккаунт и поездки", accountTitle: "Войти", emailLabel: "Электронная почта",
@@ -1036,7 +1063,6 @@ const translations = {
     fileProtocol: "Откройте сайт через локальный сервер или хостинг, а не напрямую из index.html.",
     invalidSupabaseConfig: "Некорректная конфигурация Supabase:",
     plannerFunctionMissing: "Функция планирования не опубликована. Выполните инструкции SUPABASE_SETUP.md.",
-    setupHelp: "Настроить аккаунты и ИИ-планировщик",
     signInRequired: "Войдите, чтобы сохранять поездки и пользоваться планировщиком.",
     signupCheckEmail: "Подтвердите аккаунт по электронной почте, затем войдите.",
     authSuccess: "Вы вошли в систему.", signOutSuccess: "Вы вышли из системы.",
@@ -1087,6 +1113,7 @@ const translations = {
     heroSubtitle: "从埃及金字塔到中国长城，探索塑造世界历史的著名地标。",
     explore: "探索景点", mustSee: "必游目的地", discover: "探索世界", places: "个景点",
     searchPlaces: "搜索国家或景点...", searchCountries: "搜索国家...", noCountryResults: "没有找到匹配的国家。", allCountries: "所有国家", selectCountry: "选择国家", ticketLabel: "门票参考价", noResults: "没有找到匹配的景点。",
+    unescoLabel: "联合国教科文组织世界遗产",
     plannerButton: "行程规划", signInButton: "登录", myAccount: "我的账户",
     plannerKicker: "使用 Gemini 规划行程", plannerTitle: "智能旅行规划",
     accountKicker: "您的账户与行程", accountTitle: "登录", emailLabel: "电子邮箱",
@@ -1106,7 +1133,6 @@ const translations = {
     fileProtocol: "请通过本地服务器或网站托管打开页面，不要直接打开 index.html。",
     invalidSupabaseConfig: "Supabase 配置无效：",
     plannerFunctionMissing: "行程规划函数尚未部署。请按照 SUPABASE_SETUP.md 操作。",
-    setupHelp: "设置账户和 AI 行程规划",
     signInRequired: "请先登录以保存行程并使用规划工具。",
     signupCheckEmail: "请查看电子邮箱并确认账户，然后登录。",
     authSuccess: "登录成功。", signOutSuccess: "已退出登录。",
@@ -1159,7 +1185,8 @@ const addedLanguageTranslations = {
     eyebrow: "Votre guide pour découvrir le monde", heroTitle: "Découvrez le monde<br>à travers son histoire",
     heroSubtitle: "Des pyramides d’Égypte à la Grande Muraille de Chine, découvrez les sites qui ont marqué l’histoire.",
     explore: "Explorer les sites", mustSee: "Destinations incontournables", discover: "Découvrez les monuments du monde",
-    places: "sites", searchPlaces: "Rechercher un pays ou un monument...", searchCountries: "Rechercher un pays...", noCountryResults: "Aucun pays ne correspond à la recherche.", allCountries: "Tous les pays",
+    places: "sites", unescoLabel: "Site du patrimoine mondial de l’UNESCO",
+    searchPlaces: "Rechercher un pays ou un monument...", searchCountries: "Rechercher un pays...", noCountryResults: "Aucun pays ne correspond à la recherche.", allCountries: "Tous les pays",
     selectCountry: "Choisir un pays", ticketLabel: "Prix estimé du billet", noResults: "Aucun monument ne correspond à votre recherche.",
     plannerButton: "Organiser un voyage", signInButton: "Se connecter", myAccount: "Mon compte",
     plannerKicker: "Planifiez avec Gemini", plannerTitle: "Organisateur de voyage IA",
@@ -1180,7 +1207,7 @@ const addedLanguageTranslations = {
     fileProtocol: "Ouvrez le site depuis un serveur local ou un hébergement, et non directement depuis index.html.",
     invalidSupabaseConfig: "La configuration Supabase est invalide :",
     plannerFunctionMissing: "La fonction de planification n’est pas déployée. Suivez SUPABASE_SETUP.md.",
-    setupHelp: "Configurer les comptes et l’assistant IA", signInRequired: "Connectez-vous pour enregistrer vos voyages et utiliser le planificateur.",
+    signInRequired: "Connectez-vous pour enregistrer vos voyages et utiliser le planificateur.",
     signupCheckEmail: "Vérifiez votre e-mail pour confirmer votre compte, puis connectez-vous.",
     authSuccess: "Vous êtes connecté.", signOutSuccess: "Vous êtes déconnecté.",
     loadingTrips: "Chargement de vos voyages...", tripsLoadFailed: "Impossible de charger les voyages.",
@@ -1229,7 +1256,8 @@ const addedLanguageTranslations = {
     eyebrow: "世界を巡る旅のガイド", heroTitle: "世界を発見しよう<br>歴史と文化をたどって",
     heroSubtitle: "エジプトのピラミッドから万里の長城まで、世界の歴史を彩る名所を紹介します。",
     explore: "名所を見る", mustSee: "必見の旅行先", discover: "世界の名所を見つけよう",
-    places: "件の名所", searchPlaces: "国や名所を検索...", searchCountries: "国を検索...", noCountryResults: "一致する国が見つかりません。", allCountries: "すべての国",
+    places: "件の名所", unescoLabel: "ユネスコ世界遺産",
+    searchPlaces: "国や名所を検索...", searchCountries: "国を検索...", noCountryResults: "一致する国が見つかりません。", allCountries: "すべての国",
     selectCountry: "国を選択", ticketLabel: "入場料の目安", noResults: "検索条件に一致する名所はありません。",
     plannerButton: "旅行を計画", signInButton: "ログイン", myAccount: "アカウント",
     plannerKicker: "Geminiで旅行を計画", plannerTitle: "AI旅行プランナー",
@@ -1250,7 +1278,7 @@ const addedLanguageTranslations = {
     fileProtocol: "index.html を直接開かず、ローカルサーバーまたはホスティングから開いてください。",
     invalidSupabaseConfig: "Supabase の設定が無効です：",
     plannerFunctionMissing: "旅行プラン機能がデプロイされていません。SUPABASE_SETUP.md を確認してください。",
-    setupHelp: "アカウントとAIプランナーを設定", signInRequired: "旅行を保存してプランナーを使うにはログインしてください。",
+    signInRequired: "旅行を保存してプランナーを使うにはログインしてください。",
     signupCheckEmail: "メールを確認してアカウントを認証してからログインしてください。",
     authSuccess: "ログインしました。", signOutSuccess: "ログアウトしました。",
     loadingTrips: "旅行を読み込み中...", tripsLoadFailed: "旅行を読み込めませんでした。",
@@ -1299,7 +1327,8 @@ const addedLanguageTranslations = {
     eyebrow: "세계를 발견하는 여행 안내", heroTitle: "세계의 역사와<br>문화를 만나보세요",
     heroSubtitle: "이집트 피라미드부터 만리장성까지, 세계의 역사를 만든 명소를 만나보세요.",
     explore: "명소 둘러보기", mustSee: "꼭 가봐야 할 여행지", discover: "세계의 명소를 만나보세요",
-    places: "개 명소", searchPlaces: "국가 또는 명소 검색...", searchCountries: "국가 검색...", noCountryResults: "검색과 일치하는 국가가 없습니다.", allCountries: "모든 국가",
+    places: "개 명소", unescoLabel: "유네스코 세계유산",
+    searchPlaces: "국가 또는 명소 검색...", searchCountries: "국가 검색...", noCountryResults: "검색과 일치하는 국가가 없습니다.", allCountries: "모든 국가",
     selectCountry: "국가 선택", ticketLabel: "예상 입장료", noResults: "검색 결과와 일치하는 명소가 없습니다.",
     plannerButton: "여행 계획", signInButton: "로그인", myAccount: "내 계정",
     plannerKicker: "Gemini로 여행 계획하기", plannerTitle: "AI 여행 플래너",
@@ -1320,7 +1349,7 @@ const addedLanguageTranslations = {
     fileProtocol: "index.html 파일을 직접 열지 말고 로컬 서버나 호스팅을 통해 사이트를 여세요.",
     invalidSupabaseConfig: "Supabase 설정이 올바르지 않습니다:",
     plannerFunctionMissing: "여행 플래너 함수가 배포되지 않았습니다. SUPABASE_SETUP.md를 확인하세요.",
-    setupHelp: "계정 및 AI 플래너 설정", signInRequired: "여행을 저장하고 플래너를 이용하려면 로그인하세요.",
+    signInRequired: "여행을 저장하고 플래너를 이용하려면 로그인하세요.",
     signupCheckEmail: "이메일을 확인하여 계정을 인증한 다음 로그인하세요.",
     authSuccess: "로그인되었습니다.", signOutSuccess: "로그아웃되었습니다.",
     loadingTrips: "여행을 불러오는 중...", tripsLoadFailed: "여행을 불러오지 못했습니다.",
@@ -1371,7 +1400,9 @@ Object.entries(addedLanguageTranslations).forEach(([language, dictionary]) => {
 
 const interactiveFeatureTranslations = {
   ar: {
-    languageLabel: "لغة :",
+    languageLabel: "اللغة:",
+    languageSearchPlaceholder: "ابحث عن لغة...",
+    languageNoResults: "لا توجد لغة مطابقة.",
     moodKicker: "اختيار ذكي لرحلتك", moodTitle: "سافر حسب مزاجك",
     moodIntro: "اختر مزاجك أو اكتب ما تبحث عنه لنقترح لك 3 معالم مناسبة.",
     moodRelaxation: "هدوء واسترخاء", moodAdventure: "مغامرة وأدرينالين",
@@ -1392,7 +1423,9 @@ const interactiveFeatureTranslations = {
     calculatorFree: "مجاني", calculatorDisclaimer: "تقدير تقريبي لسعر التذكرة فقط."
   },
   en: {
-    languageLabel: "Language:", moodKicker: "A smarter way to choose", moodTitle: "Travel by mood",
+    languageLabel: "Language:", languageSearchPlaceholder: "Search languages...",
+    languageNoResults: "No matching languages found.",
+    moodKicker: "A smarter way to choose", moodTitle: "Travel by mood",
     moodIntro: "Choose a mood or describe your ideal trip to get three matching landmarks.",
     moodRelaxation: "Relaxation", moodAdventure: "Adventure", moodCulture: "History & culture",
     moodRomance: "Romance", moodFamily: "Family", moodBudget: "Budget-friendly",
@@ -1779,6 +1812,84 @@ Object.entries(additionalExperienceTranslations).forEach(([language, dictionary]
   Object.assign(translations[language], dictionary);
 });
 
+const travelFeatureTranslations = {
+  ar: {
+    quizOpen: "اكتشف وجهتك المثالية", quizKicker: "اختبار شخصية السفر", quizTitle: "أي وجهة تشبه شخصيتك؟",
+    quizQ1: "متى تحب بدء يومك في السفر؟", quizMorning: "مع شروق الشمس", quizNight: "أحب السهر",
+    quizQ2: "كيف تخطط لرحلتك؟", quizPlanned: "خطة دقيقة", quizSpontaneous: "أترك مساحة للعفوية",
+    quizQ3: "أي أجواء تفضّل؟", quizCalm: "هدوء واسترخاء", quizVibrant: "حيوية وحركة",
+    quizQ4: "ما النشاط الأقرب لك؟", quizHistory: "التاريخ والآثار", quizFood: "الطعام والأسواق",
+    quizNature: "الطبيعة", quizSea: "البحر والساحل", quizSubmit: "اعثر على وجهتي",
+    quizAnswerAll: "أجب عن الأسئلة الأربعة أولاً.", quizMatchPercent: "تطابق الشخصية: {percent}%",
+    quizMatchReason: "تطابق {count} من اختياراتك الأربعة. قد تناسبك هذه الوجهة بسبب {tags}.",
+    quizOpenLandmark: "افتح تفاصيل المعلم", quizNoMatch: "لم نجد تطابقاً واضحاً؛ جرّب إجابات أخرى.",
+    travelInsightsTitle: "دليل تفاعلي إضافي", companionTitle: "وضع الرفقة", companionGroupLabel: "اختر رفيق السفر",
+    companionSolo: "فردي", companionFriends: "أصدقاء", companionFamily: "عائلة",
+    timelineTitle: "الخط الزمني عبر العصور", cultureShockTitle: "مؤشر الصدمة الثقافية",
+    dailyScheduleLabel: "مواعيد الحياة اليومية", socialStyleLabel: "أسلوب التعامل",
+    surpriseLabel: "مفاجأة اليوم الأول", benchmarkTitle: "المقارنة ببلدك",
+    souvenirTitle: "الهدايا الأصلية", souvenirItemLabel: "تذكار مقترح",
+    souvenirAuthenticityLabel: "كيف تتحقق من الحرفة", souvenirPriceLabel: "نطاق سعري إرشادي",
+    tippingTitle: "البقشيش والرسوم", tippingRuleLabel: "قاعدة البقشيش",
+    tipPercentageLabel: "النسبة المعتادة", hiddenTaxLabel: "الرسوم والضرائب",
+    connectivityTitle: "الإنترنت والاتصال", wifiLabel: "الواي فاي",
+    connectivityOptionLabel: "الخيار المقترح", connectivityRating: "تقييم تغطية تقريبي: {rating}/5",
+    fineAlertsTitle: "تنبيهات قواعد الموقع", fineSiteNote: "ملاحظة: لا توجد هنا مبالغ غرامات موحدة موثقة؛ تحقق من اللوحات والجهات الرسمية.",
+    penaltyLabel: "العاقبة المحتملة", timezoneTitle: "الوقت المحلي وفارق التوقيت",
+    localTimeTemplate: "الوقت المحلي الآن في {city}: {time}.",
+    timeDifferenceTemplate: "فرق التوقيت عن جهازك: {difference} ساعة {direction}.",
+    jetLagSmall: "الفارق بسيط؛ حافظ على مواعيد نومك المعتادة.", jetLagModerate: "قد تحتاج يوماً للتأقلم؛ تعرّض لضوء النهار محلياً.",
+    jetLagLarge: "خطط لتعديل النوم تدريجياً قبل السفر وبعد الوصول.", hoursAhead: "تقدّم", hoursBehind: "تأخّر", sameTime: "لا يوجد فرق",
+    localPhrasesTitle: "عبارات محلية مفيدة", phraseMeaningLabel: "المعنى",
+    copyPhrase: "نسخ", phraseCopied: "تم نسخ العبارة.", phraseCopyFailed: "تعذر النسخ؛ انسخ العبارة يدوياً.",
+    weatherWarmer: "الجو اليوم أدفأ من متوسط هذا الشهر بنحو {delta}°م.", weatherColder: "الجو اليوم أبرد من متوسط هذا الشهر بنحو {delta}°م.",
+    weatherNearNormal: "الجو اليوم قريب من متوسط هذا الشهر.", climateEstimateNote: "متوسط مناخي تقريبي وليس توقعاً يومياً.",
+    storyLaunch: "قصة المكان في 30 ثانية", storyPrevious: "السابق", storyNext: "التالي",
+    quizTagHistory: "التاريخ", quizTagFood: "الأسواق والطعام", quizTagNature: "الطبيعة", quizTagSea: "البحر",
+    quizTagCalm: "الهدوء", quizTagVibrant: "الحيوية", quizTagEarly: "البدايات المبكرة",
+    quizTagNight: "السهر", quizTagPlanned: "التخطيط", quizTagSpontaneous: "العفوية"
+  },
+  en: {
+    quizOpen: "Find Your Match", quizKicker: "Travel personality quiz", quizTitle: "Which destination fits your personality?",
+    quizQ1: "When do you like to start your travel day?", quizMorning: "At sunrise", quizNight: "I like staying out late",
+    quizQ2: "How do you plan a trip?", quizPlanned: "A detailed plan", quizSpontaneous: "Room for spontaneity",
+    quizQ3: "Which atmosphere do you prefer?", quizCalm: "Calm and relaxed", quizVibrant: "Lively and energetic",
+    quizQ4: "Which activity sounds most like you?", quizHistory: "History and archaeology", quizFood: "Food and markets",
+    quizNature: "Nature", quizSea: "The sea and coast", quizSubmit: "Find my destination",
+    quizAnswerAll: "Answer all four questions first.", quizMatchPercent: "Personality match: {percent}%",
+    quizMatchReason: "It matches {count} of your four choices. This destination may suit you for {tags}.",
+    quizOpenLandmark: "Open landmark details", quizNoMatch: "No clear match yet; try another set of answers.",
+    travelInsightsTitle: "More interactive travel notes", companionTitle: "Travel companion mode", companionGroupLabel: "Choose your travel party",
+    companionSolo: "Solo", companionFriends: "Friends", companionFamily: "Family",
+    timelineTitle: "Evolution through the ages", cultureShockTitle: "Culture shock radar",
+    dailyScheduleLabel: "Daily schedule", socialStyleLabel: "Social style",
+    surpriseLabel: "A first-day surprise", benchmarkTitle: "Compare with home",
+    souvenirTitle: "Authentic souvenirs", souvenirItemLabel: "Suggested souvenir",
+    souvenirAuthenticityLabel: "How to check authenticity", souvenirPriceLabel: "Indicative price range",
+    tippingTitle: "Tipping and fees", tippingRuleLabel: "Tipping rule",
+    tipPercentageLabel: "Common range", hiddenTaxLabel: "Fees and taxes",
+    connectivityTitle: "Wi-Fi and connectivity", wifiLabel: "Wi-Fi",
+    connectivityOptionLabel: "Recommended option", connectivityRating: "Indicative coverage rating: {rating}/5",
+    fineAlertsTitle: "Site rule alerts", fineSiteNote: "Note: no uniform verified fine amounts are listed here; check official signs and authorities.",
+    penaltyLabel: "Possible consequence", timezoneTitle: "Local time and time difference",
+    localTimeTemplate: "Local time in {city}: {time}.",
+    timeDifferenceTemplate: "Difference from your device: {difference} hours {direction}.",
+    jetLagSmall: "The difference is small; keep your usual sleep schedule.", jetLagModerate: "You may need a day to adjust; get daylight at your destination.",
+    jetLagLarge: "Consider shifting your sleep gradually before and after the trip.", hoursAhead: "ahead", hoursBehind: "behind", sameTime: "no difference",
+    localPhrasesTitle: "Useful local phrases", phraseMeaningLabel: "Meaning",
+    copyPhrase: "Copy", phraseCopied: "Phrase copied.", phraseCopyFailed: "Could not copy; please copy it manually.",
+    weatherWarmer: "Today is about {delta}°C warmer than this month's average.", weatherColder: "Today is about {delta}°C cooler than this month's average.",
+    weatherNearNormal: "Today's temperature is close to this month's average.", climateEstimateNote: "Approximate climate normal, not a daily forecast.",
+    storyLaunch: "30-second story", storyPrevious: "Previous", storyNext: "Next",
+    quizTagHistory: "history", quizTagFood: "markets and food", quizTagNature: "nature", quizTagSea: "the sea",
+    quizTagCalm: "a calm pace", quizTagVibrant: "lively energy", quizTagEarly: "early starts",
+    quizTagNight: "late evenings", quizTagPlanned: "planning", quizTagSpontaneous: "spontaneity"
+  }
+};
+Object.entries(travelFeatureTranslations).forEach(([language, dictionary]) => {
+  Object.assign(translations[language], dictionary);
+});
+
 const detailLabels = {
   ar: { back: "العودة للمعالم", history: "نبذة وتاريخ", gallery: "معرض الصور", plan: "خطتك للزيارة", ticket: "تفاصيل التذكرة", hours: "ساعات الزيارة", duration: "المدة المقترحة", reserve: "احجز الزيارة", note: "قد تختلف أسعار الدخول بالموسم وبحسب نوع الزيارة.", age: "العمر", style: "التصنيف", access: "الوصول" },
   en: { back: "Back to landmarks", history: "Overview and history", gallery: "Photo gallery", plan: "Your visit plan", ticket: "Ticket details", hours: "Opening hours", duration: "Recommended time", reserve: "Reserve visit", note: "Entry prices may vary by season and tour type.", age: "Age", style: "Category", access: "Access" },
@@ -2078,13 +2189,122 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") { closeSearch(); closeCurrency(); }
 });
 
-document.querySelectorAll(".language-switcher button").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".language-switcher button").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-    const lang = button.dataset.lang;
-    applyLanguage(lang);
-  });
+const languageCodes = "aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu".split(" ");
+const languageDisplayNames = typeof Intl.DisplayNames === "function"
+  ? new Intl.DisplayNames(["en"], { type: "language" })
+  : null;
+const languageFallbackNames = {
+  aa: "Afar", ab: "Abkhazian", ae: "Avestan", av: "Avaric", ba: "Bashkir",
+  bi: "Bislama", bo: "Tibetan", ce: "Chechen", ch: "Chamorro", cr: "Cree",
+  cu: "Church Slavic", cv: "Chuvash", dz: "Dzongkha", ff: "Fulah", fj: "Fijian",
+  gv: "Manx", ho: "Hiri Motu", hz: "Herero", ie: "Interlingue", io: "Ido",
+  ii: "Sichuan Yi", ik: "Inupiaq", iu: "Inuktitut", kg: "Kongo", ki: "Kikuyu",
+  kj: "Kuanyama", kl: "Kalaallisut",
+  kr: "Kanuri", ks: "Kashmiri", kv: "Komi", kw: "Cornish", li: "Limburgan",
+  lu: "Luba-Katanga", mh: "Marshallese", na: "Nauru", nd: "North Ndebele",
+  ng: "Ndonga", nr: "South Ndebele", nv: "Navajo", oj: "Ojibwa", os: "Ossetian",
+  pi: "Pali", rn: "Rundi", sc: "Sardinian", se: "Northern Sami", sg: "Sango",
+  ss: "Swati", ty: "Tahitian", ve: "Venda", vo: "Volapük", za: "Zhuang"
+};
+const languageOptions = languageCodes.map(code => {
+  const resolvedName = languageDisplayNames?.of(code);
+  const englishName = languageFallbackNames[code] || (resolvedName === code ? code.toUpperCase() : resolvedName) || code.toUpperCase();
+  let nativeName = englishName;
+  if (typeof Intl.DisplayNames === "function") {
+    try {
+      const localizedName = new Intl.DisplayNames([code], { type: "language" }).of(code);
+      nativeName = localizedName && localizedName !== code ? localizedName : englishName;
+    } catch (error) {
+      console.warn(`Could not resolve the native name for language ${code}.`, error);
+    }
+  }
+  return { code, englishName, nativeName };
+}).sort((a, b) => a.englishName.localeCompare(b.englishName, "en"));
+const languagePickerTranslations = {
+  ar: { languageSearchPlaceholder: "ابحث عن لغة...", languageNoResults: "لا توجد لغة مطابقة." },
+  en: { languageSearchPlaceholder: "Search languages...", languageNoResults: "No matching languages found." },
+  es: { languageSearchPlaceholder: "Buscar idiomas...", languageNoResults: "No se encontraron idiomas." },
+  ru: { languageSearchPlaceholder: "Поиск языков...", languageNoResults: "Языки не найдены." },
+  zh: { languageSearchPlaceholder: "搜索语言...", languageNoResults: "没有找到匹配的语言。" },
+  fr: { languageSearchPlaceholder: "Rechercher une langue...", languageNoResults: "Aucune langue correspondante." },
+  ja: { languageSearchPlaceholder: "言語を検索...", languageNoResults: "一致する言語がありません。" },
+  ko: { languageSearchPlaceholder: "언어 검색...", languageNoResults: "일치하는 언어가 없습니다." }
+};
+Object.entries(languagePickerTranslations).forEach(([language, dictionary]) => {
+  Object.assign(translations[language], dictionary);
+});
+const languageSearch = document.getElementById("languageSearch");
+const languageOptionsList = document.getElementById("languageOptions");
+const languageNoResultsLabel = translations.en.languageNoResults;
+
+function renderLanguageOptions(query = "") {
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const matches = languageOptions.filter(language =>
+    !normalizedQuery ||
+    language.code.includes(normalizedQuery) ||
+    language.englishName.toLocaleLowerCase().includes(normalizedQuery) ||
+    language.nativeName.toLocaleLowerCase().includes(normalizedQuery)
+  );
+  languageOptionsList.replaceChildren();
+  if (!matches.length) {
+    const empty = document.createElement("p");
+    empty.className = "language-empty";
+    empty.textContent = translations[document.documentElement.lang]?.languageNoResults || languageNoResultsLabel;
+    languageOptionsList.appendChild(empty);
+  } else {
+    matches.forEach(language => {
+      const option = document.createElement("button");
+      option.className = "language-option";
+      option.type = "button";
+      option.role = "option";
+      option.dataset.lang = language.code;
+      option.textContent = language.nativeName === language.englishName
+        ? language.englishName
+        : `${language.englishName} — ${language.nativeName}`;
+      languageOptionsList.appendChild(option);
+    });
+  }
+  languageOptionsList.hidden = false;
+  languageSearch.setAttribute("aria-expanded", "true");
+}
+
+function closeLanguageOptions() {
+  languageOptionsList.hidden = true;
+  languageSearch.setAttribute("aria-expanded", "false");
+}
+
+function setLanguagePickerValue(lang) {
+  const language = languageOptions.find(option => option.code === lang);
+  languageSearch.value = language?.englishName || "English";
+}
+
+languageSearch.addEventListener("focus", () => renderLanguageOptions(""));
+languageSearch.addEventListener("input", () => renderLanguageOptions(languageSearch.value));
+languageSearch.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeLanguageOptions();
+  if (event.key === "Enter" && !languageOptionsList.hidden) {
+    const firstOption = languageOptionsList.querySelector(".language-option");
+    if (firstOption) {
+      event.preventDefault();
+      firstOption.click();
+    }
+  }
+});
+languageOptionsList.addEventListener("click", event => {
+  const option = event.target.closest(".language-option");
+  if (!option) return;
+  const lang = option.dataset.lang;
+  applyLanguage(lang);
+  setLanguagePickerValue(lang);
+  closeLanguageOptions();
+  try {
+    localStorage.setItem("siteLanguage", lang);
+  } catch (error) {
+    console.warn("Could not save the selected language.", error);
+  }
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".language-picker")) closeLanguageOptions();
 });
 
 const siteThemeModes = ["light", "night", "pitch-dark"];
@@ -2119,7 +2339,7 @@ applySiteTheme(document.documentElement.dataset.theme || "light", false);
 
 function applyLanguage(lang) {
   document.documentElement.lang = lang;
-  document.documentElement.dir = ["ar"].includes(lang) ? "rtl" : "ltr";
+  document.documentElement.dir = ["ar", "dv", "fa", "he", "ks", "ps", "sd", "ug", "ur", "yi"].includes(lang) ? "rtl" : "ltr";
   const dict = translations[lang] || translations.en;
   document.title = dict.documentTitle;
   document.querySelectorAll("[data-i18n]").forEach(el => {
@@ -2153,6 +2373,8 @@ function applyLanguage(lang) {
       localizedWorldText(country.name)
     );
     card.querySelector(".card-image img").alt = localizedWorldText(landmark.name, landmark, "name");
+    const heritageBadge = card.querySelector(".world-heritage-badge");
+    if (heritageBadge) heritageBadge.setAttribute("aria-label", dict.unescoLabel);
   });
   document.querySelectorAll("[data-location]").forEach(el => {
     if (dict[el.dataset.location]) el.textContent = dict[el.dataset.location];
@@ -2199,19 +2421,9 @@ function applyLanguage(lang) {
   updatePrices();
   applySiteTheme(document.documentElement.dataset.theme || "light", false);
   renderMoodRecommendations();
+  refreshHomepageFeatures();
   filterLandmarks(destinationSearch.value);
 }
-
-const learnMoreLabels = {
-  ar: "اعرف أكتر",
-  en: "Learn more",
-  es: "Saber más",
-  ru: "Подробнее",
-  zh: "了解更多",
-  fr: "En savoir plus",
-  ja: "詳しく見る",
-  ko: "자세히 보기"
-};
 
 function googleMapsUrl(name, city, countryName) {
   const query = [name, city, countryName].filter(Boolean).join(", ");
@@ -2536,6 +2748,11 @@ let activeNightView = false;
 let povIsMuted = true;
 let dayImageSource = "";
 const weatherCache = new Map();
+let localTimeTimer = null;
+let storyTimer = null;
+let activeStorySlides = [];
+let activeStoryIndex = 0;
+let selectedQuizAnswers = {};
 
 function localizedExperience(value) {
   const lang = document.documentElement.lang || "ar";
@@ -2781,6 +2998,272 @@ function renderVibeTrack(experience, title, city) {
   document.getElementById("vibeSpotify").href = `https://open.spotify.com/search/${encodeURIComponent(query)}`;
 }
 
+function renderLocalTravelGuides(experience) {
+  const section = document.getElementById("travelInsights");
+  const hasGuidance = Array.isArray(experience?.personalityTags) && experience.personalityTags.length > 0;
+  section.hidden = !hasGuidance;
+  document.getElementById("storyLaunchButton").hidden = !Array.isArray(experience?.quickStories) || !experience.quickStories.length;
+  if (!hasGuidance) {
+    if (localTimeTimer) window.clearInterval(localTimeTimer);
+    localTimeTimer = null;
+    return;
+  }
+
+  const companionModes = document.querySelectorAll("[data-companion-mode]");
+  const defaultMode = "solo";
+  companionModes.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.companionMode === defaultMode)));
+  document.getElementById("companionAdvice").textContent = localizedExperience(experience.companionAdvice?.[defaultMode]);
+
+  const timeline = document.getElementById("evolutionTimeline");
+  timeline.replaceChildren();
+  (experience.evolutionTimeline || []).forEach(stage => {
+    const item = document.createElement("li");
+    const heading = document.createElement("strong");
+    heading.textContent = `${localizedExperience(stage.era)} · ${stage.year}`;
+    const description = document.createElement("span");
+    description.textContent = localizedExperience(stage.event);
+    item.append(heading, description);
+    timeline.appendChild(item);
+  });
+
+  const culture = experience.cultureShock || {};
+  document.getElementById("cultureDailySchedule").textContent =
+    `${featureTranslation("dailyScheduleLabel")}: ${localizedExperience(culture.dailySchedule)}`;
+  document.getElementById("cultureSocialStyle").textContent =
+    `${featureTranslation("socialStyleLabel")}: ${localizedExperience(culture.socialStyle)}`;
+  document.getElementById("cultureBiggestSurprise").textContent =
+    `${featureTranslation("surpriseLabel")}: ${localizedExperience(culture.biggestSurprise)}`;
+  document.getElementById("localBenchmark").textContent = localizedExperience(experience.localBenchmark);
+
+  const souvenirs = experience.souvenirGuide || {};
+  document.getElementById("souvenirItem").textContent =
+    `${featureTranslation("souvenirItemLabel")}: ${localizedExperience(souvenirs.item)}`;
+  document.getElementById("souvenirAuthenticity").textContent =
+    `${featureTranslation("souvenirAuthenticityLabel")}: ${localizedExperience(souvenirs.howToSpotReal)}`;
+  document.getElementById("souvenirPrice").textContent =
+    `${featureTranslation("souvenirPriceLabel")}: ${localizedExperience(souvenirs.fairPriceUsd)}`;
+
+  const fees = experience.tippingAndFees || {};
+  document.getElementById("tippingRule").textContent =
+    `${featureTranslation("tippingRuleLabel")}: ${localizedExperience(fees.tippingRule)}`;
+  document.getElementById("hiddenTaxNote").textContent =
+    `${featureTranslation("tipPercentageLabel")}: ${localizedExperience(fees.tipPercentage)}. ${featureTranslation("hiddenTaxLabel")}: ${localizedExperience(fees.hiddenTaxNote)}`;
+
+  const connectivity = experience.connectivity || {};
+  document.getElementById("wifiAvailability").textContent =
+    `${featureTranslation("wifiLabel")}: ${localizedExperience(connectivity.wifiAvailability)}`;
+  document.getElementById("connectivityOption").textContent =
+    `${featureTranslation("connectivityOptionLabel")}: ${localizedExperience(connectivity.bestOption)}`;
+  document.getElementById("connectivityRating").textContent =
+    replaceTemplate(featureTranslation("connectivityRating"), { rating: connectivity.speedRating || 1 });
+
+  const alertList = document.getElementById("fineAlerts");
+  alertList.replaceChildren();
+  (experience.fineAlerts || []).forEach(alert => {
+    const item = document.createElement("li");
+    item.append(document.createTextNode(localizedExperience(alert.rule)));
+    const penalty = document.createElement("span");
+    penalty.textContent = `${featureTranslation("penaltyLabel")}: ${localizedExperience(alert.penalty)}`;
+    item.appendChild(penalty);
+    alertList.appendChild(item);
+  });
+  document.getElementById("fineSiteNote").textContent =
+    `${localizedExperience(experience.fineSiteNote)} ${featureTranslation("fineSiteNote")}`;
+
+  const phrases = document.getElementById("localPhrases");
+  phrases.replaceChildren();
+  (experience.localPhrases || []).forEach((phrase, index) => {
+    const card = document.createElement("article");
+    card.className = "local-phrase-card";
+    const local = document.createElement("strong");
+    local.textContent = phrase.local;
+    const pronunciation = document.createElement("small");
+    pronunciation.textContent = phrase.pronunciation;
+    const meaning = document.createElement("span");
+    meaning.textContent = `${featureTranslation("phraseMeaningLabel")}: ${localizedExperience(phrase.meaning)}`;
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.dataset.copyPhrase = String(index);
+    copy.textContent = featureTranslation("copyPhrase");
+    card.append(local, pronunciation, meaning, copy);
+    phrases.appendChild(card);
+  });
+
+  if (localTimeTimer) window.clearInterval(localTimeTimer);
+  renderDestinationLocalTime(experience);
+  if (experience.timeZone) {
+    localTimeTimer = window.setInterval(() => {
+      if (activeExperienceLandmark) renderDestinationLocalTime(experience);
+    }, 60_000);
+  }
+}
+
+function getTimeZoneOffsetHours(timeZone, date) {
+  const zoneLabel = new Intl.DateTimeFormat("en", { timeZone, timeZoneName: "longOffset" })
+    .formatToParts(date).find(part => part.type === "timeZoneName")?.value || "GMT+00:00";
+  const match = zoneLabel.match(/GMT([+-])(\d{2}):(\d{2})/);
+  if (!match) return 0;
+  const hours = Number(match[2]) + Number(match[3]) / 60;
+  return match[1] === "-" ? -hours : hours;
+}
+
+function renderDestinationLocalTime(experience) {
+  const now = new Date();
+  const timeZone = experience.timeZone;
+  if (!timeZone) return;
+  const locale = localeTags[document.documentElement.lang] || "en";
+  const city = experience.city?.[document.documentElement.lang] || experience.city?.en || "";
+  const time = new Intl.DateTimeFormat(locale, {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(now);
+  const destinationOffset = getTimeZoneOffsetHours(timeZone, now);
+  const deviceOffset = -now.getTimezoneOffset() / 60;
+  const difference = destinationOffset - deviceOffset;
+  const direction = difference === 0
+    ? featureTranslation("sameTime")
+    : featureTranslation(difference > 0 ? "hoursAhead" : "hoursBehind");
+  document.getElementById("localTimeNow").textContent = [
+    replaceTemplate(featureTranslation("localTimeTemplate"), { city, time }),
+    replaceTemplate(featureTranslation("timeDifferenceTemplate"), {
+      difference: formatExperienceNumber(Math.abs(difference), 1),
+      direction
+    })
+  ].join(" ");
+  const absDifference = Math.abs(difference);
+  const adviceKey = absDifference < 3 ? "jetLagSmall" : absDifference < 6 ? "jetLagModerate" : "jetLagLarge";
+  document.getElementById("jetLagAdvice").textContent = featureTranslation(adviceKey);
+}
+
+function renderMonthlyWeatherComparison(temperature, experience) {
+  const result = document.getElementById("monthlyWeatherCompare");
+  const monthlyAverage = experience?.monthlyAvgTemps?.[new Date().getMonth()];
+  if (!Number.isFinite(monthlyAverage)) {
+    result.textContent = "";
+    return;
+  }
+  const difference = temperature - monthlyAverage;
+  const copyKey = Math.abs(difference) < 1 ? "weatherNearNormal" : difference > 0 ? "weatherWarmer" : "weatherColder";
+  result.textContent = `${replaceTemplate(featureTranslation(copyKey), {
+    delta: formatExperienceNumber(Math.abs(difference), 1)
+  })} ${localizedExperience(experience.monthlyAvgTempsNote)}`;
+}
+
+function renderStorySlide() {
+  const story = activeStorySlides[activeStoryIndex];
+  if (!story) {
+    closeStoryViewer();
+    return;
+  }
+  const progress = document.getElementById("storyProgress");
+  progress.replaceChildren();
+  activeStorySlides.forEach((item, index) => {
+    const segment = document.createElement("span");
+    if (index < activeStoryIndex) segment.classList.add("done");
+    if (index === activeStoryIndex) segment.classList.add("current");
+    segment.appendChild(document.createElement("i"));
+    progress.appendChild(segment);
+  });
+  const card = getLandmarkCard(activeExperienceLandmark);
+  document.getElementById("storyViewerTitle").textContent = card ? getLandmarkTitle(card) : "";
+  document.getElementById("storyHighlight").textContent = localizedExperience(story.highlight);
+  document.getElementById("storyText").textContent = localizedExperience(story.text);
+  if (storyTimer) window.clearTimeout(storyTimer);
+  storyTimer = window.setTimeout(() => {
+    activeStoryIndex += 1;
+    renderStorySlide();
+  }, 10_000);
+}
+
+function openStoryViewer() {
+  const experience = landmarkExperiences[activeExperienceLandmark];
+  if (!Array.isArray(experience?.quickStories) || !experience.quickStories.length) return;
+  activeStorySlides = experience.quickStories;
+  activeStoryIndex = 0;
+  const viewer = document.getElementById("storyViewer");
+  viewer.hidden = false;
+  viewer.setAttribute("aria-hidden", "false");
+  renderStorySlide();
+}
+
+function closeStoryViewer() {
+  if (storyTimer) window.clearTimeout(storyTimer);
+  storyTimer = null;
+  const viewer = document.getElementById("storyViewer");
+  viewer.hidden = true;
+  viewer.setAttribute("aria-hidden", "true");
+  if (!document.querySelector(".info-modal.open, .feature-overlay.open")) document.body.style.overflow = "";
+}
+
+function moveStory(direction) {
+  const nextIndex = activeStoryIndex + direction;
+  if (nextIndex < 0) {
+    activeStoryIndex = 0;
+    renderStorySlide();
+    return;
+  }
+  if (nextIndex >= activeStorySlides.length) {
+    closeStoryViewer();
+    return;
+  }
+  activeStoryIndex = nextIndex;
+  renderStorySlide();
+}
+
+function getQuizTagLabel(tag) {
+  const labels = {
+    "early-start": "quizTagEarly", nightlife: "quizTagNight", planned: "quizTagPlanned",
+    spontaneous: "quizTagSpontaneous", calm: "quizTagCalm", vibrant: "quizTagVibrant",
+    history: "quizTagHistory", food: "quizTagFood", nature: "quizTagNature", sea: "quizTagSea"
+  };
+  return featureTranslation(labels[tag] || "quizTagHistory");
+}
+
+function renderPersonalityQuizResult() {
+  const status = document.getElementById("quizStatus");
+  if (Object.keys(selectedQuizAnswers).length !== 4) {
+    status.textContent = featureTranslation("quizAnswerAll");
+    return;
+  }
+  const preferences = Object.values(selectedQuizAnswers);
+  const ranked = Object.entries(landmarkExperiences)
+    .filter(([, experience]) => Array.isArray(experience.personalityTags) && experience.personalityTags.length)
+    .map(([id, experience]) => {
+      const matches = preferences.filter(tag => experience.personalityTags.includes(tag));
+      return { id, experience, matches };
+    })
+    .sort((a, b) => b.matches.length - a.matches.length || a.id.localeCompare(b.id));
+  const best = ranked[0];
+  const card = getLandmarkCard(best?.id);
+  if (!best || !card) {
+    status.textContent = featureTranslation("quizNoMatch");
+    return;
+  }
+  const percent = Math.round(best.matches.length / preferences.length * 100);
+  document.getElementById("quizMatchTitle").textContent = getLandmarkTitle(card);
+  document.getElementById("quizMatchPercent").textContent =
+    replaceTemplate(featureTranslation("quizMatchPercent"), { percent });
+  const matchedLabels = best.matches.slice(0, 3).map(getQuizTagLabel);
+  const reasonTags = matchedLabels.length
+    ? matchedLabels.join(document.documentElement.lang === "ar" ? "، " : ", ")
+    : featureTranslation("quizTagHistory");
+  document.getElementById("quizMatchReason").textContent = replaceTemplate(
+    best.matches.length ? featureTranslation("quizMatchReason") : featureTranslation("quizNoMatch"),
+    { count: best.matches.length, tags: reasonTags }
+  );
+  document.getElementById("quizResult").hidden = false;
+  document.getElementById("quizMatchOpen").dataset.landmark = best.id;
+  status.textContent = "";
+}
+
+function resetPersonalityQuiz() {
+  selectedQuizAnswers = {};
+  document.querySelectorAll(".quiz-question button").forEach(button => button.setAttribute("aria-pressed", "false"));
+  document.getElementById("quizStatus").textContent = "";
+  document.getElementById("quizResult").hidden = true;
+}
+
 function renderLandmarkExperiencePanels(key, title, card) {
   activeExperienceLandmark = key;
   activeNightView = false;
@@ -2804,6 +3287,7 @@ function renderLandmarkExperiencePanels(key, title, card) {
   renderPovWalk(experience, title, city);
   renderPopCulture(experience);
   renderVibeTrack(experience, title, city);
+  renderLocalTravelGuides(experience);
   loadDestinationWeather(key, card, experience);
 }
 
@@ -2850,6 +3334,7 @@ async function loadDestinationWeather(key, card, experience) {
   status.textContent = featureTranslation("weatherLoading");
   advice.replaceChildren();
   advice.classList.remove("weather-advice");
+  document.getElementById("monthlyWeatherCompare").textContent = "";
   if (weatherCache.has(key)) {
     const cached = weatherCache.get(key);
     if (Date.now() - cached.fetchedAt < 15 * 60 * 1000) {
@@ -2857,6 +3342,7 @@ async function loadDestinationWeather(key, card, experience) {
         temperature: formatExperienceNumber(cached.temperature)
       });
       renderWeatherAdvice(cached.temperature);
+      renderMonthlyWeatherComparison(cached.temperature, experience);
       return;
     }
   }
@@ -2896,6 +3382,7 @@ async function loadDestinationWeather(key, card, experience) {
       temperature: formatExperienceNumber(temperature)
     });
     renderWeatherAdvice(temperature);
+    renderMonthlyWeatherComparison(temperature, experience);
   } catch (error) {
     console.warn(`Could not load current weather for landmark "${key}".`, error);
     if (activeExperienceLandmark !== key) return;
@@ -3029,6 +3516,70 @@ document.getElementById("dupeButton").addEventListener("click", event => {
   const card = getLandmarkCard(event.currentTarget.dataset.landmark);
   if (card) openInfoModal(card);
 });
+document.getElementById("personalityQuizOpen").addEventListener("click", () => {
+  resetPersonalityQuiz();
+  openFeatureOverlay(personalityQuizOverlay);
+});
+document.querySelectorAll(".quiz-question").forEach(question => {
+  question.addEventListener("click", event => {
+    const button = event.target.closest("[data-quiz-tag]");
+    if (!button) return;
+    selectedQuizAnswers[question.dataset.question] = button.dataset.quizTag;
+    question.querySelectorAll("[data-quiz-tag]").forEach(option => {
+      option.setAttribute("aria-pressed", String(option === button));
+    });
+    document.getElementById("quizStatus").textContent = "";
+  });
+});
+document.getElementById("personalityQuizForm").addEventListener("submit", event => {
+  event.preventDefault();
+  renderPersonalityQuizResult();
+});
+document.getElementById("quizMatchOpen").addEventListener("click", event => {
+  const card = getLandmarkCard(event.currentTarget.dataset.landmark);
+  closeFeatureOverlay(personalityQuizOverlay);
+  if (card) openInfoModal(card);
+});
+document.getElementById("travelInsights").addEventListener("click", event => {
+  const button = event.target.closest("[data-companion-mode]");
+  if (!button) return;
+  const experience = landmarkExperiences[activeExperienceLandmark];
+  const mode = button.dataset.companionMode;
+  document.querySelectorAll("[data-companion-mode]").forEach(option => {
+    option.setAttribute("aria-pressed", String(option === button));
+  });
+  document.getElementById("companionAdvice").textContent =
+    localizedExperience(experience?.companionAdvice?.[mode]);
+});
+document.getElementById("travelInsights").addEventListener("click", async event => {
+  const button = event.target.closest("[data-copy-phrase]");
+  if (!button) return;
+  const phrase = landmarkExperiences[activeExperienceLandmark]?.localPhrases?.[Number(button.dataset.copyPhrase)];
+  const status = document.getElementById("copyPhraseStatus");
+  if (!phrase?.local) {
+    status.textContent = featureTranslation("phraseCopyFailed");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(phrase.local);
+    status.textContent = featureTranslation("phraseCopied");
+  } catch (error) {
+    console.warn("Could not copy the local phrase to the clipboard.", error);
+    status.textContent = featureTranslation("phraseCopyFailed");
+  }
+});
+document.getElementById("storyLaunchButton").addEventListener("click", openStoryViewer);
+document.getElementById("storyViewerClose").addEventListener("click", closeStoryViewer);
+document.getElementById("storyNext").addEventListener("click", () => moveStory(1));
+document.getElementById("storyPrevious").addEventListener("click", () => moveStory(-1));
+document.getElementById("storyViewer").addEventListener("click", event => {
+  if (event.target.id === "storyViewer") closeStoryViewer();
+});
+document.addEventListener("keydown", event => {
+  if (document.getElementById("storyViewer").hidden) return;
+  if (event.key === "ArrowRight") moveStory(1);
+  if (event.key === "ArrowLeft") moveStory(-1);
+});
 document.getElementById("moodResults").addEventListener("click", event => {
   const button = event.target.closest(".mood-view-button");
   if (!button) return;
@@ -3063,6 +3614,41 @@ function renderInfoGallery(images, title) {
 
 const commonsImageCache = new Map();
 const commonsImageRequests = new Map();
+const commonsPhotoRequests = new Map();
+const quizPhotoStorageKey = "worldGuideLandmarkQuizPhotos";
+
+function isWikimediaImageUrl(source) {
+  try {
+    const url = new URL(source);
+    return url.protocol === "https:"
+      && ["thumb.wikimedia.org", "upload.wikimedia.org"].includes(url.hostname);
+  } catch (error) {
+    return false;
+  }
+}
+
+function readQuizPhotoCache() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(quizPhotoStorageKey) || "{}");
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) return new Map();
+    return new Map(Object.entries(stored).filter(([, url]) => isWikimediaImageUrl(url)));
+  } catch (error) {
+    console.warn("Could not read the stable landmark quiz photo cache.", error);
+    return new Map();
+  }
+}
+
+const quizPhotoCache = readQuizPhotoCache();
+
+function rememberQuizPhoto(landmarkId, url) {
+  if (!isWikimediaImageUrl(url)) return;
+  quizPhotoCache.set(landmarkId, url);
+  try {
+    localStorage.setItem(quizPhotoStorageKey, JSON.stringify(Object.fromEntries(quizPhotoCache)));
+  } catch (error) {
+    console.warn("Could not save the stable landmark quiz photo.", error);
+  }
+}
 
 function observeLandmarkCardPhotos() {
   if (!("IntersectionObserver" in window)) return;
@@ -3095,45 +3681,88 @@ function loadCommonsLandmarkImages(landmark, country) {
   if (commonsImageCache.has(landmark.id)) return Promise.resolve(commonsImageCache.get(landmark.id));
   if (commonsImageRequests.has(landmark.id)) return commonsImageRequests.get(landmark.id);
 
-  const searchTerms = [
-    `filetype:bitmap "${landmark.name.en}" ${landmark.city.en} ${country.name.en}`,
-    `filetype:bitmap ${landmark.name.en} ${landmark.city.en} ${country.name.en}`
-  ];
-  const request = (async () => {
-    const images = new Set();
-    for (const term of searchTerms) {
-      if (images.size >= 5) break;
-      const search = new URLSearchParams({
-        action: "query",
-        generator: "search",
-        gsrsearch: term,
-        gsrnamespace: "6",
-        gsrsize: "large",
-        gsrlimit: "30",
-        prop: "imageinfo",
-        iiprop: "url",
-        iiurlwidth: "1400",
-        format: "json",
-        origin: "*"
-      });
-      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${search}`);
-      if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}.`);
-      const result = await response.json();
-      const pages = Object.values(result.query?.pages || {})
-        .sort((a, b) => a.index - b.index);
-      pages.forEach(page => {
-        const url = page.imageinfo?.[0]?.thumburl;
-        if (typeof url === "string" && url.startsWith("https://thumb.wikimedia.org/")) images.add(url);
-      });
-    }
-    if (images.size < 5) throw new Error(featureTranslation("photosLoadFailed"));
-    const selectedImages = [...images].slice(0, 5);
-    commonsImageCache.set(landmark.id, selectedImages);
-    return selectedImages;
-  })()
+  const request = searchCommonsLandmarkImages(landmark, country, 5)
+    .then(images => {
+      if (images.length < 5) throw new Error(featureTranslation("photosLoadFailed"));
+      commonsImageCache.set(landmark.id, images);
+      return images;
+    })
     .finally(() => commonsImageRequests.delete(landmark.id));
   commonsImageRequests.set(landmark.id, request);
   return request;
+}
+
+function loadCommonsLandmarkPhoto(landmark, country) {
+  const cachedImages = commonsImageCache.get(landmark.id);
+  if (cachedImages?.some(isWikimediaImageUrl)) {
+    return Promise.resolve(cachedImages.find(isWikimediaImageUrl));
+  }
+  if (commonsPhotoRequests.has(landmark.id)) return commonsPhotoRequests.get(landmark.id);
+  const searchSinglePhoto = () => searchCommonsLandmarkImages(landmark, country, 1)
+    .then(images => images[0] || null);
+  const pendingGallery = commonsImageRequests.get(landmark.id);
+  const photoRequest = pendingGallery
+    ? pendingGallery
+      .then(images => images.find(isWikimediaImageUrl) || null)
+      .catch(() => null)
+      .then(url => url || searchSinglePhoto())
+    : searchSinglePhoto();
+  const request = photoRequest
+    .then(url => {
+      if (!url) throw new Error(featureTranslation("photosLoadFailed"));
+      return url;
+    })
+    .finally(() => commonsPhotoRequests.delete(landmark.id));
+  commonsPhotoRequests.set(landmark.id, request);
+  return request;
+}
+
+async function searchCommonsLandmarkImages(landmark, country, desiredCount) {
+  const landmarkName = landmark.name.en;
+  const normalizedName = landmarkName.replace(/[’']/g, "").replace(/\b(?:manor|house|site|complex)\b/gi, "").trim();
+  const cityName = landmark.city?.en || "";
+  const relevanceTokens = normalizedName.toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(token => token.length > 2 && !["historic", "district", "national", "park", "the", "and", "for", "from", "with", "city", "town", "of", "at", "in", "on", "by"].includes(token));
+  const searchTerms = [
+    `${landmarkName} ${cityName} ${country.name.en}`,
+    `${landmarkName} ${country.name.en}`,
+    `${normalizedName} ${country.name.en}`,
+    normalizedName
+  ];
+  const images = new Set();
+  for (const term of searchTerms) {
+    if (images.size >= desiredCount) break;
+    const search = new URLSearchParams({
+      action: "query",
+      generator: "search",
+      gsrsearch: term,
+      gsrnamespace: "6",
+      gsrsize: "large",
+      gsrlimit: "30",
+      prop: "imageinfo",
+      iiprop: "url",
+      iiurlwidth: "1400",
+      format: "json",
+      origin: "*"
+    });
+    const response = await fetch(`https://commons.wikimedia.org/w/api.php?${search}`);
+    if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}.`);
+    const result = await response.json();
+    const pages = Object.values(result.query?.pages || [])
+      .sort((a, b) => a.index - b.index);
+    for (const page of pages) {
+      const url = page.imageinfo?.[0]?.thumburl;
+      const title = page.title?.replace(/^File:/i, "") || "";
+      const normalizedTitle = title.toLowerCase();
+      const matchingTokens = relevanceTokens.filter(token => normalizedTitle.includes(token)).length;
+      const relevanceThreshold = Math.max(1, Math.ceil(relevanceTokens.length * 0.6));
+      const isIllustration = /\b(?:map|maps|graphic|diagram|locator|location|plan|blueprint|logo|flag|seal)\b/i.test(title);
+      if (isWikimediaImageUrl(url) && matchingTokens >= relevanceThreshold && !isIllustration) images.add(url);
+      if (images.size >= desiredCount) break;
+    }
+  }
+  return [...images].slice(0, desiredCount);
 }
 
 observeLandmarkCardPhotos();
@@ -3147,6 +3776,10 @@ function commonsSourceUrl(imageUrl) {
 function closeInfoModal() {
   document.getElementById("infoModal").classList.remove("open");
   document.getElementById("infoModal").setAttribute("aria-hidden", "true");
+  if (localTimeTimer) window.clearInterval(localTimeTimer);
+  localTimeTimer = null;
+  activeExperienceLandmark = "";
+  if (!document.getElementById("storyViewer").hidden) closeStoryViewer();
   document.body.style.overflow = "";
 }
 
@@ -3161,7 +3794,10 @@ document.getElementById("infoModalClose").addEventListener("click", closeInfoMod
 document.getElementById("infoModalBackdrop").addEventListener("click", closeInfoModal);
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeInfoModal();
+  if (event.key === "Escape") {
+    if (!document.getElementById("storyViewer").hidden) closeStoryViewer();
+    else closeInfoModal();
+  }
 });
 
 function createImageFallback(title = featureTranslation("brandTitle")) {
@@ -3192,6 +3828,7 @@ document.addEventListener("error", event => {
 
 const accountOverlay = document.getElementById("accountOverlay");
 const plannerOverlay = document.getElementById("plannerOverlay");
+const personalityQuizOverlay = document.getElementById("personalityQuizOverlay");
 const authForm = document.getElementById("authForm");
 const accountStatus = document.getElementById("accountStatus");
 const plannerStatus = document.getElementById("plannerStatus");
@@ -3231,6 +3868,116 @@ let savedTrips = [];
 let selectedAvatarFile = null;
 let avatarPreviewUrl = "";
 
+const localAuthTranslations = {
+  ar: {
+    authSubtitleSignIn: "سجّل الدخول للعودة إلى رحلاتك المحفوظة.",
+    authSubtitleSignUp: "أنشئ حساباً محلياً لحفظ معالمك وتفضيلاتك على هذا الجهاز.",
+    authIdentity: "اسم المستخدم أو البريد الإلكتروني",
+    authEmail: "البريد الإلكتروني",
+    authUsername: "اسم المستخدم",
+    authUsernameHint: "2–32 حرفاً أو رقماً",
+    forgotPassword: "نسيت كلمة المرور؟",
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
+    passwordStrength: "قوة كلمة المرور",
+    passwordWeak: "ضعيفة",
+    passwordMedium: "متوسطة",
+    passwordStrong: "قوية",
+    travelStyleLabel: "أسلوب السفر المفضل",
+    styleSolo: "فردي",
+    styleFriends: "مع الأصدقاء",
+    styleFamily: "عائلي",
+    orLabel: "أو",
+    continueGoogleDemo: "المتابعة باستخدام Google (تجريبي)",
+    quickGuest: "الدخول كزائر محفوظ",
+    newHere: "جديد في الموقع؟",
+    alreadyHaveAccount: "لديك حساب بالفعل؟",
+    signedInAs: "مسجل الدخول باسم",
+    savedLandmarks: "معالم محفوظة",
+    savedLandmarksAction: "معالمي المحفوظة",
+    showAllLandmarks: "عرض كل المعالم",
+    profileSettings: "إعدادات الحساب",
+    switchTheme: "تبديل المظهر",
+    userMenuLabel: "قائمة الحساب",
+    authLoadingSignIn: "جارٍ تسجيل الدخول...",
+    authLoadingSignUp: "جارٍ إنشاء الحساب...",
+    authInvalidCredentials: "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    authInvalidEmail: "أدخل بريداً إلكترونياً صالحاً.",
+    authInvalidUsername: "اسم المستخدم مطلوب؛ استخدم 2 إلى 32 حرفاً أو رقماً أو . _ -",
+    authPasswordTooShort: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    authUsernameTaken: "اسم المستخدم مستخدم بالفعل.",
+    authEmailTaken: "يوجد حساب بهذا البريد الإلكتروني بالفعل.",
+    authLocalStorageUnavailable: "تعذر الوصول إلى التخزين المحلي في هذا المتصفح.",
+    authCryptoUnavailable: "يلزم اتصال آمن أو localhost لتأمين كلمة المرور على هذا الجهاز.",
+    authSignupSuccess: "تم إنشاء الحساب وتسجيل الدخول على هذا الجهاز.",
+    authGuestSuccess: "دخلت كزائر. ستُحفظ المفضلة لهذا الزائر على هذا الجهاز.",
+    authGoogleDemoSuccess: "تم إنشاء جلسة Google تجريبية محلية؛ لم يتم الاتصال بـ Google.",
+    authForgotLocalHint: "الحسابات محلية ولا يمكن إرسال رابط استعادة. استخدم كلمة مرورك على هذا الجهاز؛ لا يمكن إثبات ملكية البريد دون خدمة خارجية.",
+    authDemoOnlyHint: "تسجيل Google هنا تجريبي ومحلي فقط، ولا يمثل مصادقة Google فعلية.",
+    authProfileSaved: "تم حفظ إعدادات الحساب على هذا الجهاز.",
+    authAvatarStorageError: "الصورة كبيرة على التخزين المحلي. اختر صورة أصغر من 1 ميجابايت.",
+    authFavoriteAdded: "أُضيف المعلم إلى المفضلة.",
+    authFavoriteRemoved: "أُزيل المعلم من المفضلة.",
+    authNoFavorites: "لم تحفظ أي معالم بعد.",
+    authPasswordHashError: "تعذر تأمين كلمة المرور. لم يتم حفظ الحساب."
+  },
+  en: {
+    authSubtitleSignIn: "Sign in to get back to your saved trips.",
+    authSubtitleSignUp: "Create a local account to save landmarks and preferences on this device.",
+    authIdentity: "Username or email address",
+    authEmail: "Email address",
+    authUsername: "Username",
+    authUsernameHint: "2–32 letters, numbers, or symbols",
+    forgotPassword: "Forgot password?",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    passwordStrength: "Password strength",
+    passwordWeak: "Weak",
+    passwordMedium: "Medium",
+    passwordStrong: "Strong",
+    travelStyleLabel: "Preferred travel style",
+    styleSolo: "Solo",
+    styleFriends: "With friends",
+    styleFamily: "Family",
+    orLabel: "OR",
+    continueGoogleDemo: "Continue with Google (demo)",
+    quickGuest: "Continue as a saved guest",
+    newHere: "New here?",
+    alreadyHaveAccount: "Already have an account?",
+    signedInAs: "Signed in as",
+    savedLandmarks: "saved landmarks",
+    savedLandmarksAction: "Saved landmarks",
+    showAllLandmarks: "Show all landmarks",
+    profileSettings: "Profile settings",
+    switchTheme: "Switch theme",
+    userMenuLabel: "Account menu",
+    authLoadingSignIn: "Signing in...",
+    authLoadingSignUp: "Creating your account...",
+    authInvalidCredentials: "Incorrect username/email or password.",
+    authInvalidEmail: "Enter a valid email address.",
+    authInvalidUsername: "Username is required; use 2–32 letters, numbers, . _ or -",
+    authPasswordTooShort: "Password must be at least 8 characters.",
+    authUsernameTaken: "That username is already in use.",
+    authEmailTaken: "An account with that email already exists.",
+    authLocalStorageUnavailable: "Local storage is unavailable in this browser.",
+    authCryptoUnavailable: "A secure context or localhost is required to protect passwords on this device.",
+    authSignupSuccess: "Account created and signed in on this device.",
+    authGuestSuccess: "Signed in as a guest. This guest's favorites are saved on this device.",
+    authGoogleDemoSuccess: "Local Google demo session created; Google was not contacted.",
+    authForgotLocalHint: "Accounts are stored locally, so no recovery email can be sent. Use the password saved on this device; email ownership cannot be verified without a server.",
+    authDemoOnlyHint: "Google sign-in here is a local demo only, not real Google authentication.",
+    authProfileSaved: "Account settings saved on this device.",
+    authAvatarStorageError: "That image is too large for local storage. Choose an image under 1 MB.",
+    authFavoriteAdded: "Landmark added to favorites.",
+    authFavoriteRemoved: "Landmark removed from favorites.",
+    authNoFavorites: "You have not saved any landmarks yet.",
+    authPasswordHashError: "Could not protect the password. The account was not saved."
+  }
+};
+Object.entries(localAuthTranslations).forEach(([language, dictionary]) => {
+  Object.assign(translations[language], dictionary);
+});
+
 function featureTranslation(key) {
   const lang = document.documentElement.lang || "ar";
   return translations[lang]?.[key] || translations.en[key] || key;
@@ -3248,7 +3995,7 @@ function setFeatureStatus(element, message, type = "") {
 }
 
 function openFeatureOverlay(overlay) {
-  [accountOverlay, plannerOverlay].forEach(item => {
+  [accountOverlay, plannerOverlay, personalityQuizOverlay].forEach(item => {
     item.classList.remove("open");
     item.setAttribute("aria-hidden", "true");
   });
@@ -3523,6 +4270,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeFeatureOverlay(accountOverlay);
     closeFeatureOverlay(plannerOverlay);
+    closeFeatureOverlay(personalityQuizOverlay);
   }
 });
 
@@ -3778,4 +4526,1280 @@ saveTripButton.addEventListener("click", async () => {
   }
 });
 
+const homepageTravelTranslations = {
+  ar: {
+    liveRibbonKicker: "مؤشرات مستكشف العالم", liveRibbonTitle: "العالم في لمحة",
+    statLandmarks: "معلم", statCountries: "دولة", statContinents: "قارة", statTallest: "أطول معلم",
+    dailyWonderLabel: "معلومة اليوم", exploreLandmark: "استكشف المعلم",
+    worldTimeTitle: "الوقت الآن حول العالم", searchTimeZones: "ابحث عن مدينة أو منطقة زمنية...",
+    searchTimeZonesLabel: "ابحث عن مدينة أو منطقة زمنية", timeZoneResults: "نتائج البحث عن المناطق الزمنية",
+    timeZoneAdded: "تمت إضافة التوقيت.", timeZoneAlreadyShown: "هذا التوقيت معروض بالفعل.",
+    timeZoneNoResults: "لا توجد مناطق زمنية مطابقة.", removeTimeZone: "إزالة التوقيت",
+    globalGreetingTitle: "تحية من العالم",
+    copyGreeting: "انسخ التحية", greetingCopied: "تم نسخ التحية.", greetingCopyFailed: "تعذر النسخ؛ يمكنك تحديد العبارة ونسخها.",
+    seasonalTickerLabel: "ملاحظات موسمية",
+    discoveryKicker: "استكشف بذكاء", discoveryTitle: "فلاتر الرحلة السريعة", resetFilters: "إعادة ضبط كل الفلاتر",
+    colorFilterTitle: "استكشف حسب الألوان", continentFilterTitle: "القارات", climateFilterTitle: "المناخ والطابع",
+    monthFilterTitle: "أفضل شهر للزيارة", budgetMaxLabel: "الميزانية اليومية القصوى", anyBudget: "أي ميزانية",
+    durationLabel: "مدة الرحلة", anyDuration: "أي مدة", daysThree: "3 أيام", daysWeek: "أسبوع", daysTwoWeeks: "أسبوعان",
+    quietPlaces: "أماكن هادئة بعيدة عن الزحام", flightDurationLabel: "مدة الطيران التقديرية", anyFlight: "كل المدد",
+    flightUnderFour: "أقل من 4 ساعات", flightFourToEight: "4–8 ساعات", flightOverEight: "أكثر من 8 ساعات",
+    useMyLocation: "استخدم موقعي", sortNearest: "رتب من الأقرب", locationLoading: "جارٍ تحديد موقعك...",
+    locationUnavailable: "تعذر تحديد الموقع؛ نستخدم القاهرة كنقطة انطلاق.", locationDenied: "لم يُسمح باستخدام الموقع؛ نستخدم القاهرة.",
+    locationReady: "تم تحديث نقطة الانطلاق.", spotlightTitle: "ترشيحات اليوم", spinGlobe: "لف الكرة الأرضية",
+    nearestPick: "الأقرب إلى نقطة انطلاقك", monthPick: "مناسب لهذا الشهر", editorPick: "اختيار المحررين",
+    openDetails: "افتح التفاصيل", randomPick: "وجهتك العشوائية", flightTime: "طيران تقديري",
+    liveTimeDifference: "فرق {hours} ساعة {direction}", liveTimeAhead: "متقدمة", liveTimeBehind: "متأخرة",
+    monthNames: "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر",
+    colorCoastal: "أزرق ساحلي", colorDesert: "ذهبي صحراوي", colorTropical: "أخضر استوائي", colorSnow: "أبيض ثلجي", colorUrban: "ألوان المدينة",
+    climateCoastal: "ساحلي", climateMountain: "جبلي", climateDesert: "صحراوي", climateUrban: "حضري", climateHistoric: "تراثي",
+    continentAfrica: "أفريقيا", continentEurope: "أوروبا", continentAsia: "آسيا", continentNorthAmerica: "أمريكا الشمالية",
+    continentSouthAmerica: "أمريكا الجنوبية", continentOceania: "أوقيانوسيا",
+    travelToolsKicker: "مركز تجهيز الرحلة", travelToolsTitle: "أدوات السفر التفاعلية",
+    toolLauncherTitle: "اختر أداة", backToLandmarks: "العودة إلى المعالم",
+    openSelectedLandmark: "عرض تفاصيل المعلم",
+    travelToolsIntro: "قارن الوجهات، خطط ميزانيتك، واستعد لرحلتك في مكان واحد.",
+    toolWeather: "الطقس", toolCompare: "مقارنة المعالم", toolCosts: "تكاليف المدن", toolPacking: "قائمة الشنطة", toolGame: "تحدي المعالم",
+    weatherToolTitle: "طقس الوجهة مقابل القاهرة", weatherToolNote: "بيانات الطقس الحالية تعتمد على خدمة الطقس وقد لا تتوفر دون اتصال.",
+    chooseDestination: "اختر معلماً", searchToolLandmarks: "ابحث عن معلم أو دولة...",
+    toolSearchResults: "عدد النتائج: {count}", toolSearchNoResults: "لا توجد معالم مطابقة.",
+    compareWeather: "قارن الطقس", weatherLoading: "جارٍ جلب درجات الحرارة...",
+    weatherUnavailable: "تعذر جلب الطقس الآن. حاول مرة أخرى لاحقاً.", weatherResult: "الآن: {destination} {destinationTemp}°م · القاهرة {cairoTemp}°م.",
+    wearCold: "الطقس بارد: معطف وملابس دافئة مناسبة.", wearCool: "طقس معتدل مائل للبرودة: جاكيت خفيف.", wearMild: "أجواء لطيفة: ملابس مريحة وحذاء مشي.", wearHot: "طقس حار: ملابس خفيفة وماء وغطاء للرأس.",
+    comparatorTitle: "مقارنة معلمين جنباً إلى جنب", comparisonEstimateNote: "الميزانية ومدة الطيران تقديريتان للتخطيط الأولي.",
+    landmarkOne: "المعلم الأول", landmarkTwo: "المعلم الثاني", compareMetric: "المعيار", metricCountry: "الدولة",
+    metricHeight: "الارتفاع", metricArea: "العرض (إن توفر)", metricBudget: "ميزانية يومية تقريبية",
+    metricFlight: "مدة الطيران من نقطة الانطلاق", metricCrowd: "الازدحام المتوقع", metricBestMonths: "أفضل أشهر الزيارة",
+    crowdLow: "منخفض", crowdModerate: "متوسط", crowdHigh: "مرتفع", noData: "غير متوفر",
+    cityCostsTitle: "مؤشر تكلفة المدينة", cityCostsNote: "مقارنة تقريبية للوجبة والتنقل والتذكرة بالدولار الأمريكي.",
+    mealCost: "وجبة", transportCost: "تنقل", ticketCost: "تذكرة", dailyCost: "مجموع اليوم",
+    packingTitle: "قائمة تجهيز ذكية", packingNote: "اختياراتك تُحفظ محلياً على هذا الجهاز.", packingDays: "عدد الأيام",
+    generatePacking: "أنشئ قائمتي", addPackingItem: "أضف غرضاً خاصاً", addItem: "إضافة", packingItemPlaceholder: "مثال: شاحن إضافي",
+    packingDaysInvalid: "أدخل مدة من يوم إلى 60 يوماً.", packingGenerated: "تم تحديث قائمة التجهيز.",
+    packPassport: "جواز السفر والوثائق", packPhone: "الهاتف والشاحن", packMedicine: "الأدوية الشخصية",
+    packWater: "زجاجة ماء قابلة لإعادة الاستخدام", packSun: "واقي شمس وقبعة", packWarm: "ملابس دافئة وطبقات إضافية",
+    packRain: "معطف مطر خفيف", packShoes: "حذاء مشي مريح", packSwim: "ملابس سباحة", packAdapter: "محول كهربائي",
+    guessGameTitle: "خمن المعلم من الصورة", gameScore: "نقاطك", gameHint: "تلميح: {country} · {category}",
+    gameCorrect: "إجابة صحيحة! أحسنت.", gameIncorrect: "ليست هذه الإجابة. المعلم هو {name}.", nextQuestion: "السؤال التالي",
+    gamePhotoLoading: "جارٍ تحميل صورة المعلم من ويكيميديا...",
+    gamePhotoUnavailable: "تعذر تحميل صورة هذا المعلم؛ تظهر بطاقة توضيحية بدلاً منها.",
+    spinBusy: "تدور الكرة الأرضية...", seasonGeneral: "راجع الطقس المحلي ومواعيد الزيارة الرسمية قبل الانطلاق.",
+    storageUnavailable: "تعذر الحفظ على هذا الجهاز.",
+    budgetEstimateNote: "الميزانية والازدحام والموسم تقديرات إرشادية؛ تحقق من المعلومات المحلية قبل السفر.",
+    noSpotlight: "لا توجد معالم متاحة لهذه الفلاتر."
+  },
+  en: {
+    liveRibbonKicker: "World explorer stats", liveRibbonTitle: "The world at a glance",
+    statLandmarks: "landmarks", statCountries: "countries", statContinents: "continents", statTallest: "tallest landmark",
+    dailyWonderLabel: "Daily wonder", exploreLandmark: "Explore this landmark",
+    worldTimeTitle: "Local time around the world", searchTimeZones: "Search a city or time zone...",
+    searchTimeZonesLabel: "Search cities and time zones", timeZoneResults: "Time zone search results",
+    timeZoneAdded: "Time zone added.", timeZoneAlreadyShown: "This time zone is already shown.",
+    timeZoneNoResults: "No matching time zones.", removeTimeZone: "Remove time zone",
+    globalGreetingTitle: "A greeting from around the world",
+    copyGreeting: "Copy greeting", greetingCopied: "Greeting copied.", greetingCopyFailed: "Could not copy; select and copy the phrase manually.",
+    seasonalTickerLabel: "Seasonal notes",
+    discoveryKicker: "Explore smarter", discoveryTitle: "Quick discovery filters", resetFilters: "Reset all filters",
+    colorFilterTitle: "Explore by color", continentFilterTitle: "Continents", climateFilterTitle: "Climate & setting",
+    monthFilterTitle: "Best month to visit", budgetMaxLabel: "Maximum daily budget", anyBudget: "Any budget",
+    durationLabel: "Trip duration", anyDuration: "Any duration", daysThree: "3 days", daysWeek: "One week", daysTwoWeeks: "Two weeks",
+    quietPlaces: "Quiet places away from crowds", flightDurationLabel: "Estimated flight time", anyFlight: "Any duration",
+    flightUnderFour: "Under 4 hours", flightFourToEight: "4–8 hours", flightOverEight: "Over 8 hours",
+    useMyLocation: "Use my location", sortNearest: "Sort nearest first", locationLoading: "Finding your location...",
+    locationUnavailable: "Could not locate you; using Cairo as the starting point.", locationDenied: "Location permission was denied; using Cairo.",
+    locationReady: "Starting point updated.", spotlightTitle: "Today's spotlight", spinGlobe: "Spin the Globe",
+    nearestPick: "Nearest to your starting point", monthPick: "A good fit this month", editorPick: "Editor's pick",
+    openDetails: "Open details", randomPick: "Your random destination", flightTime: "Est. flight",
+    liveTimeDifference: "{hours} hours {direction} your device", liveTimeAhead: "ahead of", liveTimeBehind: "behind",
+    monthNames: "January,February,March,April,May,June,July,August,September,October,November,December",
+    colorCoastal: "Coastal blue", colorDesert: "Desert gold", colorTropical: "Tropical green", colorSnow: "Snow white", colorUrban: "Urban vibrant",
+    climateCoastal: "Coastal", climateMountain: "Mountain", climateDesert: "Desert", climateUrban: "Urban", climateHistoric: "Historic",
+    continentAfrica: "Africa", continentEurope: "Europe", continentAsia: "Asia", continentNorthAmerica: "North America",
+    continentSouthAmerica: "South America", continentOceania: "Oceania",
+    travelToolsKicker: "Plan your next trip", travelToolsTitle: "Interactive travel tools",
+    toolLauncherTitle: "Choose a tool", backToLandmarks: "Back to landmarks",
+    openSelectedLandmark: "View landmark details",
+    travelToolsIntro: "Compare destinations, plan your budget, and get ready for your trip in one place.",
+    toolWeather: "Weather", toolCompare: "Compare landmarks", toolCosts: "City costs", toolPacking: "Packing list", toolGame: "Landmark quiz",
+    weatherToolTitle: "Destination weather vs. Cairo", weatherToolNote: "Live weather depends on the weather service and may be unavailable offline.",
+    chooseDestination: "Choose a landmark", searchToolLandmarks: "Search landmarks or countries...",
+    toolSearchResults: "{count} results", toolSearchNoResults: "No matching landmarks.",
+    compareWeather: "Compare weather", weatherLoading: "Loading current temperatures...",
+    weatherUnavailable: "Could not load weather right now. Please try again later.", weatherResult: "Now: {destination} {destinationTemp}°C · Cairo {cairoTemp}°C.",
+    wearCold: "Cold: pack a coat and warm layers.", wearCool: "Cool: bring a light jacket.", wearMild: "Mild: comfortable clothes and walking shoes.", wearHot: "Hot: light clothing, water, and a hat.",
+    comparatorTitle: "Side-by-side landmark comparison", comparisonEstimateNote: "Budgets and flight times are planning estimates.",
+    landmarkOne: "Landmark one", landmarkTwo: "Landmark two", compareMetric: "Metric", metricCountry: "Country",
+    metricHeight: "Height", metricArea: "Width (if available)", metricBudget: "Approx. daily budget",
+    metricFlight: "Est. flight from starting point", metricCrowd: "Expected crowd level", metricBestMonths: "Best months to visit",
+    crowdLow: "Low", crowdModerate: "Moderate", crowdHigh: "High", noData: "Not available",
+    cityCostsTitle: "City cost pulse", cityCostsNote: "Approximate meal, transport, and ticket costs in US dollars.",
+    mealCost: "Meal", transportCost: "Transport", ticketCost: "Ticket", dailyCost: "Daily total",
+    packingTitle: "Smart packing checklist", packingNote: "Your checklist is saved locally on this device.", packingDays: "Number of days",
+    generatePacking: "Generate my list", addPackingItem: "Add a custom item", addItem: "Add", packingItemPlaceholder: "e.g. Spare charger",
+    packingDaysInvalid: "Enter a trip length from 1 to 60 days.", packingGenerated: "Packing checklist updated.",
+    packPassport: "Passport and travel documents", packPhone: "Phone and charger", packMedicine: "Personal medication",
+    packWater: "Reusable water bottle", packSun: "Sunscreen and hat", packWarm: "Warm clothes and extra layers",
+    packRain: "Light rain jacket", packShoes: "Comfortable walking shoes", packSwim: "Swimwear", packAdapter: "Power adapter",
+    guessGameTitle: "Guess the landmark from its photo", gameScore: "Score", gameHint: "Hint: {country} · {category}",
+    gameCorrect: "Correct! Nice guess.", gameIncorrect: "Not quite. The landmark is {name}.", nextQuestion: "Next question",
+    gamePhotoLoading: "Loading a landmark photo from Wikimedia...",
+    gamePhotoUnavailable: "This photo could not be loaded; an illustrated card is shown instead.",
+    spinBusy: "Spinning the globe...", seasonGeneral: "Check local weather and official opening information before you go.",
+    storageUnavailable: "This device could not save the item.",
+    budgetEstimateNote: "Budget, crowd, and seasonal data are planning estimates; check locally before you travel.",
+    noSpotlight: "No landmarks match these filters."
+  }
+};
+Object.entries(homepageTravelTranslations).forEach(([language, dictionary]) => {
+  Object.assign(translations[language], dictionary);
+});
+
+const homepageDataFactory = window.WORLD_GUIDE_ADDITIONAL_DATA.createHomepageLandmarkFields;
+const homepageRowsById = new Map((window.WORLD_GUIDE_ADDITIONAL_DATA.landmarks || []).map(row => [row[0], row]));
+const homepageProfiles = new Map();
+document.querySelectorAll("#cardsGrid .landmark-card").forEach((card, index) => {
+  card.dataset.homeOrder = String(index);
+});
+const homepageWorldIds = new Set(worldLandmarks.map(landmark => landmark.id));
+const homepageStaticLandmarks = [...document.querySelectorAll("#cardsGrid .landmark-card")]
+  .filter(card => !homepageWorldIds.has(card.dataset.landmark))
+  .map(card => {
+    const id = card.dataset.landmark;
+    const title = card.querySelector("h3");
+    const titleKey = title?.dataset.i18n;
+    const locationElement = card.querySelector("[data-location]");
+    const locationKey = locationElement?.dataset.location;
+    const categoryElement = card.querySelector(".card-label");
+    const categoryKey = categoryElement?.dataset.i18n;
+    const descriptionElement = card.querySelector(".card-description");
+    const descriptionKey = descriptionElement?.dataset.i18n;
+    const names = window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkNames[id] || {};
+    const city = homepageProfiles.get(id)?.city || landmarkExperiences[id]?.city || {};
+    const name = {
+      ar: names.ar || translations.ar[titleKey] || title?.textContent || id,
+      en: names.en || translations.en[titleKey] || title?.textContent || id
+    };
+    const category = {
+      ar: translations.ar[categoryKey] || categoryElement?.textContent || "معلم",
+      en: translations.en[categoryKey] || categoryElement?.textContent || "Landmark"
+    };
+    const description = {
+      ar: translations.ar[descriptionKey] || descriptionElement?.textContent || "",
+      en: translations.en[descriptionKey] || descriptionElement?.textContent || ""
+    };
+    return {
+      id,
+      country: card.dataset.country,
+      name,
+      city: {
+        ar: city.ar || translations.ar[locationKey] || locationElement?.textContent || "",
+        en: city.en || translations.en[locationKey] || locationElement?.textContent || ""
+      },
+      category,
+      description,
+      history: detailContent.ar?.[id] || detailContent.en?.[id]
+        ? { ar: detailContent.ar[id]?.history || "", en: detailContent.en[id]?.history || "" }
+        : description,
+      images: [card.querySelector(".card-image img")?.src || ""]
+    };
+  });
+const homepageLandmarks = [...worldLandmarks, ...homepageStaticLandmarks].map(landmark => {
+  const row = homepageRowsById.get(landmark.id);
+  const category = row?.[2] || (landmark.id === "khan" ? "market" : "monument");
+  const existing = landmarkExperiences[landmark.id] || {};
+  const generated = homepageDataFactory
+    ? homepageDataFactory(landmark.id, landmark.country, category, landmark.city.en, localizedWorldText(landmark.name, landmark, "name"))
+    : {};
+  const profile = Object.assign(generated, existing);
+  landmarkExperiences[landmark.id] = profile;
+  homepageProfiles.set(landmark.id, profile);
+  return landmark;
+});
+const homepageOrigin = { lat: 30.0444, lng: 31.2357 };
+let homepageLocation = { ...homepageOrigin };
+let nearestSortEnabled = false;
+let currentSeasonalIndex = 0;
+let currentGuessLandmarkId = "";
+let currentGuessAnswered = false;
+let guessGameScore = 0;
+const homepageDiscoveryState = {
+  color: "",
+  continent: "",
+  climate: "",
+  month: 0,
+  budget: 0,
+  days: 0,
+  quiet: false,
+  flight: 0
+};
+const homepageColorOptions = [
+  ["coastal-blue", "colorCoastal", "#3b82a0"],
+  ["desert-gold", "colorDesert", "#c89c54"],
+  ["tropical-green", "colorTropical", "#3f8764"],
+  ["snow-white", "colorSnow", "#dce6ed"],
+  ["urban-vibrant", "colorUrban", "#d26a56"]
+];
+const homepageClimateOptions = ["coastal", "mountain", "desert", "urban", "historic"];
+const homepageContinentOptions = ["africa", "europe", "asia", "north-america", "south-america", "oceania"];
+const homepageTimeZones = [
+  { city: { ar: "القاهرة", en: "Cairo", es: "El Cairo", ru: "Каир", zh: "开罗", fr: "Le Caire", ja: "カイロ", ko: "카이로" }, zone: "Africa/Cairo" },
+  { city: { ar: "لندن", en: "London", es: "Londres", ru: "Лондон", zh: "伦敦", fr: "Londres", ja: "ロンドン", ko: "런던" }, zone: "Europe/London" },
+  { city: { ar: "دبي", en: "Dubai", es: "Dubái", ru: "Дубай", zh: "迪拜", fr: "Dubaï", ja: "ドバイ", ko: "두바이" }, zone: "Asia/Dubai" },
+  { city: { ar: "طوكيو", en: "Tokyo", es: "Tokio", ru: "Токио", zh: "东京", fr: "Tokyo", ja: "東京", ko: "도쿄" }, zone: "Asia/Tokyo" },
+  { city: { ar: "نيويورك", en: "New York", es: "Nueva York", ru: "Нью-Йорк", zh: "纽约", fr: "New York", ja: "ニューヨーク", ko: "뉴욕" }, zone: "America/New_York" },
+  { city: { ar: "سيدني", en: "Sydney", es: "Sídney", ru: "Сидней", zh: "悉尼", fr: "Sydney", ja: "シドニー", ko: "시드니" }, zone: "Australia/Sydney" }
+];
+const homepageTimeZoneAliases = {
+  "Asia/Riyadh": ["الرياض", "السعودية"],
+  "Asia/Dubai": ["دبي", "الإمارات"],
+  "Asia/Amman": ["عمان", "الأردن"],
+  "Asia/Kolkata": ["كولكاتا", "الهند"],
+  "Asia/Shanghai": ["شنغهاي", "الصين"],
+  "Asia/Singapore": ["سنغافورة"],
+  "Europe/Paris": ["باريس", "فرنسا"],
+  "Europe/Rome": ["روما", "إيطاليا"],
+  "Europe/Berlin": ["برلين", "ألمانيا"],
+  "Africa/Cairo": ["القاهرة", "مصر"],
+  "Europe/London": ["لندن", "المملكة المتحدة"],
+  "Asia/Tokyo": ["طوكيو", "اليابان"],
+  "America/New_York": ["نيويورك", "الولايات المتحدة"],
+  "Australia/Sydney": ["سيدني", "أستراليا"]
+};
+const homepageTimeZoneIds = typeof Intl.supportedValuesOf === "function"
+  ? Intl.supportedValuesOf("timeZone")
+  : homepageTimeZones.map(item => item.zone);
+const homepageTimeZoneCatalog = [...new Set([...homepageTimeZoneIds, ...homepageTimeZones.map(item => item.zone)])]
+  .map(zone => {
+    const known = homepageTimeZones.find(item => item.zone === zone);
+    return {
+      zone,
+      city: known?.city.en || zone.split("/").pop().replace(/_/g, " "),
+      aliases: [...Object.values(known?.city || {}), ...(homepageTimeZoneAliases[zone] || [])]
+    };
+  });
+let homepageAdditionalTimeZones = [];
+const homepageGreetings = [
+  { languageCode: "ja", phrase: "こんにちは", pronunciation: "Konnichiwa" },
+  { languageCode: "es", phrase: "Hola", pronunciation: "OH-la" },
+  { languageCode: "fr", phrase: "Bonjour", pronunciation: "bohn-ZHOOR" },
+  { languageCode: "ko", phrase: "안녕하세요", pronunciation: "Annyeonghaseyo" },
+  { languageCode: "el", phrase: "Γειά σου", pronunciation: "Yah-soo" },
+  { languageCode: "sw", phrase: "Jambo", pronunciation: "JAHM-boh" }
+];
+const homepagePackingKey = "worldGuidePackingChecklist";
+
+function homeTravelText(key) {
+  return featureTranslation(key);
+}
+
+function homepageLandmarkName(landmark) {
+  return localizedWorldText(landmark.name, landmark, "name");
+}
+
+function homepageLandmarkCountry(landmark) {
+  const country = worldCountries.find(item => item.id === landmark.country);
+  return country ? localizedWorldText(country.name) : homeTravelText("noData");
+}
+
+function homepageLandmarkSearchTerms(landmark) {
+  const country = worldCountries.find(item => item.id === landmark.country);
+  const values = [landmark.name, landmark.city, country?.name]
+    .flatMap(value => typeof value === "string"
+      ? [value]
+      : value && typeof value === "object"
+        ? Object.values(value).filter(item => typeof item === "string")
+        : []);
+  return values.join(" ").toLocaleLowerCase();
+}
+
+function homepageProfile(landmarkOrId) {
+  const id = typeof landmarkOrId === "string" ? landmarkOrId : landmarkOrId?.id;
+  return homepageProfiles.get(id) || {};
+}
+
+function homepageCard(landmarkOrId) {
+  const id = typeof landmarkOrId === "string" ? landmarkOrId : landmarkOrId?.id;
+  return document.querySelector(`.landmark-card[data-landmark="${CSS.escape(id || "")}"]`);
+}
+
+function homepageOpenLandmark(id) {
+  const card = homepageCard(id);
+  if (card) openInfoModal(card);
+}
+
+function homepageDistanceKm(coords) {
+  if (!Number.isFinite(coords?.lat) || !Number.isFinite(coords?.lng)) return Infinity;
+  const radians = value => value * Math.PI / 180;
+  const deltaLat = radians(coords.lat - homepageLocation.lat);
+  const deltaLng = radians(coords.lng - homepageLocation.lng);
+  const a = Math.sin(deltaLat / 2) ** 2
+    + Math.cos(radians(homepageLocation.lat)) * Math.cos(radians(coords.lat)) * Math.sin(deltaLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function homepageFlightHours(landmark) {
+  return Math.round(homepageDistanceKm(homepageProfile(landmark).coords) / 800 + 0.5);
+}
+
+function homepageMatchesDiscovery(card) {
+  const landmark = homepageLandmarks.find(item => item.id === card.dataset.landmark);
+  if (!landmark) return true;
+  const profile = homepageProfile(landmark);
+  const filters = homepageDiscoveryState;
+  if (filters.color && profile.colorTheme !== filters.color) return false;
+  if (filters.continent && profile.continent !== filters.continent) return false;
+  if (filters.climate && profile.climateType !== filters.climate) return false;
+  if (filters.month && !profile.bestMonths?.includes(filters.month)) return false;
+  if (filters.budget && profile.dailyBudgetUsd > filters.budget) return false;
+  if (filters.days && profile.recommendedDays > filters.days) return false;
+  if (filters.quiet && profile.crowdLevel !== "low") return false;
+  if (filters.flight) {
+    const hours = homepageFlightHours(landmark);
+    if (filters.flight === 4 && hours >= 4) return false;
+    if (filters.flight === 8 && (hours < 4 || hours > 8)) return false;
+    if (filters.flight === 9 && hours <= 8) return false;
+  }
+  return true;
+}
+window.homeDiscoveryMatches = homepageMatchesDiscovery;
+
+function sortHomepageCards() {
+  const grid = document.getElementById("cardsGrid");
+  if (!grid) return;
+  const cards = [...grid.querySelectorAll(".landmark-card")];
+  if (nearestSortEnabled) {
+    cards.sort((left, right) => homepageDistanceKm(homepageProfile(left.dataset.landmark).coords)
+      - homepageDistanceKm(homepageProfile(right.dataset.landmark).coords));
+  } else {
+    cards.sort((left, right) => Number(left.dataset.homeOrder) - Number(right.dataset.homeOrder));
+  }
+  cards.forEach(card => grid.appendChild(card));
+}
+window.sortHomeLandmarkCards = sortHomepageCards;
+
+function renderHomepageStats() {
+  const countries = new Set(homepageLandmarks.map(landmark => landmark.country).filter(Boolean));
+  const continents = new Set(homepageLandmarks.map(landmark => homepageProfile(landmark).continent).filter(Boolean));
+  const tallest = homepageLandmarks.reduce((best, landmark) => {
+    const height = homepageProfile(landmark).dimensions?.heightMeters;
+    return Number.isFinite(height) && (!best || height > best.height) ? { landmark, height } : best;
+  }, null);
+  document.getElementById("liveLandmarkCount").textContent = homepageLandmarks.length.toLocaleString(document.documentElement.lang);
+  document.getElementById("liveCountryCount").textContent = countries.size.toLocaleString(document.documentElement.lang);
+  document.getElementById("liveContinentCount").textContent = continents.size.toLocaleString(document.documentElement.lang);
+  document.getElementById("liveTallestName").textContent = tallest
+    ? `${homepageLandmarkName(tallest.landmark)} · ${tallest.height.toLocaleString(document.documentElement.lang)} m`
+    : homeTravelText("noData");
+}
+
+function renderDailyWonder() {
+  if (!homepageLandmarks.length) return;
+  const day = Math.floor(Date.now() / 86400000);
+  const landmark = homepageLandmarks[day % homepageLandmarks.length];
+  document.getElementById("dailyWonderTitle").textContent = homepageLandmarkName(landmark);
+  document.getElementById("dailyWonderFact").textContent =
+    localizedWorldText(landmark.history || landmark.description, landmark, landmark.history ? "history" : "description");
+  document.getElementById("dailyWonderOpen").dataset.landmark = landmark.id;
+}
+
+function renderHomepageClocks() {
+  const list = document.getElementById("worldTimeList");
+  list.replaceChildren();
+  const now = new Date();
+  const locale = localeTags[document.documentElement.lang] || "en";
+  const additionalZones = homepageAdditionalTimeZones.map(zone => ({
+    city: { ar: homepageTimeZoneCity(zone), en: homepageTimeZoneCity(zone) },
+    zone,
+    removable: true
+  }));
+  [...homepageTimeZones, ...additionalZones].forEach(({ city, zone, removable }) => {
+    const item = document.createElement("article");
+    item.className = "world-time-item";
+    const name = document.createElement("strong");
+    name.textContent = city[document.documentElement.lang] || city.en;
+    name.title = zone;
+    const time = document.createElement("span");
+    time.textContent = new Intl.DateTimeFormat(locale, {
+      timeZone: zone, hour: "numeric", minute: "2-digit"
+    }).format(now);
+    const offset = getTimeZoneOffsetHours(zone, now) - (-now.getTimezoneOffset() / 60);
+    const difference = document.createElement("small");
+    difference.textContent = offset === 0
+      ? homeTravelText("sameTime")
+      : homeTravelText("liveTimeDifference")
+        .replace("{hours}", formatExperienceNumber(Math.abs(offset), 1))
+        .replace("{direction}", homeTravelText(offset > 0 ? "liveTimeAhead" : "liveTimeBehind"));
+    item.append(name, time, difference);
+    if (removable) {
+      const remove = makeToolButton("×", {
+        "aria-label": `${homeTravelText("removeTimeZone")}: ${name.textContent}`,
+        "data-remove-time-zone": zone,
+        title: homeTravelText("removeTimeZone")
+      });
+      remove.className = "world-time-remove";
+      item.appendChild(remove);
+    }
+    list.appendChild(item);
+  });
+}
+
+function homepageTimeZoneCity(zone) {
+  const known = homepageTimeZones.find(item => item.zone === zone);
+  if (known) return known.city[document.documentElement.lang] || known.city.en;
+  const entry = homepageTimeZoneCatalog.find(item => item.zone === zone);
+  if (document.documentElement.lang === "ar") return homepageTimeZoneAliases[zone]?.[0] || entry?.city || zone;
+  return entry?.city || zone;
+}
+
+function renderHomepageTimeZoneResults(query) {
+  const results = document.getElementById("worldTimeSearchResults");
+  results.replaceChildren();
+  const normalized = query.trim().toLocaleLowerCase();
+  results.hidden = !normalized;
+  if (!normalized) return;
+  const matches = homepageTimeZoneCatalog.filter(item =>
+    `${item.city} ${item.zone} ${item.aliases.join(" ")}`.toLocaleLowerCase().includes(normalized)
+  ).slice(0, 12);
+  if (!matches.length) {
+    const empty = document.createElement("p");
+    empty.textContent = homeTravelText("timeZoneNoResults");
+    results.appendChild(empty);
+    return;
+  }
+  matches.forEach(({ zone, city }) => {
+    const button = makeToolButton(`${city} — ${zone}`, {
+      role: "option",
+      "data-add-time-zone": zone
+    });
+    results.appendChild(button);
+  });
+}
+
+function renderHomepageGreeting() {
+  const index = Math.floor(Date.now() / 86400000) % homepageGreetings.length;
+  const greeting = homepageGreetings[index];
+  const interfaceLanguage = document.documentElement.lang || "en";
+  const displayNames = typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames([interfaceLanguage], { type: "language" })
+    : null;
+  const interfaceGreeting = {
+    ar: "مرحباً",
+    en: "Hello",
+    es: "Hola",
+    ru: "Привет",
+    zh: "你好",
+    fr: "Bonjour",
+    ja: "こんにちは",
+    ko: "안녕하세요"
+  }[interfaceLanguage] || "";
+  const languageName = displayNames?.of(greeting.languageCode) || greeting.languageCode.toUpperCase();
+  document.getElementById("globalGreetingPhrase").textContent =
+    `${greeting.phrase} · ${greeting.pronunciation}`;
+  document.getElementById("globalGreetingMeaning").textContent =
+    interfaceGreeting ? `${languageName} — ${interfaceGreeting}` : languageName;
+  document.getElementById("copyGlobalGreeting").dataset.phrase = greeting.phrase;
+}
+
+function renderSeasonalTicker() {
+  if (!homepageLandmarks.length) return;
+  currentSeasonalIndex %= homepageLandmarks.length;
+  const landmark = homepageLandmarks[currentSeasonalIndex];
+  const event = homepageProfile(landmark).seasonalEvent;
+  const button = document.getElementById("seasonalTickerButton");
+  button.textContent = `${homepageLandmarkName(landmark)} — ${localizedExperience(event) || homeTravelText("seasonGeneral")}`;
+  button.dataset.landmark = landmark.id;
+}
+
+function makeToolButton(label, attributes = {}) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  Object.entries(attributes).forEach(([key, value]) => button.setAttribute(key, value));
+  return button;
+}
+
+function renderDiscoveryFilters() {
+  const lang = document.documentElement.lang || "en";
+  const colors = document.getElementById("colorFilterList");
+  colors.replaceChildren();
+  const allLabels = {
+    ar: { color: "الكل", continents: "كل القارات", climate: "كل الأجواء" },
+    en: { color: "All", continents: "All continents", climate: "All settings" },
+    es: { color: "Todos", continents: "Todos los continentes", climate: "Todos los entornos" },
+    ru: { color: "Все", continents: "Все континенты", climate: "Все условия" },
+    zh: { color: "全部", continents: "所有大洲", climate: "所有环境" },
+    fr: { color: "Tout", continents: "Tous les continents", climate: "Tous les environnements" },
+    ja: { color: "すべて", continents: "すべての大陸", climate: "すべての環境" },
+    ko: { color: "전체", continents: "모든 대륙", climate: "모든 환경" }
+  };
+  const localizedAll = allLabels[lang] || allLabels.en;
+  const allColor = makeToolButton(localizedAll.color, { "aria-pressed": String(!homepageDiscoveryState.color) });
+  allColor.className = "color-filter all-color-filter";
+  allColor.addEventListener("click", () => { homepageDiscoveryState.color = ""; updateHomeDiscovery(); });
+  colors.appendChild(allColor);
+  homepageColorOptions.forEach(([value, labelKey, color]) => {
+    const labelText = homeTravelText(labelKey);
+    const button = makeToolButton("", {
+      "aria-label": homeTravelText(labelKey),
+      "aria-pressed": String(homepageDiscoveryState.color === value),
+      title: labelText
+    });
+    button.className = "color-filter";
+    button.style.setProperty("--swatch-color", color);
+    button.dataset.color = value;
+    const swatch = document.createElement("span");
+    swatch.className = "color-filter-swatch";
+    swatch.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.className = "color-filter-name";
+    label.textContent = labelText;
+    button.append(swatch, label);
+    button.addEventListener("click", () => {
+      homepageDiscoveryState.color = homepageDiscoveryState.color === value ? "" : value;
+      updateHomeDiscovery();
+    });
+    colors.appendChild(button);
+  });
+  const continents = document.getElementById("continentFilterList");
+  continents.replaceChildren();
+  const allContinents = makeToolButton(localizedAll.continents, {
+    "aria-pressed": String(!homepageDiscoveryState.continent)
+  });
+  allContinents.addEventListener("click", () => { homepageDiscoveryState.continent = ""; updateHomeDiscovery(); });
+  continents.appendChild(allContinents);
+  homepageContinentOptions.forEach(value => {
+    const count = homepageLandmarks.filter(landmark => homepageProfile(landmark).continent === value).length;
+    const button = makeToolButton(`${homeTravelText(`continent${value.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join("")}`)} · ${count}`, {
+      "aria-pressed": String(homepageDiscoveryState.continent === value)
+    });
+    button.addEventListener("click", () => {
+      homepageDiscoveryState.continent = homepageDiscoveryState.continent === value ? "" : value;
+      updateHomeDiscovery();
+    });
+    continents.appendChild(button);
+  });
+  const climates = document.getElementById("climateFilterList");
+  climates.replaceChildren();
+  const allClimate = makeToolButton(localizedAll.climate, {
+    "aria-pressed": String(!homepageDiscoveryState.climate)
+  });
+  allClimate.addEventListener("click", () => { homepageDiscoveryState.climate = ""; updateHomeDiscovery(); });
+  climates.appendChild(allClimate);
+  homepageClimateOptions.forEach(value => {
+    const count = homepageLandmarks.filter(landmark => homepageProfile(landmark).climateType === value).length;
+    const button = makeToolButton(`${homeTravelText(`climate${value[0].toUpperCase()}${value.slice(1)}`)} · ${count}`, {
+      "aria-pressed": String(homepageDiscoveryState.climate === value)
+    });
+    button.addEventListener("click", () => {
+      homepageDiscoveryState.climate = homepageDiscoveryState.climate === value ? "" : value;
+      updateHomeDiscovery();
+    });
+    climates.appendChild(button);
+  });
+  const monthList = document.getElementById("monthFilterList");
+  monthList.replaceChildren();
+  const monthNames = homeTravelText("monthNames").split(",");
+  monthNames.forEach((month, index) => {
+    const button = makeToolButton(month, {
+      "aria-pressed": String(homepageDiscoveryState.month === index + 1),
+      "aria-label": month
+    });
+    button.addEventListener("click", () => {
+      homepageDiscoveryState.month = homepageDiscoveryState.month === index + 1 ? 0 : index + 1;
+      updateHomeDiscovery();
+    });
+    monthList.appendChild(button);
+  });
+  document.getElementById("budgetMax").value = String(homepageDiscoveryState.budget);
+  document.getElementById("availableDays").value = String(homepageDiscoveryState.days);
+  document.getElementById("quietPlacesOnly").checked = homepageDiscoveryState.quiet;
+  document.getElementById("flightDuration").value = String(homepageDiscoveryState.flight);
+  document.getElementById("sortNearest").setAttribute("aria-pressed", String(nearestSortEnabled));
+}
+
+function updateHomeDiscovery() {
+  renderDiscoveryFilters();
+  filterLandmarks(destinationSearch.value);
+  renderSpotlight();
+}
+
+function renderSpotlightCard(landmark, labelKey) {
+  const article = document.createElement("article");
+  article.className = "spotlight-card";
+  const heading = document.createElement("span");
+  heading.className = "spotlight-label";
+  heading.textContent = homeTravelText(labelKey);
+  const title = document.createElement("strong");
+  title.textContent = homepageLandmarkName(landmark);
+  const meta = document.createElement("small");
+  meta.textContent = `${homepageLandmarkCountry(landmark)} · ${Math.round(homepageDistanceKm(homepageProfile(landmark).coords)).toLocaleString(document.documentElement.lang)} km`;
+  const button = makeToolButton(homeTravelText("openDetails"));
+  button.dataset.landmark = landmark.id;
+  button.className = "spotlight-open";
+  article.append(heading, title, meta, button);
+  return article;
+}
+
+function renderSpotlight() {
+  const grid = document.getElementById("spotlightGrid");
+  if (!grid) return;
+  grid.replaceChildren();
+  const nearest = [...homepageLandmarks].sort((a, b) => homepageDistanceKm(homepageProfile(a).coords) - homepageDistanceKm(homepageProfile(b).coords))[0];
+  const currentMonth = new Date().getMonth() + 1;
+  const seasonal = homepageLandmarks.find(landmark => homepageProfile(landmark).bestMonths?.includes(currentMonth)) || homepageLandmarks[0];
+  const editor = homepageLandmarks.find(landmark => landmark.worldHeritage) || homepageLandmarks[Math.min(4, homepageLandmarks.length - 1)];
+  [
+    [nearest, "nearestPick"],
+    [seasonal, "monthPick"],
+    [editor, "editorPick"]
+  ].filter(([landmark]) => Boolean(landmark)).forEach(([landmark, label]) => {
+    grid.appendChild(renderSpotlightCard(landmark, label));
+  });
+}
+
+function refreshHomepageSelect(select, selectedValue = "") {
+  const previous = selectedValue || select.value;
+  const fragment = document.createDocumentFragment();
+  homepageLandmarks.forEach(landmark => {
+    const option = document.createElement("option");
+    option.value = landmark.id;
+    option.textContent = `${homepageLandmarkName(landmark)} — ${homepageLandmarkCountry(landmark)}`;
+    option.dataset.searchText = `${option.textContent} ${homepageLandmarkSearchTerms(landmark)}`.toLocaleLowerCase();
+    fragment.appendChild(option);
+  });
+  select.replaceChildren(fragment);
+  if (homepageProfiles.has(previous)) select.value = previous;
+}
+
+function renderHomepageToolSelects() {
+  ["weatherDestination", "compareLandmarkOne", "compareLandmarkTwo", "costLandmarkOne", "costLandmarkTwo", "packingDestination"]
+    .forEach(id => {
+      const select = document.getElementById(id);
+      if (select) refreshHomepageSelect(select);
+    });
+  if (homepageLandmarks.length > 1) {
+    if (document.getElementById("compareLandmarkOne").value === document.getElementById("compareLandmarkTwo").value) {
+      document.getElementById("compareLandmarkTwo").selectedIndex = 1;
+    }
+    if (document.getElementById("costLandmarkOne").value === document.getElementById("costLandmarkTwo").value) {
+      document.getElementById("costLandmarkTwo").selectedIndex = 1;
+    }
+  }
+  document.querySelectorAll("input[data-select-search]").forEach(filterHomepageToolSelect);
+  renderLandmarkComparison();
+  renderCityCostComparison();
+}
+
+function filterHomepageToolSelect(input) {
+  const select = document.getElementById(input.dataset.selectSearch);
+  if (!select) return;
+  const query = input.value.trim().toLocaleLowerCase();
+  let matches = 0;
+  [...select.options].forEach(option => {
+    const matched = !query || option.dataset.searchText.includes(query);
+    if (matched) matches += 1;
+    const keepSelectedVisible = option.selected;
+    option.hidden = Boolean(query && !matched && !keepSelectedVisible);
+    option.disabled = Boolean(query && !matched && !keepSelectedVisible);
+  });
+  const status = document.querySelector(`[data-search-status-for="${CSS.escape(select.id)}"]`);
+  if (status) {
+    status.textContent = !query ? ""
+      : matches
+        ? homeTravelText("toolSearchResults").replace("{count}", formatExperienceNumber(matches))
+        : homeTravelText("toolSearchNoResults");
+  }
+}
+
+function renderLandmarkComparison() {
+  const first = homepageLandmarks.find(landmark => landmark.id === document.getElementById("compareLandmarkOne").value);
+  const second = homepageLandmarks.find(landmark => landmark.id === document.getElementById("compareLandmarkTwo").value);
+  if (!first || !second) return;
+  document.getElementById("compareHeaderOne").textContent = homepageLandmarkName(first);
+  document.getElementById("compareHeaderTwo").textContent = homepageLandmarkName(second);
+  const getMonthLabel = profile => (profile.bestMonths || []).map(month => homeTravelText("monthNames").split(",")[month - 1]).join(", ");
+  const rows = [
+    [homeTravelText("metricCountry"), homepageLandmarkCountry(first), homepageLandmarkCountry(second)],
+    [homeTravelText("metricHeight"), `${homepageProfile(first).dimensions?.heightMeters || "—"} m`, `${homepageProfile(second).dimensions?.heightMeters || "—"} m`],
+    [homeTravelText("metricArea"), `${homepageProfile(first).dimensions?.widthMeters || "—"} m`, `${homepageProfile(second).dimensions?.widthMeters || "—"} m`],
+    [homeTravelText("metricBudget"), `$${homepageProfile(first).dailyBudgetUsd}`, `$${homepageProfile(second).dailyBudgetUsd}`],
+    [homeTravelText("metricFlight"), `${homepageFlightHours(first)} h`, `${homepageFlightHours(second)} h`],
+    [homeTravelText("metricCrowd"), homeTravelText(`crowd${homepageProfile(first).crowdLevel?.[0].toUpperCase()}${homepageProfile(first).crowdLevel?.slice(1)}`), homeTravelText(`crowd${homepageProfile(second).crowdLevel?.[0].toUpperCase()}${homepageProfile(second).crowdLevel?.slice(1)}`)],
+    [homeTravelText("metricBestMonths"), getMonthLabel(homepageProfile(first)), getMonthLabel(homepageProfile(second))]
+  ];
+  const body = document.getElementById("comparisonRows");
+  body.replaceChildren();
+  rows.forEach(values => {
+    const row = document.createElement("tr");
+    values.forEach((value, index) => {
+      const cell = document.createElement(index ? "td" : "th");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
+
+function renderCityCostComparison() {
+  const first = homepageLandmarks.find(landmark => landmark.id === document.getElementById("costLandmarkOne").value);
+  const second = homepageLandmarks.find(landmark => landmark.id === document.getElementById("costLandmarkTwo").value);
+  if (!first || !second) return;
+  const container = document.getElementById("cityCostResult");
+  container.replaceChildren();
+  const costs = [first, second].map(landmark => {
+    const values = homepageProfile(landmark).cityCosts || {};
+    return {
+      name: homepageLandmarkName(landmark),
+      meal: values.mealUsd || 0,
+      transport: values.transportUsd || 0,
+      ticket: values.ticketUsd || 0
+    };
+  });
+  const maxTotal = Math.max(...costs.map(cost => cost.meal + cost.transport + cost.ticket), 1);
+  costs.forEach(cost => {
+    const row = document.createElement("div");
+    row.className = "cost-pulse-row";
+    const title = document.createElement("strong");
+    title.textContent = cost.name;
+    const amount = cost.meal + cost.transport + cost.ticket;
+    const bar = document.createElement("div");
+    bar.className = "cost-pulse-track";
+    const fill = document.createElement("span");
+    fill.style.width = `${Math.max(4, amount / maxTotal * 100)}%`;
+    bar.appendChild(fill);
+    const breakdown = document.createElement("small");
+    breakdown.textContent = `${homeTravelText("mealCost")} $${cost.meal} · ${homeTravelText("transportCost")} $${cost.transport} · ${homeTravelText("ticketCost")} $${cost.ticket} · ${homeTravelText("dailyCost")} $${amount}`;
+    row.append(title, bar, breakdown);
+    container.appendChild(row);
+  });
+}
+
+async function loadGlobalWeatherComparison() {
+  const result = document.getElementById("globalWeatherResult");
+  const destination = homepageLandmarks.find(landmark => landmark.id === document.getElementById("weatherDestination").value);
+  if (!destination) return;
+  result.textContent = homeTravelText("weatherLoading");
+  const getTemperature = async coords => {
+    const url = new URL("https://api.open-meteo.com/v1/forecast");
+    url.search = new URLSearchParams({
+      latitude: String(coords.lat), longitude: String(coords.lng),
+      current: "temperature_2m", timezone: "auto"
+    }).toString();
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Weather service returned ${response.status}.`);
+    const data = await response.json();
+    const temperature = Number(data.current?.temperature_2m);
+    if (!Number.isFinite(temperature)) throw new Error("Weather service returned no current temperature.");
+    return temperature;
+  };
+  try {
+    const [destinationTemp, cairoTemp] = await Promise.all([
+      getTemperature(homepageProfile(destination).coords),
+      getTemperature(homepageOrigin)
+    ]);
+    const clothingKey = destinationTemp < 10 ? "wearCold"
+      : destinationTemp < 19 ? "wearCool"
+        : destinationTemp <= 27 ? "wearMild" : "wearHot";
+    result.textContent = `${homeTravelText("weatherResult")
+      .replace("{destination}", homepageLandmarkName(destination))
+      .replace("{destinationTemp}", formatExperienceNumber(destinationTemp, 1))
+      .replace("{cairoTemp}", formatExperienceNumber(cairoTemp, 1))} ${homeTravelText(clothingKey)}`;
+  } catch (error) {
+    console.warn("Could not load the global weather comparison.", error);
+    result.textContent = homeTravelText("weatherUnavailable");
+  }
+}
+
+function readPackingData() {
+  try {
+    const value = JSON.parse(localStorage.getItem(homepagePackingKey) || "{}");
+    return value && typeof value === "object" ? value : {};
+  } catch (error) {
+    console.warn("Could not read the packing checklist from local storage.", error);
+    return {};
+  }
+}
+
+function savePackingData(value) {
+  try {
+    localStorage.setItem(homepagePackingKey, JSON.stringify(value));
+  } catch (error) {
+    console.warn("Could not save the packing checklist to local storage.", error);
+    document.getElementById("packingList").dataset.storageError = "true";
+  }
+}
+
+function getPackingItems(landmark, days) {
+  const profile = homepageProfile(landmark);
+  const items = [
+    ["passport", "packPassport"], ["phone", "packPhone"], ["medicine", "packMedicine"],
+    ["shoes", "packShoes"], ["adapter", "packAdapter"]
+  ];
+  if (["desert", "coastal"].includes(profile.climateType)) items.push(["sun", "packSun"], ["water", "packWater"]);
+  if (profile.climateType === "mountain") items.push(["warm", "packWarm"], ["rain", "packRain"]);
+  if (profile.climateType === "coastal") items.push(["swim", "packSwim"]);
+  const duplicateCount = Math.min(5, Math.max(1, Math.ceil(days / 2)));
+  const clothesLabel = {
+    ar: `ملابس مناسبة لـ ${duplicateCount} أيام`,
+    en: `Clothes for ${duplicateCount} days`,
+    es: `Ropa para ${duplicateCount} días`,
+    ru: `Одежда на ${duplicateCount} дн.`,
+    zh: `${duplicateCount}天所需衣物`,
+    fr: `Vêtements pour ${duplicateCount} jours`,
+    ja: `${duplicateCount}日分の衣類`,
+    ko: `${duplicateCount}일분 의류`
+  }[document.documentElement.lang] || `Clothes for ${duplicateCount} days`;
+  items.push(["clothes", clothesLabel]);
+  return items;
+}
+
+function renderPackingChecklist() {
+  const id = document.getElementById("packingDestination").value;
+  const days = Number(document.getElementById("packingDays").value);
+  const form = document.getElementById("packingList");
+  form.replaceChildren();
+  if (!id || !Number.isInteger(days) || days < 1 || days > 60) {
+    form.textContent = homeTravelText("packingDaysInvalid");
+    return;
+  }
+  const state = readPackingData();
+  const saved = state[id] || { checked: {}, customItems: [] };
+  const items = getPackingItems(id, days).map(([itemId, key]) => [itemId, key.startsWith("pack") ? homeTravelText(key) : key]);
+  (saved.customItems || []).forEach((label, index) => items.push([`custom-${index}`, label]));
+  items.forEach(([itemId, label]) => {
+    const row = document.createElement("label");
+    row.className = "packing-check-row";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = Boolean(saved.checked?.[itemId]);
+    checkbox.addEventListener("change", () => {
+      const current = readPackingData();
+      current[id] = current[id] || { checked: {}, customItems: [] };
+      current[id].checked[itemId] = checkbox.checked;
+      savePackingData(current);
+    });
+    const text = document.createElement("span");
+    text.textContent = label;
+    row.append(checkbox, text);
+    form.appendChild(row);
+  });
+}
+
+function addCustomPackingItem(event) {
+  event.preventDefault();
+  const input = document.getElementById("packingCustomItem");
+  const label = input.value.trim();
+  const id = document.getElementById("packingDestination").value;
+  if (!label || !id) return;
+  const state = readPackingData();
+  state[id] = state[id] || { checked: {}, customItems: [] };
+  state[id].customItems.push(label);
+  savePackingData(state);
+  input.value = "";
+  renderPackingChecklist();
+}
+
+function readGuessScore() {
+  try {
+    const score = Number(localStorage.getItem("worldGuideLandmarkQuizScore") || 0);
+    return Number.isFinite(score) && score >= 0 ? score : 0;
+  } catch (error) {
+    console.warn("Could not read the landmark quiz score.", error);
+    return 0;
+  }
+}
+
+function saveGuessScore() {
+  try {
+    localStorage.setItem("worldGuideLandmarkQuizScore", String(guessGameScore));
+  } catch (error) {
+    console.warn("Could not save the landmark quiz score.", error);
+    document.getElementById("guessGameStatus").textContent = homeTravelText("storageUnavailable");
+  }
+}
+
+function setGuessLandmarkPhoto(landmark, url) {
+  if (currentGuessLandmarkId !== landmark.id || !isWikimediaImageUrl(url)) return;
+  const image = document.getElementById("guessLandmarkImage");
+  const name = homepageLandmarkName(landmark);
+  image.alt = name;
+  delete image.dataset.fallbackApplied;
+  image.src = url;
+  rememberQuizPhoto(landmark.id, url);
+  if (!landmark.images?.some(source => isWikimediaImageUrl(source))) {
+    landmark.images = [url, ...(landmark.images || [])].slice(0, 5);
+  }
+  const cardImage = homepageCard(landmark)?.querySelector(".card-image img");
+  if (cardImage && !isWikimediaImageUrl(cardImage.currentSrc || cardImage.src)) {
+    delete cardImage.dataset.fallbackApplied;
+    cardImage.src = url;
+  }
+}
+
+function loadGuessLandmarkPhoto(landmark) {
+  const image = document.getElementById("guessLandmarkImage");
+  const photoStatus = document.getElementById("guessPhotoStatus");
+  const name = homepageLandmarkName(landmark);
+  image.dataset.landmark = landmark.id;
+  const existingImage = quizPhotoCache.get(landmark.id)
+    || landmark.images?.find(isWikimediaImageUrl)
+    || commonsImageCache.get(landmark.id)?.find(isWikimediaImageUrl);
+  const cardImage = homepageCard(landmark)?.querySelector(".card-image img");
+  const cardPhoto = cardImage && !cardImage.dataset.fallbackApplied
+    ? cardImage.currentSrc || cardImage.src
+    : "";
+  const photo = existingImage || (isWikimediaImageUrl(cardPhoto) ? cardPhoto : "");
+  photoStatus.textContent = photo ? "" : homeTravelText("gamePhotoLoading");
+  image.alt = name;
+  image.onload = () => {
+    if (isWikimediaImageUrl(image.currentSrc || image.src)) photoStatus.textContent = "";
+  };
+  image.onerror = () => {
+    if (currentGuessLandmarkId === landmark.id) {
+      photoStatus.textContent = homeTravelText("gamePhotoUnavailable");
+    }
+  };
+  if (photo) {
+    setGuessLandmarkPhoto(landmark, photo);
+    return;
+  }
+  delete image.dataset.fallbackApplied;
+  image.src = createImageFallback(name);
+  const country = worldCountries.find(item => item.id === landmark.country);
+  if (!country) {
+    const error = new Error(`No country metadata is available for landmark "${landmark.id}".`);
+    console.warn("Could not load a landmark quiz photo.", error);
+    photoStatus.textContent = homeTravelText("gamePhotoUnavailable");
+    return;
+  }
+  loadCommonsLandmarkPhoto(landmark, country)
+    .then(url => setGuessLandmarkPhoto(landmark, url))
+    .catch(error => {
+      console.warn(`Could not load a Wikimedia photo for landmark "${landmark.id}".`, error);
+      if (currentGuessLandmarkId === landmark.id) {
+        photoStatus.textContent = homeTravelText("gamePhotoUnavailable");
+      }
+    });
+}
+
+function startLandmarkGuess() {
+  if (homepageLandmarks.length < 3) return;
+  currentGuessAnswered = false;
+  const target = homepageLandmarks[Math.floor(Math.random() * homepageLandmarks.length)];
+  currentGuessLandmarkId = target.id;
+  loadGuessLandmarkPhoto(target);
+  document.getElementById("guessHint").textContent = replaceTemplate(homeTravelText("gameHint"), {
+    country: homepageLandmarkCountry(target),
+    category: localizedWorldText(target.category, target, "category")
+  });
+  const choices = [target];
+  while (choices.length < 5) {
+    const candidate = homepageLandmarks[Math.floor(Math.random() * homepageLandmarks.length)];
+    if (!choices.some(item => item.id === candidate.id)) choices.push(candidate);
+  }
+  for (let index = choices.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [choices[index], choices[randomIndex]] = [choices[randomIndex], choices[index]];
+  }
+  const options = document.getElementById("guessOptions");
+  options.replaceChildren();
+  choices.forEach(landmark => {
+    const button = makeToolButton(homepageLandmarkName(landmark), { "data-guess-id": landmark.id });
+    options.appendChild(button);
+  });
+  document.getElementById("guessGameStatus").textContent = "";
+  document.getElementById("nextGuess").hidden = true;
+  document.getElementById("guessGame").classList.remove("answered");
+}
+
+function answerLandmarkGuess(landmarkId) {
+  if (currentGuessAnswered) return;
+  currentGuessAnswered = true;
+  const correct = landmarkId === currentGuessLandmarkId;
+  const target = homepageLandmarks.find(landmark => landmark.id === currentGuessLandmarkId);
+  const status = document.getElementById("guessGameStatus");
+  status.textContent = correct
+    ? homeTravelText("gameCorrect")
+    : homeTravelText("gameIncorrect").replace("{name}", homepageLandmarkName(target));
+  document.getElementById("guessGame").classList.add("answered");
+  document.querySelectorAll("[data-guess-id]").forEach(button => {
+    button.disabled = true;
+    button.classList.toggle("correct", button.dataset.guessId === currentGuessLandmarkId);
+    button.classList.toggle("incorrect", button.dataset.guessId === landmarkId && !correct);
+  });
+  if (correct) guessGameScore += 1;
+  document.getElementById("guessGameScore").textContent = guessGameScore.toLocaleString(document.documentElement.lang);
+  saveGuessScore();
+  document.getElementById("nextGuess").hidden = false;
+}
+
+const standaloneFeatureTargets = {
+  overview: ["liveRibbon"],
+  mood: ["moodRecommenderSection"],
+  discovery: ["discoveryTools", "spotlightSection", "cardsGrid", "noResults"],
+  guide: ["guidePanel"],
+  weather: ["toolPanelWeather"],
+  compare: ["toolPanelCompare"],
+  costs: ["toolPanelCosts"],
+  packing: ["toolPanelPacking"],
+  game: ["toolPanelGame"]
+};
+const standaloneFeaturePositions = new Map();
+let activeFeatureLauncher = null;
+
+function openStandaloneFeature(feature, launcher) {
+  if (standaloneFeaturePositions.size) closeStandaloneFeature();
+  const targets = standaloneFeatureTargets[feature];
+  if (!targets) {
+    console.error(`Unknown standalone feature: ${feature}`);
+    return;
+  }
+  const content = document.getElementById("standaloneFeatureContent");
+  const title = document.getElementById("standaloneFeatureTitle");
+  const launcherKey = launcher.dataset.i18n;
+  title.textContent = launcher.textContent.trim();
+  if (launcherKey) title.dataset.i18n = launcherKey;
+  else delete title.dataset.i18n;
+  activeFeatureLauncher = launcher;
+  targets.map(id => document.getElementById(id)).filter(Boolean).forEach(element => {
+    standaloneFeaturePositions.set(element, {
+      parent: element.parentNode,
+      nextSibling: element.nextSibling
+    });
+    if (element.matches("[data-tool-panel]")) element.hidden = false;
+    content.appendChild(element);
+  });
+  document.getElementById("standaloneFeatureView").hidden = false;
+  document.getElementById("travelToolsLauncher").hidden = true;
+  document.body.classList.add("standalone-feature-open");
+  document.getElementById("backFromFeature").focus();
+  window.scrollTo({ top: document.getElementById("travelToolsHub").offsetTop, behavior: "smooth" });
+}
+
+function closeStandaloneFeature() {
+  const entries = [...standaloneFeaturePositions.entries()].reverse();
+  entries.forEach(([element, position]) => {
+    const nextSibling = position.nextSibling?.parentNode === position.parent ? position.nextSibling : null;
+    position.parent.insertBefore(element, nextSibling);
+    if (element.matches("[data-tool-panel]")) element.hidden = true;
+  });
+  standaloneFeaturePositions.clear();
+  document.getElementById("standaloneFeatureContent").replaceChildren();
+  document.getElementById("standaloneFeatureView").hidden = true;
+  document.getElementById("travelToolsLauncher").hidden = false;
+  document.body.classList.remove("standalone-feature-open");
+  if (activeFeatureLauncher?.isConnected) activeFeatureLauncher.focus();
+  activeFeatureLauncher = null;
+}
+
+function updateSelectedLandmarkButton(select) {
+  const button = document.querySelector(`[data-open-selected="${CSS.escape(select.id)}"]`);
+  const landmark = homepageLandmarks.find(item => item.id === select.value);
+  if (!button || !landmark) return;
+  button.dataset.landmark = landmark.id;
+  button.textContent = `${homeTravelText("openSelectedLandmark")} — ${homepageLandmarkName(landmark)}`;
+  button.hidden = false;
+}
+
+function refreshHomepageFeatures() {
+  renderHomepageStats();
+  renderDailyWonder();
+  renderHomepageClocks();
+  renderHomepageGreeting();
+  renderSeasonalTicker();
+  renderDiscoveryFilters();
+  renderHomepageToolSelects();
+  renderSpotlight();
+  document.getElementById("guessGameScore").textContent = guessGameScore.toLocaleString(document.documentElement.lang);
+  if (!currentGuessLandmarkId) startLandmarkGuess();
+}
+
+function resetHomepageFilters() {
+  Object.assign(homepageDiscoveryState, { color: "", continent: "", climate: "", month: 0, budget: 0, days: 0, quiet: false, flight: 0 });
+  nearestSortEnabled = false;
+  activeCountry = "all";
+  document.getElementById("destinationSearch").value = "";
+  document.getElementById("searchInput").value = "";
+  document.getElementById("countrySearch").value = "";
+  document.getElementById("moodPrompt").value = "";
+  activeMood = null;
+  document.querySelectorAll(".mood-option").forEach(button => button.classList.remove("active"));
+  document.getElementById("moodWelcome").textContent = "";
+  document.getElementById("moodResults").replaceChildren();
+  renderCountryFilters();
+  updateHomeDiscovery();
+}
+
+function requestHomepageGeolocation() {
+  const status = document.getElementById("locationStatus");
+  if (!navigator.geolocation) {
+    status.textContent = homeTravelText("locationUnavailable");
+    return;
+  }
+  status.textContent = homeTravelText("locationLoading");
+  navigator.geolocation.getCurrentPosition(position => {
+    homepageLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+    status.textContent = homeTravelText("locationReady");
+    if (nearestSortEnabled) sortHomepageCards();
+    filterLandmarks(destinationSearch.value);
+    renderSpotlight();
+  }, error => {
+    console.warn("Could not get the visitor's location.", error);
+    status.textContent = error.code === error.PERMISSION_DENIED
+      ? homeTravelText("locationDenied")
+      : homeTravelText("locationUnavailable");
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+}
+
+document.getElementById("dailyWonderOpen").addEventListener("click", event => homepageOpenLandmark(event.currentTarget.dataset.landmark));
+document.getElementById("seasonalTickerButton").addEventListener("click", event => homepageOpenLandmark(event.currentTarget.dataset.landmark));
+document.getElementById("worldTimeSearch").addEventListener("input", event => {
+  document.getElementById("worldTimeSearchStatus").textContent = "";
+  renderHomepageTimeZoneResults(event.currentTarget.value);
+});
+document.getElementById("worldTimeSearchResults").addEventListener("click", event => {
+  const button = event.target.closest("[data-add-time-zone]");
+  if (!button) return;
+  const zone = button.dataset.addTimeZone;
+  const status = document.getElementById("worldTimeSearchStatus");
+  if (homepageTimeZones.some(item => item.zone === zone) || homepageAdditionalTimeZones.includes(zone)) {
+    status.textContent = homeTravelText("timeZoneAlreadyShown");
+    return;
+  }
+  homepageAdditionalTimeZones.push(zone);
+  renderHomepageClocks();
+  status.textContent = homeTravelText("timeZoneAdded");
+  document.getElementById("worldTimeSearch").value = "";
+  renderHomepageTimeZoneResults("");
+});
+document.getElementById("worldTimeList").addEventListener("click", event => {
+  const button = event.target.closest("[data-remove-time-zone]");
+  if (!button) return;
+  homepageAdditionalTimeZones = homepageAdditionalTimeZones.filter(zone => zone !== button.dataset.removeTimeZone);
+  renderHomepageClocks();
+});
+document.getElementById("travelToolsHub").addEventListener("input", event => {
+  const input = event.target.closest("input[data-select-search]");
+  if (input) filterHomepageToolSelect(input);
+});
+document.getElementById("travelToolsHub").addEventListener("change", event => {
+  const select = event.target.closest("select[id]");
+  if (select && document.querySelector(`input[data-select-search="${CSS.escape(select.id)}"]`)) {
+    updateSelectedLandmarkButton(select);
+  }
+});
+document.getElementById("travelToolsHub").addEventListener("click", event => {
+  const openButton = event.target.closest("[data-open-selected]");
+  if (openButton) homepageOpenLandmark(openButton.dataset.landmark);
+});
+document.getElementById("travelToolsLauncher").addEventListener("click", event => {
+  const launcher = event.target.closest("[data-feature-view]");
+  if (launcher) openStandaloneFeature(launcher.dataset.featureView, launcher);
+});
+document.getElementById("backFromFeature").addEventListener("click", closeStandaloneFeature);
+document.getElementById("copyGlobalGreeting").addEventListener("click", async event => {
+  const phrase = event.currentTarget.dataset.phrase || "";
+  const status = document.getElementById("globalGreetingStatus");
+  try {
+    await navigator.clipboard.writeText(phrase);
+    status.textContent = homeTravelText("greetingCopied");
+  } catch (error) {
+    console.warn("Could not copy the greeting to the clipboard.", error);
+    status.textContent = homeTravelText("greetingCopyFailed");
+  }
+});
+document.getElementById("spotlightGrid").addEventListener("click", event => {
+  const button = event.target.closest("[data-landmark]");
+  if (button) homepageOpenLandmark(button.dataset.landmark);
+});
+document.getElementById("randomLandmarkCard").addEventListener("click", event => {
+  const button = event.target.closest("[data-landmark]");
+  if (button) homepageOpenLandmark(button.dataset.landmark);
+});
+document.getElementById("spinGlobe").addEventListener("click", event => {
+  const button = event.currentTarget;
+  if (button.disabled || !homepageLandmarks.length) return;
+  button.disabled = true;
+  button.classList.add("spinning");
+  const label = button.querySelector("[data-i18n='spinGlobe']");
+  label.textContent = homeTravelText("spinBusy");
+  window.setTimeout(() => {
+    const landmark = homepageLandmarks[Math.floor(Math.random() * homepageLandmarks.length)];
+    const preview = document.getElementById("randomLandmarkCard");
+    preview.replaceChildren();
+    const title = document.createElement("strong");
+    title.textContent = `${homeTravelText("randomPick")}: ${homepageLandmarkName(landmark)}`;
+    const location = document.createElement("span");
+    location.textContent = `${homepageLandmarkCountry(landmark)} · ${localizedWorldText(landmark.city, landmark, "city")}`;
+    const open = makeToolButton(homeTravelText("openDetails"), { "data-landmark": landmark.id });
+    preview.append(title, location, open);
+    preview.hidden = false;
+    button.disabled = false;
+    button.classList.remove("spinning");
+    label.textContent = homeTravelText("spinGlobe");
+  }, 850);
+});
+document.getElementById("resetDiscovery").addEventListener("click", resetHomepageFilters);
+document.getElementById("budgetMax").addEventListener("change", event => {
+  homepageDiscoveryState.budget = Number(event.target.value);
+  updateHomeDiscovery();
+});
+document.getElementById("availableDays").addEventListener("change", event => {
+  homepageDiscoveryState.days = Number(event.target.value);
+  updateHomeDiscovery();
+});
+document.getElementById("quietPlacesOnly").addEventListener("change", event => {
+  homepageDiscoveryState.quiet = event.target.checked;
+  updateHomeDiscovery();
+});
+document.getElementById("flightDuration").addEventListener("change", event => {
+  homepageDiscoveryState.flight = Number(event.target.value);
+  updateHomeDiscovery();
+});
+document.getElementById("useMyLocation").addEventListener("click", requestHomepageGeolocation);
+document.getElementById("sortNearest").addEventListener("click", event => {
+  nearestSortEnabled = !nearestSortEnabled;
+  event.currentTarget.setAttribute("aria-pressed", String(nearestSortEnabled));
+  sortHomepageCards();
+  filterLandmarks(destinationSearch.value);
+  renderSpotlight();
+});
+document.getElementById("compareWeatherButton").addEventListener("click", loadGlobalWeatherComparison);
+["compareLandmarkOne", "compareLandmarkTwo"].forEach(id => {
+  document.getElementById(id).addEventListener("change", renderLandmarkComparison);
+});
+["costLandmarkOne", "costLandmarkTwo"].forEach(id => {
+  document.getElementById(id).addEventListener("change", renderCityCostComparison);
+});
+document.getElementById("packingDestination").addEventListener("change", renderPackingChecklist);
+document.getElementById("packingDays").addEventListener("change", renderPackingChecklist);
+document.getElementById("generatePackingList").addEventListener("click", () => {
+  renderPackingChecklist();
+  document.getElementById("packingList").dataset.storageError = "false";
+  document.getElementById("packingList").setAttribute("aria-label", homeTravelText("packingGenerated"));
+});
+document.getElementById("packingAddForm").addEventListener("submit", addCustomPackingItem);
+document.getElementById("guessOptions").addEventListener("click", event => {
+  const button = event.target.closest("[data-guess-id]");
+  if (button) answerLandmarkGuess(button.dataset.guessId);
+});
+document.getElementById("nextGuess").addEventListener("click", startLandmarkGuess);
+guessGameScore = readGuessScore();
+refreshHomepageFeatures();
+renderPackingChecklist();
+window.setInterval(() => renderHomepageClocks(), 30_000);
+window.setInterval(() => {
+  currentSeasonalIndex = (currentSeasonalIndex + 1) % Math.max(homepageLandmarks.length, 1);
+  renderSeasonalTicker();
+}, 12_000);
+
 initializeAccount();
+let initialLanguage = "en";
+try {
+  const savedLanguage = localStorage.getItem("siteLanguage");
+  if (languageCodes.includes(savedLanguage)) initialLanguage = savedLanguage;
+} catch (error) {
+  console.warn("Could not read the saved language.", error);
+}
+applyLanguage(initialLanguage);
+setLanguagePickerValue(initialLanguage);

@@ -13,6 +13,7 @@ window.WORLD_GUIDE_ADDITIONAL_DATA = window.WORLD_GUIDE_ADDITIONAL_DATA || {};
     data.landmarkExperienceProfiles.dimensions[id] = dimensions;
     const localized = item.experienceCopy;
     data.landmarkExperiences[id] = {
+      ...data.createHomepageLandmarkFields(id, country, category, city.en, name.en),
       dimensions, city, countryId: country, povWalk: { youtubeId: '', startSeconds: 0 },
       nightView: { image: '', description: Object.fromEntries(Object.entries(localized).map(([lang, value]) => [lang, value.night])), nightActivity: Object.fromEntries(Object.entries(localized).map(([lang, value]) => [lang, value.activity])) },
       popCulture: [],
