@@ -644,6 +644,61 @@ html[data-theme] .detail-extra-card,
 html[data-theme] .booking-price,
 html[data-theme] .maps-button,
 html[data-theme] .experience-button { background-color: var(--surface); color: var(--ink); border-color: var(--surface-border); }
+
+.auth-quick-actions {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 16px;
+}
+.auth-social-button {
+  width: 100%; height: 44px; display: flex; align-items: center; justify-content: center;
+  gap: 10px; border: 1px solid #0b3029; border-radius: 3px; background: #0b3029;
+  color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; transition: .2s;
+}
+.auth-social-button:hover {
+  background: #16483e; border-color: #16483e; color: #fff;
+}
+.auth-social-button:active {
+  background: #082921; border-color: #082921;
+}
+.auth-social-icon {
+  width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.5;
+}
+html[data-theme="night"] .auth-social-button,
+html[data-theme="pitch-dark"] .auth-social-button {
+  border-color: var(--ink); background: var(--ink); color: var(--page-bg);
+}
+html[data-theme="night"] .auth-social-button:hover,
+html[data-theme="pitch-dark"] .auth-social-button:hover {
+  border-color: var(--text-muted); background: var(--text-muted);
+}
+html[data-theme="night"] .auth-social-icon,
+html[data-theme="pitch-dark"] .auth-social-icon {
+  stroke: var(--page-bg);
+}
+
+/* Quick action buttons styling */
+#googleDemoButton, #quickGuestButton {
+  width: 100%; height: 44px; display: flex; align-items: center; justify-content: center;
+  gap: 8px; border: 1px solid #ddd8cd; border-radius: 3px; background: #fbfaf6;
+  color: #536159; font-size: 11px; font-weight: 600; cursor: pointer; transition: .2s;
+}
+#googleDemoButton:hover, #quickGuestButton:hover {
+  border-color: #c69b58; background: #f6f0df; color: #0b3029;
+}
+#googleDemoButton:active, #quickGuestButton:active {
+  background: #e8e4da;
+}
+html[data-theme="night"] #googleDemoButton,
+html[data-theme="pitch-dark"] #googleDemoButton,
+html[data-theme="night"] #quickGuestButton,
+html[data-theme="pitch-dark"] #quickGuestButton {
+  border-color: var(--surface-border); background: var(--surface); color: var(--ink);
+}
+html[data-theme="night"] #googleDemoButton:hover,
+html[data-theme="pitch-dark"] #googleDemoButton:hover,
+html[data-theme="night"] #quickGuestButton:hover,
+html[data-theme="pitch-dark"] #quickGuestButton:hover {
+  border-color: var(--gold); background: var(--surface-muted); color: var(--green);
+}
 html[data-theme] .destination-search,
 html[data-theme] .mood-option,
 html[data-theme] .mood-prompt input,
