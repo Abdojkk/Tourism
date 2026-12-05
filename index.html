@@ -43,24 +43,6 @@
       </a>
       <div class="nav-actions">
         <button class="nav-feature-button" id="plannerToggle" type="button" data-i18n="plannerButton">منظم الرحلات</button>
-        <div class="auth-nav" id="authNav">
-          <button class="nav-feature-button auth-nav-signin" id="accountToggle" type="button" data-i18n="signInButton">تسجيل الدخول</button>
-          <button class="nav-feature-button auth-nav-signup" id="accountSignupToggle" type="button" data-i18n="createAccount">إنشاء حساب جديد</button>
-          <div class="user-menu" id="userMenu" hidden>
-            <button class="user-menu-trigger" id="userMenuToggle" type="button" aria-expanded="false" aria-haspopup="menu" data-i18n-aria-label="userMenuLabel">
-              <span class="user-menu-avatar" id="headerAvatar" aria-hidden="true"></span><span class="user-menu-chevron" aria-hidden="true">⌄</span>
-            </button>
-            <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" hidden>
-              <div class="user-menu-heading"><span data-i18n="signedInAs">مسجل الدخول باسم</span><strong id="headerUserName"></strong></div>
-              <div class="user-menu-saved"><span data-i18n="savedLandmarks">معالم محفوظة</span><strong id="headerFavoriteCount">0</strong></div>
-              <button type="button" role="menuitem" id="savedLandmarksAction" data-i18n="savedLandmarksAction">معالمي المحفوظة</button>
-              <button type="button" role="menuitem" id="profileSettingsAction" data-i18n="profileSettings">إعدادات الحساب</button>
-              <button type="button" role="menuitem" id="switchThemeAction" data-i18n="switchTheme">تبديل المظهر</button>
-              <hr>
-              <button type="button" role="menuitem" class="user-menu-signout" id="headerSignOut" data-i18n="signOut">تسجيل الخروج</button>
-            </div>
-          </div>
-        </div>
         <button class="theme-button" id="themeToggle" type="button" aria-label="تغيير وضع الإضاءة" data-i18n-aria-label="themeToggleAria">
           <span aria-hidden="true">◐</span><span id="themeToggleLabel">فاتح</span>
         </button>
@@ -169,6 +151,7 @@
         <button type="button" data-feature-view="costs" data-i18n="toolCosts">تكاليف المدن</button>
         <button type="button" data-feature-view="packing" data-i18n="toolPacking">قائمة الشنطة</button>
         <button type="button" data-feature-view="game" data-i18n="toolGame">تحدي المعالم</button>
+        <button type="button" data-feature-view="postcard" data-i18n="postcardTool">بطاقة بريدية</button>
       </div>
     </div>
     <div class="standalone-feature-view" id="standaloneFeatureView" hidden>
@@ -256,6 +239,12 @@
         <button type="button" class="feature-primary" id="nextGuess" data-i18n="nextQuestion">السؤال التالي</button>
       </div>
     </section>
+    <section class="travel-tool-panel" id="toolPanelPostcard" data-tool-panel="postcard" aria-labelledby="postcardHeading" hidden>
+      <div class="tool-panel-heading"><h3 id="postcardHeading" data-i18n="postcardTitle">Virtual travel postcard</h3><p data-i18n="postcardNote">Create a small keepsake for a destination.</p></div>
+      <div class="tool-form-row"><label><span data-i18n="chooseDestination">Choose a landmark</span><select id="postcardDestination"></select></label><label><span data-i18n="postcardMessageLabel">Your message</span><input id="postcardMessage" maxlength="140" type="text" data-i18n-placeholder="postcardMessagePlaceholder"></label><label><span data-i18n="postcardStyleLabel">Card style</span><select id="postcardStyle"><option value="sunset" data-i18n="postcardSunset">Sunset</option><option value="sea" data-i18n="postcardSea">Sea</option><option value="forest" data-i18n="postcardForest">Forest</option></select></label></div>
+      <article class="postcard-preview" id="postcardPreview"><span id="postcardPlace"></span><p id="postcardMessagePreview"></p></article>
+      <div class="discovery-actions"><button type="button" class="secondary-tool-button" id="downloadPostcard" data-i18n="downloadPostcard">Download card</button><button type="button" class="secondary-tool-button" id="sharePostcard" data-i18n="sharePostcard">Share card</button><span id="postcardStatus" role="status" aria-live="polite"></span></div>
+    </section>
     </div>
   </section>
 
@@ -264,7 +253,7 @@
       <section class="discovery-tools" id="discoveryTools" aria-labelledby="discoveryTitle">
         <div class="discovery-heading">
           <div><p class="section-kicker" data-i18n="discoveryKicker">استكشف بذكاء</p><h3 id="discoveryTitle" data-i18n="discoveryTitle">فلاتر الرحلة السريعة</h3></div>
-          <button type="button" class="reset-discovery" id="resetDiscovery" data-i18n="resetFilters">إعادة ضبط كل الفلاتر</button>
+          <div class="discovery-actions"><button type="button" class="secondary-tool-button" id="favoritesToggle" aria-pressed="false" data-i18n="showFavorites">المفضلة</button><button type="button" class="reset-discovery" id="resetDiscovery" data-i18n="resetFilters">إعادة ضبط كل الفلاتر</button></div>
         </div>
         <div class="filter-row">
           <strong data-i18n="colorFilterTitle">استكشف حسب الألوان</strong>
@@ -305,7 +294,6 @@
         <div class="spotlight-grid" id="spotlightGrid"></div>
         <article class="random-landmark-card" id="randomLandmarkCard" hidden></article>
       </section>
-
       <div class="section-heading" id="landmarks">
         <div>
           <p class="section-kicker" data-i18n="mustSee">وجهات يجب رؤيتها</p>
@@ -473,9 +461,17 @@
         </article>
       </div>
       <p class="no-results" id="noResults" hidden data-i18n="noResults">لا توجد معالم مطابقة لبحثك.</p>
+      <button class="secondary-tool-button empty-reset-button" id="resetEmptyFilters" type="button" data-i18n="resetFilters" hidden>إعادة ضبط كل الفلاتر</button>
     </section>
 
-    <aside class="guide-panel" id="guidePanel">
+    <div class="right-rail">
+      <section class="highlights-panel" aria-labelledby="highlightsTitle">
+        <div class="highlights-heading"><div><p class="section-kicker" data-i18n="highlightsKicker">Quick inspiration</p><h3 id="highlightsTitle" data-i18n="highlightsTitle">Landmark highlights</h3></div><div class="favorite-quickbar"><span><span aria-hidden="true">♥</span> <span data-i18n="savedFavorites">Saved favorites</span>: <strong id="favoriteCount">0</strong></span><button type="button" id="quickFavoritesToggle" class="secondary-tool-button" data-i18n="showFavorites">Favorites</button><button type="button" id="randomPickButton" class="secondary-tool-button" data-i18n="randomPickButton">Pick for me</button></div></div>
+        <div class="highlights-grid" id="highlightsGrid"></div>
+        <article class="snapshot-card"><div><p data-i18n="snapshotTitle">Quick snapshot</p><strong id="snapshotFact"></strong></div><button type="button" id="nextSnapshot" class="secondary-tool-button" data-i18n="nextSnapshot">Next</button></article>
+      </section>
+      <aside class="guide-panel" id="guidePanel">
+      <button type="button" class="guide-open-button" id="guideFaqOpen" data-i18n="guideFaqButton">Guide & FAQ</button>
       <div class="guide-header">
         <div class="guide-icon">
           <svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v6M12 7h.01"/></svg>
@@ -507,7 +503,28 @@
         <svg viewBox="0 0 24 24"><path d="M8 11H5a5 5 0 0 1 5-5v2a3 3 0 0 0-3 3h1v6H5v-6Zm11 0h-3a5 5 0 0 1 5-5v2a3 3 0 0 0-3 3h1v6h-3v-6Z"/></svg>
         <p data-i18n="quote">كل حجر هنا يحكي حكاية، وكل طريق يقود إلى فصل جديد من التاريخ.</p>
       </div>
-    </aside>
+      <section class="side-extras" aria-label="Travel tools">
+        <div class="side-deal" id="sideDeal" aria-live="polite">
+          <button class="side-deal-dismiss" id="sideDealDismiss" type="button" aria-label="Hide">×</button>
+          <small id="sideDealLabel">Explore offers</small>
+          <strong id="sideDealPlace">Choose a landmark</strong>
+          <a id="sideDealLink" href="https://www.google.com/search?q=landmark+tickets" target="_blank" rel="noopener noreferrer">Search tickets</a>
+        </div>
+        <h3 data-i18n="sideToolsTitle">Quick tools</h3>
+        <div class="side-tool-list">
+          <button type="button" id="sideShowFavorites"><span>♥</span> <span data-i18n="showFavorites">Favorites</span> <b id="sideFavoriteCount">0</b></button>
+          <button type="button" id="sideRandomPick" data-i18n="randomPickButton">Pick for me</button>
+          <button type="button" id="sideFactButton"><span data-i18n="sideFactTitle">Did you know?</span><small id="sideFactText"></small></button>
+        </div>
+        <div class="side-moods" role="group" aria-label="Travel mood">
+          <button type="button" data-side-mood="adventure" data-i18n="moodAdventure">Adventure</button>
+          <button type="button" data-side-mood="calm" data-i18n="moodCalm">Calm</button>
+          <button type="button" data-side-mood="photo" data-i18n="moodPhoto">Photography</button>
+          <button type="button" data-side-mood="culture" data-i18n="moodCulture">Culture</button>
+        </div>
+      </section>
+      </aside>
+    </div>
   </main>
 
   <div class="search-overlay" id="searchOverlay" aria-hidden="true">
@@ -515,6 +532,14 @@
       <input id="searchInput" type="search" placeholder="ابحث عن معلم..." aria-label="البحث عن معلم" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchLandmarksAria">
       <button id="closeSearch" type="button" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
     </div>
+  </div>
+  <div class="guide-faq-overlay" id="guideFaqOverlay" hidden>
+    <section class="guide-faq-dialog" role="dialog" aria-modal="true" aria-labelledby="guideFaqTitle">
+      <button type="button" class="guide-faq-close" id="guideFaqClose" aria-label="Close" data-i18n-aria-label="closeAria">×</button>
+      <h2 id="guideFaqTitle" data-i18n="guideFaqButton">Guide & FAQ</h2>
+      <div class="guide-faq-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-guide-tab="start" data-i18n="guideTabStart">How to start</button><button type="button" role="tab" aria-selected="false" data-guide-tab="about" data-i18n="guideTabAbout">About the site</button><button type="button" role="tab" aria-selected="false" data-guide-tab="faq" data-i18n="guideTabFaq">FAQ</button></div>
+      <div id="guideFaqContent" class="guide-faq-content"></div>
+    </section>
   </div>
 
   <div class="currency-drawer" id="currencyDrawer" aria-hidden="true">
@@ -730,89 +755,11 @@
     </section>
   </div>
 
-  <div class="feature-overlay auth-overlay" id="accountOverlay" aria-hidden="true">
-    <div class="feature-overlay-backdrop" data-close-overlay="accountOverlay"></div>
-    <section class="feature-panel auth-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
-      <button class="feature-close" type="button" data-close-overlay="accountOverlay" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
-      <a class="auth-brand" href="#" aria-label="World Guide"><span class="brand-mark">WG</span></a>
-      <h2 id="accountTitle" data-i18n="accountTitle">تسجيل الدخول</h2>
-      <div class="auth-flash" id="accountStatus" role="status" aria-live="polite" hidden>
-        <span id="authStatusMessage"></span><button type="button" id="authStatusClose" aria-label="إغلاق">×</button>
-      </div>
-      <div class="auth-form-box">
-        <form class="feature-form auth-form" id="authForm" novalidate>
-          <label><span id="authEmailLabel" data-i18n="authIdentity">اسم المستخدم أو البريد الإلكتروني</span><input id="authEmail" type="text" autocomplete="username" required aria-describedby="authIdentityError"></label>
-          <small class="auth-field-error" id="authIdentityError"></small>
-          <label class="auth-password-label"><span data-i18n="passwordLabel">كلمة المرور</span><a href="#" id="forgotPasswordLink" data-i18n="forgotPassword">نسيت كلمة المرور؟</a></label>
-          <div class="auth-password-wrap">
-            <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required aria-describedby="authPasswordError">
-            <button type="button" class="password-visibility" id="passwordVisibility" aria-label="إظهار كلمة المرور" data-i18n-aria-label="showPassword">◉</button>
-          </div>
-          <small class="auth-field-error" id="authPasswordError"></small>
-          <label class="auth-signup-only" id="authUsernameLabel"><span data-i18n="authUsername">اسم المستخدم</span><input id="authUsername" type="text" autocomplete="nickname" minlength="2" maxlength="32"></label>
-          <label class="auth-signup-only" id="travelStyleLabel"><span data-i18n="travelStyleLabel">أسلوب السفر المفضل</span>
-            <select id="travelStyle"><option value="solo" data-i18n="styleSolo">فردي</option><option value="friends" data-i18n="styleFriends">مع الأصدقاء</option><option value="family" data-i18n="styleFamily">عائلي</option></select>
-          </label>
-          <div class="password-strength auth-signup-only" id="passwordStrength" hidden>
-            <span data-i18n="passwordStrength">قوة كلمة المرور</span><div class="strength-track"><i></i></div><strong id="passwordStrengthLabel"></strong>
-          </div>
-          <button class="feature-primary auth-submit" id="authSubmit" type="submit" data-i18n="signInButton">تسجيل الدخول</button>
-        </form>
-        <div class="auth-social-divider" id="authSocialDivider"><span data-i18n="orLabel">أو</span></div>
-        <div class="auth-quick-actions" id="authQuickActions">
-          <button type="button" id="githubSigninButton" class="auth-social-button" data-i18n="signInWithGitHub">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="auth-social-icon"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C-4.422 18.07 2.182 17.76 2.182 17.76c3.428.464 5.234 2.273 5.234 2.273 3.92 3.456 8.06 2.47 10.22 1.89.1-.18.25-.78.47-1.37-3.38-.55-6.93-1.7-6.93-7.61 0-1.68.6-3.06 1.58-3.85-.5-.12-1.21-.74-1.21-1.48 0-.33.12-.66.51-1 .17-.33.57-.55 1.06-.56 1.23-.08 2.34.96 2.94 1.45 2.74 2.18 4.06 4.52 4.06 7.22 0 5.92-3.63 10.84-8.32 11.26.66.72 1.21 1.67 1.21 3.39 0 2.47 0 4.47 0 5.09 0 .33.2.82.52 1.04.28.18.59.15.82.15 1.08 0 2.13 1.47 3.26 4.27 3.26 2.86 0 4.93-2.44 4.93-5.46 0-2.08-1.49-3.82-3.62-4.34 1.25-.76 2.12-1.84 2.12-2.95 0-1.03-.39-1.87-1.03-2.29-.27-.42-.7-.94-1.24-1.22-.25-.08-.52-.14-.82-.14-.51-.16-1.05-.34-1.58-.57-.08-.05-.17-.13-.25-.21-.47-.14-.94-.28-1.43-.41-.21-.04-.42-.07-.63-.11-.18-.04-.36-.09-.54-.14-.16-.04-.31-.08-.48-.13-.26-.07-.51-.15-.78-.24-.05-.02-.11-.05-.16-.07-.17-.06-.35-.12-.52-.19-.24-.09-.47-.17-.72-.27-.06-.02-.13-.04-.19-.06-.21-.08-.42-.16-.63-.25-.03-.01-.06-.02-.09-.03-.2-.08-.41-.16-.61-.25 0 0-.59-.19-1.94-.79.24-.06.47-.12.72-.18 2.76-.35 5.57-.63 8.37-.63s5.61.28 8.37.63c.25.06.48.12.72.18-1.35.6-1.94.79-1.94.79-.2.09-.41.17-.61.25-.03.01-.06.02-.09.03-.21.08-.42.16-.63.25-.06.02-.13.04-.19.06-.25.1-.48.18-.72.27-.21.07-.42.14-.63.21-.16.05-.32.09-.48.13-.18.05-.36.1-.54.14-.21.04-.42.07-.63.11-.49.13-.96.27-1.43.41-.08.08-.17.16-.25.21-.53.23-1.07.41-1.58.57-.3 0-.57.06-.82.14-.54.28-.76.8-1.04 1.22-.64.42-1.03 1.26-1.03 2.29 0 1.11.89 2.19 2.14 2.95 2.13.52 3.62 2.26 3.62 4.34 0 3.02-2.07 5.46-4.93 5.46-2.8 0-4.27-1.13-4.27-3.26 0-.22-.24-.36-.52-.36-.38 0-.66.14-.82.14 0 0 .01-.01.01-.01 0-1.69 0-3.28 0-5.09 0-2.72.55-3.67 1.22-4.39"/></svg>
-            <span>تسجيل الدخول باستخدام GitHub</span>
-          </button>
-          <button type="button" id="googleDemoButton" data-i18n="continueGoogleDemo">المتابعة باستخدام Google (تجريبي)</button>
-          <button type="button" id="quickGuestButton" data-i18n="quickGuest">الدخول كزائر محفوظ</button>
-        </div>
-      </div>
-      <div class="auth-bottom-callout" id="authBottomCallout">
-        <span id="authCalloutText" data-i18n="newHere">جديد في الموقع؟</span>
-        <button class="feature-link" id="authModeToggle" type="button" data-i18n="createAccount">إنشاء حساب جديد</button>
-      </div>
-      <div class="account-session" id="accountSession" hidden>
-        <section class="account-dashboard" aria-labelledby="accountDashboardTitle">
-          <div class="account-profile">
-            <div class="account-avatar-wrap">
-              <img class="account-avatar" id="accountAvatar" alt="" hidden>
-              <span class="account-avatar-fallback" id="accountAvatarFallback" aria-hidden="true"></span>
-              <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-              <button class="avatar-change-button" id="avatarChangeButton" type="button" data-i18n="changePhoto">تغيير الصورة</button>
-            </div>
-            <div class="account-profile-identity">
-              <h3 id="accountDashboardTitle" data-i18n="accountDashboard">لوحة حسابك</h3>
-              <strong id="accountDisplayName"></strong>
-              <small id="accountEmail"></small>
-            </div>
-            <button class="feature-link account-sign-out" id="signOutButton" type="button" data-i18n="signOut">تسجيل الخروج</button>
-          </div>
-          <form class="account-profile-form" id="profileForm">
-            <label for="profileName" data-i18n="profileNameLabel">الاسم الظاهر</label>
-            <div class="profile-edit-row">
-              <input id="profileName" type="text" maxlength="80" autocomplete="name">
-            </div>
-            <label for="profileTravelStyle" data-i18n="travelStyleLabel">أسلوب السفر المفضل</label>
-            <select id="profileTravelStyle"><option value="solo" data-i18n="styleSolo">فردي</option><option value="friends" data-i18n="styleFriends">مع الأصدقاء</option><option value="family" data-i18n="styleFamily">عائلي</option></select>
-            <button class="feature-primary" id="saveProfileButton" type="submit" data-i18n="saveProfile">حفظ الملف</button>
-          </form>
-          <div class="account-stats" aria-label="ملخص حسابك" data-i18n-aria-label="accountSummary">
-            <div class="account-stat"><strong id="savedTripCount">0</strong><span data-i18n="savedTripsCount">رحلات محفوظة</span></div>
-            <div class="account-stat"><strong id="plannedDayCount">0</strong><span data-i18n="plannedDaysCount">أيام مخططة</span></div>
-          </div>
-        </section>
-        <div class="account-session-head"><h3 data-i18n="savedLandmarksAction">معالمي المحفوظة</h3></div>
-        <div class="trip-history" id="tripHistory"></div>
-      </div>
-    </section>
-  </div>
-
   <div class="feature-overlay" id="plannerOverlay" aria-hidden="true">
     <div class="feature-overlay-backdrop" data-close-overlay="plannerOverlay"></div>
     <section class="feature-panel planner-panel" role="dialog" aria-modal="true" aria-labelledby="plannerTitle">
       <button class="feature-close" type="button" data-close-overlay="plannerOverlay" aria-label="إغلاق" data-i18n-aria-label="closeAria">×</button>
-      <p class="feature-kicker" data-i18n="plannerKicker">خطط رحلتك بمساعدة Gemini</p>
+      <p class="feature-kicker" data-i18n="plannerLocalKicker">خطط رحلتك بمساعدة Gemini</p>
       <h2 id="plannerTitle" data-i18n="plannerTitle">منظم الرحلات الذكي</h2>
       <p class="feature-status" id="plannerStatus" role="status" aria-live="polite"></p>
       <form class="feature-form" id="plannerForm">
@@ -832,19 +779,17 @@
       <div class="generated-trip" id="generatedTrip" hidden>
         <h3 id="generatedTripTitle"></h3>
         <div id="generatedTripDays"></div>
-        <button class="feature-primary" id="saveTripButton" type="button" data-i18n="saveTrip">احفظ الرحلة في حسابي</button>
+        <button class="feature-primary" id="saveTripButton" type="button" data-i18n="saveTripLocal">احفظ الرحلة على هذا الجهاز</button>
       </div>
     </section>
   </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="world-landmarks-data.js"></script>
   <script src="world-landmarks-expansion.js"></script>
   <script src="world-landmarks-500.js"></script>
   <script src="world-landmarks-900.js"></script>
   <script src="world-landmarks-1250.js"></script>
   <script src="scale-reference-data.js"></script>
-  <script src="app-config.js"></script>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" data-i18n-aria-label="backToTop" hidden>↑</button>
   <script src="script.js"></script>
 </body>
 </html>

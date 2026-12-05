@@ -982,6 +982,60 @@ const egyptVerifiedFeatures = Object.fromEntries(Object.entries(egyptSiteDetails
   }];
 }));
 window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperienceProfiles = experienceProfiles;
+﻿function createGenericVisitorGuide(id, countryId, category, city) {
+  const timeZones = { egypt: "Africa/Cairo", italy: "Europe/Rome", greece: "Europe/Athens", france: "Europe/Paris", spain: "Europe/Madrid", uk: "Europe/London", germany: "Europe/Berlin", turkey: "Europe/Istanbul", china: "Asia/Shanghai", japan: "Asia/Tokyo", india: "Asia/Kolkata", thailand: "Asia/Bangkok", indonesia: "Asia/Jakarta", cambodia: "Asia/Phnom_Penh", "saudi-arabia": "Asia/Riyadh", uae: "Asia/Dubai", jordan: "Asia/Amman", morocco: "Africa/Casablanca", brazil: "America/Sao_Paulo", mexico: "America/Mexico_City", usa: "America/New_York", canada: "America/Toronto", australia: "Australia/Sydney", "new-zealand": "Pacific/Auckland", portugal: "Europe/Lisbon", singapore: "Asia/Singapore" };
+  const timeZone = timeZones[countryId] || "Etc/UTC";
+  const base = createHomepageLandmarkFields(id, countryId, category, city, "");
+  const climate = { desert: [17,19,22,26,30,33,34,34,31,27,22,18], mountain: [3,4,7,11,15,19,21,20,16,11,7,4], coastal: [12,13,15,18,21,24,26,26,23,19,15,12], urban: [8,9,12,16,20,24,26,25,21,16,12,9], historic: [10,11,14,18,22,25,27,26,22,17,13,10] };
+  const monthlyAvgTemps = [...(climate[base.climateType] || climate.historic)];
+  if (["south-america", "oceania"].includes(base.continent)) monthlyAvgTemps.push(...monthlyAvgTemps.splice(0, 6));
+  const text = en => ({ en });
+  const timeline = [
+    { era: text("Local heritage"), year: "—", event: text("This place reflects its region's heritage. Consult local sources for verified dates and events.") },
+    { era: text("Changes over time"), year: "—", event: text("Its use may have changed over time; verified dated phases are not available in this guide.") },
+    { era: text("Preservation today"), year: "Present", event: text("Follow posted conservation and visitor guidance at the site.") }
+  ];
+  const rule = text("Respect barriers and posted rules; do not touch artifacts or historic structures.");
+  const penalty = text("Consequences depend on local law. No unverified fixed fine amount is listed.");
+  return {
+    personalityTags: ["culture", "history", "walking"],
+    companionAdvice: { solo: text("Check opening hours and your return route."), friends: text("Choose a meeting point and return time."), family: text("Plan rest and water breaks; check if routes suit children.") },
+    evolutionTimeline: timeline,
+    cultureShock: { dailySchedule: text("Opening hours vary by season and day; check official sources."), socialStyle: text("Use polite phrases and ask before photographing people."), biggestSurprise: text("Site access and current notices can differ from nearby areas.") },
+    localBenchmark: text("Use this as a local heritage visit for comparison; scale and experience vary by site."),
+    souvenirGuide: { item: text("A locally made craft or museum publication"), howToSpotReal: text("Ask where it was made and by whom, and request a receipt."), fairPriceUsd: text("Prices vary; compare locally before buying.") },
+    quickStories: timeline.map(stage => ({ text: stage.event, highlight: stage.era })),
+    tippingAndFees: { tippingRule: text("Customs vary by city and service; check the bill and local practice."), tipPercentage: text("No single verified percentage is available for this site."), hiddenTaxNote: text("Check total price, taxes, and service charges before paying.") },
+    connectivity: { wifiAvailability: text("Wi-Fi may be available nearby, but site coverage is not guaranteed."), bestOption: text("Check local network coverage; a local SIM or eSIM may help."), speedRating: 2 },
+    fineAlerts: [{ rule, penalty }], fineSiteNote: text("Follow official notices; no unverified fine amount is listed."),
+    timeZone, utcOffset: getCurrentUtcOffset(timeZone), monthlyAvgTemps,
+    monthlyAvgTempsNote: text("Broad climate estimates for comparison, not forecasts; local conditions vary."),
+    localPhrases: (() => {
+      const languageByCountry = {
+        egypt: "ar", jordan: "ar", "saudi-arabia": "ar", uae: "ar", oman: "ar", qatar: "ar", morocco: "ar", tunisia: "ar", algeria: "ar",
+        china: "zh", japan: "ja", india: "hi", thailand: "th", indonesia: "id", cambodia: "km", france: "fr", italy: "it", greece: "el", turkey: "tr",
+        spain: "es", mexico: "es", brazil: "es", argentina: "es", peru: "es", chile: "es", colombia: "es", ecuador: "es", bolivia: "es"
+      };
+      const phraseSets = {
+        ar: [["مرحبا", "marhaban", "Hello"], ["من فضلك", "min fadlik", "Please"], ["شكرا", "shukran", "Thank you"], ["كم السعر؟", "kam al-si'r?", "How much is it?"]],
+        zh: [["你好", "nǐ hǎo", "Hello"], ["请", "qǐng", "Please"], ["谢谢", "xièxie", "Thank you"], ["多少钱？", "duōshǎo qián?", "How much is it?"]],
+        ja: [["こんにちは", "konnichiwa", "Hello"], ["お願いします", "onegaishimasu", "Please"], ["ありがとう", "arigatō", "Thank you"], ["いくらですか？", "ikura desu ka?", "How much is it?"]],
+        hi: [["नमस्ते", "namaste", "Hello"], ["कृपया", "kripaya", "Please"], ["धन्यवाद", "dhanyavaad", "Thank you"], ["यह कितने का है?", "yeh kitne ka hai?", "How much is it?"]],
+        th: [["สวัสดี", "sawatdee", "Hello"], ["กรุณา", "karuna", "Please"], ["ขอบคุณ", "khop khun", "Thank you"], ["ราคาเท่าไหร่?", "raka thao rai?", "How much is it?"]],
+        id: [["Halo", "ha-lo", "Hello"], ["Silakan", "si-la-kan", "Please"], ["Terima kasih", "te-ri-ma ka-sih", "Thank you"], ["Berapa harganya?", "be-ra-pa har-ga-nya?", "How much is it?"]],
+        km: [["សួស្តី", "suos-dey", "Hello"], ["សូម", "som", "Please"], ["អរគុណ", "aw-kun", "Thank you"], ["តម្លៃប៉ុន្មាន?", "tomlai ponman?", "How much is it?"]],
+        fr: [["Bonjour", "bon-zhoor", "Hello"], ["S'il vous plaît", "seel voo pleh", "Please"], ["Merci", "mehr-see", "Thank you"], ["Combien ça coûte?", "kom-byen sa koot?", "How much is it?"]],
+        it: [["Ciao", "chow", "Hello"], ["Per favore", "per fa-vo-re", "Please"], ["Grazie", "grah-tsyeh", "Thank you"], ["Quanto costa?", "kwan-to kos-ta?", "How much is it?"]],
+        el: [["Γεια σας", "ya sas", "Hello"], ["Παρακαλώ", "parakaló", "Please"], ["Ευχαριστώ", "efcharistó", "Thank you"], ["Πόσο κοστίζει;", "póso kostízei?", "How much is it?"]],
+        tr: [["Merhaba", "mehr-ha-ba", "Hello"], ["Lütfen", "loot-fen", "Please"], ["Teşekkürler", "te-shek-kur-ler", "Thank you"], ["Ne kadar?", "neh ka-dar?", "How much is it?"]],
+        es: [["Hola", "oh-la", "Hello"], ["Por favor", "por fa-vor", "Please"], ["Gracias", "gra-syas", "Thank you"], ["¿Cuánto cuesta?", "kwan-to kwes-ta?", "How much is it?"]]
+      };
+      const rows = phraseSets[languageByCountry[countryId]] || [["Hello", "hello", "Hello"], ["Please", "please", "Please"], ["Thank you", "thank you", "Thank you"], ["How much is it?", "how much is it", "How much is it?"]];
+      return rows.map(([local, pronunciation, meaning]) => ({ local, pronunciation, meaning: text(meaning) }));
+    })()
+  };
+}
+
 window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperiences = Object.fromEntries(allExperienceRows.map(row => {
   const [id, , category, cityAr, cityEn, nameAr, nameEn] = row;
   const names = window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkNames[id] || {};
@@ -989,6 +1043,7 @@ window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperiences = Object.fromEntries(allE
   const name = { ar: names.ar || nameAr, en: names.en || nameEn };
   return [id, {
     ...createHomepageLandmarkFields(id, row[1] || "egypt", row[2], cityEn, name.en),
+    ...createGenericVisitorGuide(id, row[1] || "egypt", row[2], cityEn),
     dimensions: experienceDimensions[id] || { heightMeters: defaultDimensions[category] || 20, estimated: true },
     city,
     countryId: row[1],
@@ -1014,3 +1069,4 @@ window.WORLD_GUIDE_ADDITIONAL_DATA.landmarkExperiences = Object.fromEntries(allE
   }];
 }));
 window.WORLD_GUIDE_ADDITIONAL_DATA.createHomepageLandmarkFields = createHomepageLandmarkFields;
+window.WORLD_GUIDE_ADDITIONAL_DATA.createGenericVisitorGuide = createGenericVisitorGuide;

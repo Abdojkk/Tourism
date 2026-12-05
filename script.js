@@ -534,6 +534,11 @@ const additionalLandmarks = (window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarks || []
 worldLandmarks.push(...additionalLandmarks);
 
 let activeCountry = "all";
+let favoriteOnly = false;
+const favoriteStorageKey = "worldGuideFavoriteLandmarks";
+function readFavoriteLandmarks() { try { const value = JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]"); return new Set(Array.isArray(value) ? value : []); } catch { return new Set(); } }
+let favoriteLandmarks = readFavoriteLandmarks();
+function saveFavoriteLandmarks() { try { localStorage.setItem(favoriteStorageKey, JSON.stringify([...favoriteLandmarks])); return true; } catch { return false; } }
 let activeMood = null;
 let lastMoodPrompt = "";
 
@@ -549,7 +554,7 @@ const translationUnavailableText = {
 };
 
 function localizedWorldText(value, landmark, field) {
-  const lang = document.documentElement.lang || "ar";
+  const lang = document.documentElement.lang || "en";
   const additionalData = window.WORLD_GUIDE_ADDITIONAL_DATA;
   const cityTranslation = field === "city"
     ? additionalData?.cityNames?.[lang]?.[value.en] || additionalData?.cities?.[value.en]?.[lang]
@@ -561,7 +566,7 @@ function localizedWorldText(value, landmark, field) {
   }
   if (worldTranslations[lang]?.[landmark?.id]?.[field]) return worldTranslations[lang][landmark.id][field];
   if (cityTranslation) return cityTranslation;
-  if (field === "city") return value.en;
+  if (field === "city") return value.en || "";
   if (field === undefined) {
     const regionCode = countryRegionCodes[value.en];
     if (regionCode && typeof Intl.DisplayNames === "function") {
@@ -647,7 +652,7 @@ function renderWorldLandmarks() {
       heritageBadge.textContent = "UNESCO";
       heritageBadge.setAttribute(
         "aria-label",
-        translations[document.documentElement.lang || "ar"]?.unescoLabel || "UNESCO World Heritage Site"
+        translations[document.documentElement.lang || "en"]?.unescoLabel || "UNESCO World Heritage Site"
       );
       imageWrap.appendChild(heritageBadge);
     }
@@ -670,7 +675,7 @@ function renderWorldLandmarks() {
     const priceInfo = document.createElement("div");
     priceInfo.className = "price";
     const priceLabel = document.createElement("span");
-    priceLabel.textContent = translations[document.documentElement.lang || "ar"].ticketLabel;
+    priceLabel.textContent = translations[document.documentElement.lang || "en"].ticketLabel;
     const price = ticketPrices[landmark.id];
     const priceValue = document.createElement("strong");
     priceValue.dataset.worldPrice = price.amount;
@@ -694,7 +699,14 @@ function renderWorldLandmarks() {
     mapButton.textContent = mapLabels[document.documentElement.lang || "ar"];
     const cardActions = document.createElement("div");
     cardActions.className = "card-actions";
-    cardActions.append(learnButton, mapButton);
+    const favoriteButton = document.createElement("button");
+  favoriteButton.type = "button"; favoriteButton.className = "favorite-toggle";
+  favoriteButton.dataset.favoriteLandmark = card.dataset.landmark;
+  const isFavorite = favoriteLandmarks.has(card.dataset.landmark);
+  favoriteButton.setAttribute("aria-pressed", String(isFavorite));
+  favoriteButton.setAttribute("aria-label", featureTranslation(isFavorite ? "removeFavorite" : "addFavorite"));
+  favoriteButton.textContent = isFavorite ? "♥" : "♡";
+  cardActions.append(learnButton, mapButton, favoriteButton);
     footer.append(priceInfo, cardActions);
     body.append(text, footer);
     card.append(imageWrap, body);
@@ -767,12 +779,14 @@ function filterLandmarks(query = document.getElementById("destinationSearch").va
     const searchable = `${card.dataset.name || ""} ${card.textContent}`.toLocaleLowerCase();
     const matchesQuery = !normalized || searchable.includes(normalized);
     const matchesDiscovery = typeof window.homeDiscoveryMatches !== "function" || window.homeDiscoveryMatches(card);
-    const visible = matchesCountry && matchesQuery && matchesDiscovery;
+    const matchesFavorites = !favoriteOnly || favoriteLandmarks.has(card.dataset.landmark);
+    const visible = matchesCountry && matchesQuery && matchesDiscovery && matchesFavorites;
     card.classList.toggle("hidden", !visible);
     if (visible) count++;
   });
   document.getElementById("resultCount").textContent = count;
   document.getElementById("noResults").hidden = count !== 0;
+  document.getElementById("resetEmptyFilters").hidden = count !== 0;
   if (typeof window.sortHomeLandmarkCards === "function") window.sortHomeLandmarkCards();
 }
 
@@ -2613,7 +2627,19 @@ function applyLanguage(lang) {
     if (dict[key]) el.setAttribute("aria-label", dict[key]);
   });
   destinationSearch.setAttribute("aria-label", dict.searchPlaces);
+  document.querySelectorAll(".favorite-toggle").forEach(button => {
+    const active = favoriteLandmarks.has(button.dataset.favoriteLandmark);
+    button.setAttribute("aria-label", featureTranslation(active ? "removeFavorite" : "addFavorite"));
+  });
+  document.querySelectorAll(".detail-tab").forEach((tab, index) => {
+    const key = ["detailTabOverview", "detailTabPractical", "detailTabWeather", "detailTabCulture"][index];
+    if (key) tab.textContent = featureTranslation(key);
+  });
+
   renderCountryFilters();
+  updateSideDeal(document.getElementById("infoModal")?.dataset.landmark || "");
+  rotateSideFact();
+  renderFavoriteCount();
   worldLandmarks.forEach(landmark => {
     const card = document.querySelector(`.landmark-card[data-landmark="${landmark.id}"]`);
     if (!card) return;
@@ -2667,9 +2693,6 @@ function applyLanguage(lang) {
       mapButton.href = googleMapsUrl(title, location, countryName);
     }
   });
-  setAuthMode(authMode);
-  updateAccountView();
-  if (activeUser) renderTripHistory(savedTrips);
   if (currentGeneratedTrip) renderGeneratedItinerary(currentGeneratedTrip);
   const infoModal = document.getElementById("infoModal");
   if (infoModal.classList.contains("open")) {
@@ -2681,6 +2704,8 @@ function applyLanguage(lang) {
   renderMoodRecommendations();
   refreshHomepageFeatures();
   filterLandmarks(destinationSearch.value);
+  const guideOverlay = document.getElementById("guideFaqOverlay");
+  if (guideOverlay && !guideOverlay.hidden) openGuideFaq(document.querySelector("[data-guide-tab][aria-selected='true']")?.dataset.guideTab || "start");
 }
 
 function googleMapsUrl(name, city, countryName) {
@@ -2713,7 +2738,14 @@ document.querySelectorAll(".landmark-card").forEach(card => {
 
   const cardActions = document.createElement("div");
   cardActions.className = "card-actions";
-  cardActions.append(learnButton, mapButton);
+  const favoriteButton = document.createElement("button");
+  favoriteButton.type = "button"; favoriteButton.className = "favorite-toggle";
+  favoriteButton.dataset.favoriteLandmark = card.dataset.landmark;
+  const isFavorite = favoriteLandmarks.has(card.dataset.landmark);
+  favoriteButton.setAttribute("aria-pressed", String(isFavorite));
+  favoriteButton.setAttribute("aria-label", featureTranslation(isFavorite ? "removeFavorite" : "addFavorite"));
+  favoriteButton.textContent = isFavorite ? "♥" : "♡";
+  cardActions.append(learnButton, mapButton, favoriteButton);
   ticket.before(cardActions);
 });
 
@@ -2769,6 +2801,10 @@ function openInfoModal(card) {
     document.getElementById("infoModalSeasonLabel").textContent = labels[3];
     renderInfoGallery(landmarkImages.slice(1, 5), title);
     infoModal.dataset.landmark = key;
+    try { localStorage.setItem("lastVisitedLandmark", key); } catch {}
+    document.querySelectorAll(".landmark-card.is-last-visited").forEach(item => item.classList.remove("is-last-visited"));
+    card.classList.add("is-last-visited");
+    updateSideDeal(key);
     updateDetailFeatures(key, title, card);
     infoModal.classList.add("open");
     infoModal.setAttribute("aria-hidden", "false");
@@ -3015,7 +3051,7 @@ let selectedQuizAnswers = {};
 function localizedExperience(value) {
   const lang = document.documentElement.lang || "ar";
   if (typeof value === "string") return value;
-  return value?.[lang] || translationUnavailableText[lang] || "";
+  return value?.[lang] || value?.en || translationUnavailableText[lang] || "";
 }
 
 function formatExperienceNumber(value, digits = 1) {
@@ -3522,6 +3558,41 @@ function resetPersonalityQuiz() {
   document.getElementById("quizResult").hidden = true;
 }
 
+function setupLandmarkInsightTabs() {
+  const details = document.getElementById("travelInsights");
+  const content = details?.querySelector(".travel-insights-content");
+  if (!details || !content || content.dataset.tabsReady === "true") return;
+  details.open = true;
+  const insights = [...content.querySelectorAll(":scope > .travel-insight")];
+  const storyButton = document.getElementById("storyLaunchButton");
+  const groups = [
+    { key: "detailTabOverview", items: [0] },
+    { key: "detailTabPractical", items: [4, 5, 6, 7, 9] },
+    { key: "detailTabWeather", items: [8] },
+    { key: "detailTabCulture", items: [1, 2, 3] }
+  ];
+  const tablist = document.createElement("div"); tablist.className = "detail-tabs"; tablist.setAttribute("role", "tablist");
+  tablist.setAttribute("aria-label", featureTranslation("travelInsightsTitle"));
+  const panels = groups.map((group, index) => {
+    const tab = document.createElement("button");
+    tab.type = "button"; tab.className = "detail-tab"; tab.id = "detailTab" + index;
+    tab.setAttribute("role", "tab"); tab.setAttribute("aria-controls", "detailPanel" + index);
+    tab.setAttribute("aria-selected", String(index === 0)); tab.tabIndex = index === 0 ? 0 : -1;
+    tab.textContent = featureTranslation(group.key);
+    const panel = document.createElement("section"); panel.className = "detail-tab-panel"; panel.id = "detailPanel" + index;
+    panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", tab.id); panel.hidden = index !== 0;
+    group.items.forEach(itemIndex => { if (insights[itemIndex]) panel.appendChild(insights[itemIndex]); });
+    tab.addEventListener("click", () => panels.forEach((entry, panelIndex) => {
+      const active = panelIndex === index;
+      entry.tab.setAttribute("aria-selected", String(active)); entry.tab.tabIndex = active ? 0 : -1; entry.panel.hidden = !active;
+    }));
+    tablist.appendChild(tab); return { tab, panel };
+  });
+  if (storyButton) panels[3].panel.appendChild(storyButton);
+  content.replaceChildren(tablist, ...panels.map(entry => entry.panel));
+  content.dataset.tabsReady = "true";
+}
+
 function renderLandmarkExperiencePanels(key, title, card) {
   activeExperienceLandmark = key;
   activeNightView = false;
@@ -3546,6 +3617,7 @@ function renderLandmarkExperiencePanels(key, title, card) {
   renderPopCulture(experience);
   renderVibeTrack(experience, title, city);
   renderLocalTravelGuides(experience);
+  setupLandmarkInsightTabs();
   loadDestinationWeather(key, card, experience);
 }
 
@@ -4058,8 +4130,7 @@ document.addEventListener("keydown", event => {
   }
 });
 
-function createImageFallback(title = featureTranslation("brandTitle")) {
-  const safeTitle = String(title).replace(/[<>&"]/g, "");
+function createImageFallback() {
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
       <defs>
@@ -4071,7 +4142,6 @@ function createImageFallback(title = featureTranslation("brandTitle")) {
       <rect x="420" y="300" width="360" height="290" rx="8" fill="#0b3029" opacity=".75"/>
       <rect x="470" y="350" width="260" height="240" rx="4" fill="#f3efe7"/>
       <circle cx="600" cy="455" r="48" fill="#c69b58"/>
-      <text x="70" y="720" fill="#17352e" font-family="Arial, sans-serif" font-size="44" font-weight="700">${safeTitle}</text>
     </svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
@@ -4080,911 +4150,125 @@ document.addEventListener("error", event => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement) || image.dataset.fallbackApplied) return;
   image.dataset.fallbackApplied = "true";
-  const title = image.alt || featureTranslation("brandTitle");
-  image.src = createImageFallback(title);
+  image.src = createImageFallback();
 }, true);
 
-const accountOverlay = document.getElementById("accountOverlay");
 const plannerOverlay = document.getElementById("plannerOverlay");
 const personalityQuizOverlay = document.getElementById("personalityQuizOverlay");
-const authForm = document.getElementById("authForm");
-const accountStatus = document.getElementById("accountStatus");
 const plannerStatus = document.getElementById("plannerStatus");
-const authModeToggle = document.getElementById("authModeToggle");
-const accountSession = document.getElementById("accountSession");
-const tripHistory = document.getElementById("tripHistory");
-const profileForm = document.getElementById("profileForm");
-const profileNameInput = document.getElementById("profileName");
-const avatarFileInput = document.getElementById("avatarFile");
-const accountAvatar = document.getElementById("accountAvatar");
-const accountAvatarFallback = document.getElementById("accountAvatarFallback");
 const generatedTrip = document.getElementById("generatedTrip");
 const saveTripButton = document.getElementById("saveTripButton");
-const appConfig = window.WORLD_GUIDE_CONFIG || {};
-let supabaseClient = null;
-let supabaseSetupProblem = "";
-let supabaseInitializationError = "";
-if (!["http:", "https:"].includes(window.location.protocol)) {
-  supabaseSetupProblem = "fileProtocol";
-} else if (!appConfig.supabaseUrl || !appConfig.supabaseAnonKey) {
-  supabaseSetupProblem = "configMissing";
-} else if (!window.supabase?.createClient) {
-  supabaseSetupProblem = "sdkMissing";
-} else {
-  try {
-    supabaseClient = window.supabase.createClient(appConfig.supabaseUrl, appConfig.supabaseAnonKey);
-  } catch (error) {
-    supabaseSetupProblem = "invalidSupabaseConfig";
-    supabaseInitializationError = error?.message || "";
-  }
-}
-
-let authMode = "signin";
-let activeUser = null;
 let currentGeneratedTrip = null;
-let savedTrips = [];
-let selectedAvatarFile = null;
-let avatarPreviewUrl = "";
-
-const localAuthTranslations = {
-  ar: {
-    authSubtitleSignIn: "سجّل الدخول للعودة إلى رحلاتك المحفوظة.",
-    authSubtitleSignUp: "أنشئ حساباً محلياً لحفظ معالمك وتفضيلاتك على هذا الجهاز.",
-    authIdentity: "اسم المستخدم أو البريد الإلكتروني",
-    authEmail: "البريد الإلكتروني",
-    authUsername: "اسم المستخدم",
-    authUsernameHint: "2–32 حرفاً أو رقماً",
-    forgotPassword: "نسيت كلمة المرور؟",
-    showPassword: "إظهار كلمة المرور",
-    hidePassword: "إخفاء كلمة المرور",
-    passwordStrength: "قوة كلمة المرور",
-    passwordWeak: "ضعيفة",
-    passwordMedium: "متوسطة",
-    passwordStrong: "قوية",
-    travelStyleLabel: "أسلوب السفر المفضل",
-    styleSolo: "فردي",
-    styleFriends: "مع الأصدقاء",
-    styleFamily: "عائلي",
-    orLabel: "أو",
-    continueGoogleDemo: "المتابعة باستخدام Google (تجريبي)",
-    quickGuest: "الدخول كزائر محفوظ",
-    newHere: "جديد في الموقع؟",
-    alreadyHaveAccount: "لديك حساب بالفعل؟",
-    signedInAs: "مسجل الدخول باسم",
-    savedLandmarks: "معالم محفوظة",
-    savedLandmarksAction: "معالمي المحفوظة",
-    showAllLandmarks: "عرض كل المعالم",
-    profileSettings: "إعدادات الحساب",
-    switchTheme: "تبديل المظهر",
-    userMenuLabel: "قائمة الحساب",
-    authLoadingSignIn: "جارٍ تسجيل الدخول...",
-    authLoadingSignUp: "جارٍ إنشاء الحساب...",
-    authInvalidCredentials: "اسم المستخدم أو كلمة المرور غير صحيحة.",
-    authInvalidEmail: "أدخل بريداً إلكترونياً صالحاً.",
-    authInvalidUsername: "اسم المستخدم مطلوب؛ استخدم 2 إلى 32 حرفاً أو رقماً أو . _ -",
-    authPasswordTooShort: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
-    authUsernameTaken: "اسم المستخدم مستخدم بالفعل.",
-    authEmailTaken: "يوجد حساب بهذا البريد الإلكتروني بالفعل.",
-    authLocalStorageUnavailable: "تعذر الوصول إلى التخزين المحلي في هذا المتصفح.",
-    authCryptoUnavailable: "يلزم اتصال آمن أو localhost لتأمين كلمة المرور على هذا الجهاز.",
-    authSignupSuccess: "تم إنشاء الحساب وتسجيل الدخول على هذا الجهاز.",
-    authGuestSuccess: "دخلت كزائر. ستُحفظ المفضلة لهذا الزائر على هذا الجهاز.",
-    authGoogleDemoSuccess: "تم إنشاء جلسة Google تجريبية محلية؛ لم يتم الاتصال بـ Google.",
-    authForgotLocalHint: "الحسابات محلية ولا يمكن إرسال رابط استعادة. استخدم كلمة مرورك على هذا الجهاز؛ لا يمكن إثبات ملكية البريد دون خدمة خارجية.",
-    authDemoOnlyHint: "تسجيل Google هنا تجريبي ومحلي فقط، ولا يمثل مصادقة Google فعلية.",
-    authProfileSaved: "تم حفظ إعدادات الحساب على هذا الجهاز.",
-    authAvatarStorageError: "الصورة كبيرة على التخزين المحلي. اختر صورة أصغر من 1 ميجابايت.",
-    authFavoriteAdded: "أُضيف المعلم إلى المفضلة.",
-    authFavoriteRemoved: "أُزيل المعلم من المفضلة.",
-    authNoFavorites: "لم تحفظ أي معالم بعد.",
-    authPasswordHashError: "تعذر تأمين كلمة المرور. لم يتم حفظ الحساب."
-  },
-  en: {
-    authSubtitleSignIn: "Sign in to get back to your saved trips.",
-    authSubtitleSignUp: "Create a local account to save landmarks and preferences on this device.",
-    authIdentity: "Username or email address",
-    authEmail: "Email address",
-    authUsername: "Username",
-    authUsernameHint: "2–32 letters, numbers, or symbols",
-    forgotPassword: "Forgot password?",
-    showPassword: "Show password",
-    hidePassword: "Hide password",
-    passwordStrength: "Password strength",
-    passwordWeak: "Weak",
-    passwordMedium: "Medium",
-    passwordStrong: "Strong",
-    travelStyleLabel: "Preferred travel style",
-    styleSolo: "Solo",
-    styleFriends: "With friends",
-    styleFamily: "Family",
-    orLabel: "OR",
-    continueGoogleDemo: "Continue with Google (demo)",
-    quickGuest: "Continue as a saved guest",
-    newHere: "New here?",
-    alreadyHaveAccount: "Already have an account?",
-    signedInAs: "Signed in as",
-    savedLandmarks: "saved landmarks",
-    savedLandmarksAction: "Saved landmarks",
-    showAllLandmarks: "Show all landmarks",
-    profileSettings: "Profile settings",
-    switchTheme: "Switch theme",
-    userMenuLabel: "Account menu",
-    authLoadingSignIn: "Signing in...",
-    authLoadingSignUp: "Creating your account...",
-    authInvalidCredentials: "Incorrect username/email or password.",
-    authInvalidEmail: "Enter a valid email address.",
-    authInvalidUsername: "Username is required; use 2–32 letters, numbers, . _ or -",
-    authPasswordTooShort: "Password must be at least 8 characters.",
-    authUsernameTaken: "That username is already in use.",
-    authEmailTaken: "An account with that email already exists.",
-    authLocalStorageUnavailable: "Local storage is unavailable in this browser.",
-    authCryptoUnavailable: "A secure context or localhost is required to protect passwords on this device.",
-    authSignupSuccess: "Account created and signed in on this device.",
-    authGuestSuccess: "Signed in as a guest. This guest's favorites are saved on this device.",
-    authGoogleDemoSuccess: "Local Google demo session created; Google was not contacted.",
-    authForgotLocalHint: "Accounts are stored locally, so no recovery email can be sent. Use the password saved on this device; email ownership cannot be verified without a server.",
-    authDemoOnlyHint: "Google sign-in here is a local demo only, not real Google authentication.",
-    authProfileSaved: "Account settings saved on this device.",
-    authAvatarStorageError: "That image is too large for local storage. Choose an image under 1 MB.",
-    authFavoriteAdded: "Landmark added to favorites.",
-    authFavoriteRemoved: "Landmark removed from favorites.",
-    authNoFavorites: "You have not saved any landmarks yet.",
-    authPasswordHashError: "Could not protect the password. The account was not saved."
-  }
-};
-Object.entries(localAuthTranslations).forEach(([language, dictionary]) => {
-  Object.assign(translations[language], dictionary);
-});
-const additionalAuthTranslations = {
-  es: {
-    authSubtitleSignIn: "Inicia sesión para volver a tus viajes guardados.",
-    authSubtitleSignUp: "Crea una cuenta local para guardar lugares y preferencias en este dispositivo.",
-    authIdentity: "Nombre de usuario o correo electrónico", authEmail: "Correo electrónico",
-    authUsername: "Nombre de usuario", authUsernameHint: "De 2 a 32 letras, números o símbolos",
-    forgotPassword: "¿Olvidaste la contraseña?", showPassword: "Mostrar contraseña", hidePassword: "Ocultar contraseña",
-    passwordStrength: "Seguridad de la contraseña", passwordWeak: "Débil", passwordMedium: "Media", passwordStrong: "Fuerte",
-    travelStyleLabel: "Estilo de viaje preferido", styleSolo: "En solitario", styleFriends: "Con amigos", styleFamily: "En familia",
-    orLabel: "O", continueGoogleDemo: "Continuar con Google (demo)", quickGuest: "Continuar como invitado",
-    newHere: "¿Eres nuevo?", alreadyHaveAccount: "¿Ya tienes una cuenta?", signedInAs: "Sesión iniciada como",
-    savedLandmarks: "lugares guardados", savedLandmarksAction: "Mis lugares guardados", showAllLandmarks: "Mostrar todos los lugares",
-    profileSettings: "Configuración del perfil", switchTheme: "Cambiar tema", userMenuLabel: "Menú de cuenta",
-    authLoadingSignIn: "Iniciando sesión...", authLoadingSignUp: "Creando cuenta...",
-    authInvalidCredentials: "El usuario o la contraseña no son correctos.", authInvalidEmail: "Introduce un correo válido.",
-    authInvalidUsername: "El nombre es obligatorio; usa de 2 a 32 letras, números, . _ o -",
-    authPasswordTooShort: "La contraseña debe tener al menos 8 caracteres.",
-    authUsernameTaken: "Ese nombre de usuario ya está en uso.", authEmailTaken: "Ya existe una cuenta con ese correo.",
-    authLocalStorageUnavailable: "El almacenamiento local no está disponible en este navegador.",
-    authCryptoUnavailable: "Se necesita una conexión segura o localhost para proteger la contraseña.",
-    authSignupSuccess: "Cuenta creada e iniciada en este dispositivo.",
-    authGuestSuccess: "Has entrado como invitado; sus favoritos se guardarán en este dispositivo.",
-    authGoogleDemoSuccess: "Sesión local de demostración creada; no se ha contactado con Google.",
-    authForgotLocalHint: "Las cuentas son locales y no se puede enviar un enlace de recuperación. Usa la contraseña de este dispositivo; sin servidor no se puede verificar el correo.",
-    authDemoOnlyHint: "El acceso con Google es una demostración local, no una autenticación real de Google.",
-    authProfileSaved: "Configuración guardada en este dispositivo.",
-    authAvatarStorageError: "La imagen es demasiado grande para el almacenamiento local. Elige una de menos de 1 MB.",
-    authFavoriteAdded: "Lugar añadido a favoritos.", authFavoriteRemoved: "Lugar eliminado de favoritos.",
-    authNoFavorites: "Todavía no has guardado ningún lugar.",
-    authPasswordHashError: "No se pudo proteger la contraseña. No se guardó la cuenta."
-  },
-  ru: {
-    authSubtitleSignIn: "Войдите, чтобы вернуться к сохранённым поездкам.",
-    authSubtitleSignUp: "Создайте локальную учётную запись для сохранения мест и настроек на этом устройстве.",
-    authIdentity: "Имя пользователя или электронная почта", authEmail: "Электронная почта",
-    authUsername: "Имя пользователя", authUsernameHint: "От 2 до 32 букв, цифр или символов",
-    forgotPassword: "Забыли пароль?", showPassword: "Показать пароль", hidePassword: "Скрыть пароль",
-    passwordStrength: "Надёжность пароля", passwordWeak: "Низкая", passwordMedium: "Средняя", passwordStrong: "Высокая",
-    travelStyleLabel: "Предпочитаемый стиль поездок", styleSolo: "В одиночку", styleFriends: "С друзьями", styleFamily: "С семьёй",
-    orLabel: "ИЛИ", continueGoogleDemo: "Продолжить с Google (демо)", quickGuest: "Продолжить как гость",
-    newHere: "Впервые здесь?", alreadyHaveAccount: "Уже есть учётная запись?", signedInAs: "Вы вошли как",
-    savedLandmarks: "сохранённых мест", savedLandmarksAction: "Мои сохранённые места", showAllLandmarks: "Показать все места",
-    profileSettings: "Настройки профиля", switchTheme: "Сменить тему", userMenuLabel: "Меню учётной записи",
-    authLoadingSignIn: "Выполняется вход...", authLoadingSignUp: "Создаётся учётная запись...",
-    authInvalidCredentials: "Неверное имя пользователя, адрес почты или пароль.", authInvalidEmail: "Введите действительный адрес почты.",
-    authInvalidUsername: "Укажите имя длиной 2–32 символа: буквы, цифры, . _ или -",
-    authPasswordTooShort: "Пароль должен содержать не менее 8 символов.",
-    authUsernameTaken: "Это имя пользователя уже занято.", authEmailTaken: "Учётная запись с таким адресом уже существует.",
-    authLocalStorageUnavailable: "Локальное хранилище недоступно в этом браузере.",
-    authCryptoUnavailable: "Для защиты пароля требуется безопасное подключение или localhost.",
-    authSignupSuccess: "Учётная запись создана; вход выполнен на этом устройстве.",
-    authGuestSuccess: "Вы вошли как гость; избранное гостя сохранится на этом устройстве.",
-    authGoogleDemoSuccess: "Создан локальный демонстрационный сеанс; обращения к Google не было.",
-    authForgotLocalHint: "Учётные записи хранятся локально, поэтому ссылку восстановления отправить нельзя. Используйте пароль на этом устройстве; без сервера нельзя подтвердить почту.",
-    authDemoOnlyHint: "Вход через Google здесь — только локальная демонстрация, а не настоящая авторизация Google.",
-    authProfileSaved: "Настройки учётной записи сохранены на этом устройстве.",
-    authAvatarStorageError: "Изображение слишком велико для локального хранилища. Выберите файл меньше 1 МБ.",
-    authFavoriteAdded: "Достопримечательность добавлена в избранное.",
-    authFavoriteRemoved: "Достопримечательность удалена из избранного.",
-    authNoFavorites: "Вы ещё не сохраняли достопримечательности.",
-    authPasswordHashError: "Не удалось защитить пароль. Учётная запись не сохранена."
-  },
-  zh: {
-    authSubtitleSignIn: "登录以继续查看已保存的行程。",
-    authSubtitleSignUp: "创建本地账户，在此设备上保存景点和偏好。",
-    authIdentity: "用户名或电子邮箱", authEmail: "电子邮箱", authUsername: "用户名",
-    authUsernameHint: "2至32个字母、数字或符号", forgotPassword: "忘记密码？",
-    showPassword: "显示密码", hidePassword: "隐藏密码", passwordStrength: "密码强度",
-    passwordWeak: "弱", passwordMedium: "中", passwordStrong: "强",
-    travelStyleLabel: "偏好的旅行方式", styleSolo: "独自旅行", styleFriends: "与朋友同行", styleFamily: "家庭旅行",
-    orLabel: "或", continueGoogleDemo: "使用 Google 继续（演示）", quickGuest: "以访客身份继续",
-    newHere: "初次使用？", alreadyHaveAccount: "已有账户？", signedInAs: "当前登录账户",
-    savedLandmarks: "个已保存景点", savedLandmarksAction: "我收藏的景点", showAllLandmarks: "显示所有景点",
-    profileSettings: "个人资料设置", switchTheme: "切换主题", userMenuLabel: "账户菜单",
-    authLoadingSignIn: "正在登录...", authLoadingSignUp: "正在创建账户...",
-    authInvalidCredentials: "用户名、邮箱或密码不正确。", authInvalidEmail: "请输入有效的电子邮箱。",
-    authInvalidUsername: "用户名必填，长度为2至32个字母、数字或 . _ -",
-    authPasswordTooShort: "密码至少需要8个字符。", authUsernameTaken: "此用户名已被使用。",
-    authEmailTaken: "此邮箱已注册账户。", authLocalStorageUnavailable: "此浏览器无法使用本地存储。",
-    authCryptoUnavailable: "需要安全连接或 localhost 才能在此设备上保护密码。",
-    authSignupSuccess: "账户已创建并在此设备上登录。", authGuestSuccess: "已以访客身份登录；访客收藏将保存在此设备上。",
-    authGoogleDemoSuccess: "已创建本地 Google 演示会话；未连接 Google。",
-    authForgotLocalHint: "账户保存在本地，无法发送重置链接。请使用此设备上的密码；没有服务器就无法验证邮箱所有权。",
-    authDemoOnlyHint: "这里的 Google 登录仅为本地演示，并非真正的 Google 身份验证。",
-    authProfileSaved: "账户设置已保存在此设备上。",
-    authAvatarStorageError: "图片对于本地存储来说太大，请选择小于1 MB的图片。",
-    authFavoriteAdded: "景点已加入收藏。", authFavoriteRemoved: "景点已从收藏中移除。",
-    authNoFavorites: "你还没有收藏景点。", authPasswordHashError: "无法保护密码，账户未保存。"
-  },
-  fr: {
-    authSubtitleSignIn: "Connectez-vous pour retrouver vos voyages enregistrés.",
-    authSubtitleSignUp: "Créez un compte local pour enregistrer vos sites et préférences sur cet appareil.",
-    authIdentity: "Nom d’utilisateur ou adresse e-mail", authEmail: "Adresse e-mail", authUsername: "Nom d’utilisateur",
-    authUsernameHint: "De 2 à 32 lettres, chiffres ou symboles", forgotPassword: "Mot de passe oublié ?",
-    showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe",
-    passwordStrength: "Robustesse du mot de passe", passwordWeak: "Faible", passwordMedium: "Moyenne", passwordStrong: "Forte",
-    travelStyleLabel: "Style de voyage préféré", styleSolo: "En solo", styleFriends: "Entre amis", styleFamily: "En famille",
-    orLabel: "OU", continueGoogleDemo: "Continuer avec Google (démo)", quickGuest: "Continuer en invité",
-    newHere: "Nouveau ici ?", alreadyHaveAccount: "Vous avez déjà un compte ?", signedInAs: "Connecté en tant que",
-    savedLandmarks: "sites enregistrés", savedLandmarksAction: "Mes sites enregistrés", showAllLandmarks: "Afficher tous les sites",
-    profileSettings: "Paramètres du profil", switchTheme: "Changer de thème", userMenuLabel: "Menu du compte",
-    authLoadingSignIn: "Connexion...", authLoadingSignUp: "Création du compte...",
-    authInvalidCredentials: "Nom d’utilisateur, e-mail ou mot de passe incorrect.", authInvalidEmail: "Saisissez une adresse e-mail valide.",
-    authInvalidUsername: "Le nom est obligatoire : 2 à 32 lettres, chiffres, . _ ou -",
-    authPasswordTooShort: "Le mot de passe doit comporter au moins 8 caractères.",
-    authUsernameTaken: "Ce nom d’utilisateur est déjà pris.", authEmailTaken: "Un compte existe déjà avec cette adresse.",
-    authLocalStorageUnavailable: "Le stockage local est indisponible dans ce navigateur.",
-    authCryptoUnavailable: "Une connexion sécurisée ou localhost est nécessaire pour protéger le mot de passe.",
-    authSignupSuccess: "Compte créé et connecté sur cet appareil.",
-    authGuestSuccess: "Connexion en invité ; ses favoris seront enregistrés sur cet appareil.",
-    authGoogleDemoSuccess: "Session de démonstration locale créée ; Google n’a pas été contacté.",
-    authForgotLocalHint: "Les comptes sont locaux : aucun lien de récupération ne peut être envoyé. Utilisez le mot de passe de cet appareil ; sans serveur, l’adresse e-mail ne peut pas être vérifiée.",
-    authDemoOnlyHint: "La connexion Google est une démonstration locale, pas une authentification Google réelle.",
-    authProfileSaved: "Paramètres du compte enregistrés sur cet appareil.",
-    authAvatarStorageError: "Image trop volumineuse pour le stockage local. Choisissez une image de moins de 1 Mo.",
-    authFavoriteAdded: "Site ajouté aux favoris.", authFavoriteRemoved: "Site retiré des favoris.",
-    authNoFavorites: "Vous n’avez pas encore enregistré de sites.",
-    authPasswordHashError: "Impossible de protéger le mot de passe. Le compte n’a pas été enregistré."
-  },
-  ja: {
-    authSubtitleSignIn: "ログインして保存済みの旅行プランに戻ります。",
-    authSubtitleSignUp: "この端末に名所や設定を保存するローカルアカウントを作成します。",
-    authIdentity: "ユーザー名またはメールアドレス", authEmail: "メールアドレス",
-    authUsername: "ユーザー名", authUsernameHint: "2～32文字の英字、数字、記号",
-    forgotPassword: "パスワードをお忘れですか？", showPassword: "パスワードを表示", hidePassword: "パスワードを隠す",
-    passwordStrength: "パスワードの強度", passwordWeak: "弱い", passwordMedium: "普通", passwordStrong: "強い",
-    travelStyleLabel: "好みの旅行スタイル", styleSolo: "一人旅", styleFriends: "友人と", styleFamily: "家族と",
-    orLabel: "または", continueGoogleDemo: "Googleで続行（デモ）", quickGuest: "ゲストとして続行",
-    newHere: "初めてですか？", alreadyHaveAccount: "アカウントをお持ちですか？", signedInAs: "ログイン中",
-    savedLandmarks: "件の保存済み名所", savedLandmarksAction: "保存した名所", showAllLandmarks: "すべての名所を表示",
-    profileSettings: "プロフィール設定", switchTheme: "テーマを切り替え", userMenuLabel: "アカウントメニュー",
-    authLoadingSignIn: "ログイン中...", authLoadingSignUp: "アカウントを作成中...",
-    authInvalidCredentials: "ユーザー名、メールアドレス、またはパスワードが正しくありません。",
-    authInvalidEmail: "有効なメールアドレスを入力してください。",
-    authInvalidUsername: "ユーザー名は必須です。英数字と . _ - を使って2～32文字で入力してください。",
-    authPasswordTooShort: "パスワードは8文字以上にしてください。",
-    authUsernameTaken: "このユーザー名はすでに使用されています。",
-    authEmailTaken: "このメールアドレスのアカウントはすでに存在します。",
-    authLocalStorageUnavailable: "このブラウザーではローカルストレージを利用できません。",
-    authCryptoUnavailable: "この端末でパスワードを保護するには安全な接続またはlocalhostが必要です。",
-    authSignupSuccess: "この端末でアカウントを作成し、ログインしました。",
-    authGuestSuccess: "ゲストとしてログインしました。お気に入りはこの端末に保存されます。",
-    authGoogleDemoSuccess: "Googleのローカルデモセッションを作成しました。Googleには接続していません。",
-    authForgotLocalHint: "アカウントは端末内に保存されるため、再設定リンクは送信できません。この端末のパスワードを使用してください。サーバーなしではメールを確認できません。",
-    authDemoOnlyHint: "Googleログインはローカルデモであり、実際のGoogle認証ではありません。",
-    authProfileSaved: "アカウント設定をこの端末に保存しました。",
-    authAvatarStorageError: "画像が大きすぎます。1 MB未満の画像を選んでください。",
-    authFavoriteAdded: "名所をお気に入りに追加しました。", authFavoriteRemoved: "名所をお気に入りから削除しました。",
-    authNoFavorites: "保存した名所はまだありません。", authPasswordHashError: "パスワードを保護できなかったため、アカウントは保存されませんでした。"
-  },
-  ko: {
-    authSubtitleSignIn: "로그인하여 저장한 여행으로 돌아가세요.",
-    authSubtitleSignUp: "이 기기에 명소와 설정을 저장할 로컬 계정을 만드세요.",
-    authIdentity: "사용자 이름 또는 이메일 주소", authEmail: "이메일 주소", authUsername: "사용자 이름",
-    authUsernameHint: "영문자, 숫자 또는 기호 2~32자", forgotPassword: "비밀번호를 잊으셨나요?",
-    showPassword: "비밀번호 표시", hidePassword: "비밀번호 숨기기", passwordStrength: "비밀번호 강도",
-    passwordWeak: "약함", passwordMedium: "보통", passwordStrong: "강함",
-    travelStyleLabel: "선호하는 여행 방식", styleSolo: "혼자", styleFriends: "친구와 함께", styleFamily: "가족과 함께",
-    orLabel: "또는", continueGoogleDemo: "Google로 계속하기(데모)", quickGuest: "게스트로 계속하기",
-    newHere: "처음 방문하셨나요?", alreadyHaveAccount: "이미 계정이 있나요?", signedInAs: "로그인 계정",
-    savedLandmarks: "개 저장된 명소", savedLandmarksAction: "저장한 명소", showAllLandmarks: "모든 명소 보기",
-    profileSettings: "프로필 설정", switchTheme: "테마 전환", userMenuLabel: "계정 메뉴",
-    authLoadingSignIn: "로그인 중...", authLoadingSignUp: "계정 생성 중...",
-    authInvalidCredentials: "사용자 이름, 이메일 또는 비밀번호가 올바르지 않습니다.",
-    authInvalidEmail: "올바른 이메일 주소를 입력하세요.",
-    authInvalidUsername: "사용자 이름은 필수입니다. 영문자, 숫자, . _ -로 2~32자를 입력하세요.",
-    authPasswordTooShort: "비밀번호는 8자 이상이어야 합니다.",
-    authUsernameTaken: "이미 사용 중인 사용자 이름입니다.",
-    authEmailTaken: "해당 이메일로 만든 계정이 이미 있습니다.",
-    authLocalStorageUnavailable: "이 브라우저에서 로컬 저장소를 사용할 수 없습니다.",
-    authCryptoUnavailable: "이 기기에서 비밀번호를 보호하려면 보안 연결 또는 localhost가 필요합니다.",
-    authSignupSuccess: "이 기기에 계정을 만들고 로그인했습니다.",
-    authGuestSuccess: "게스트로 로그인했습니다. 즐겨찾기는 이 기기에 저장됩니다.",
-    authGoogleDemoSuccess: "Google 로컬 데모 세션을 만들었습니다. Google에 연결하지 않았습니다.",
-    authForgotLocalHint: "계정이 기기에 로컬로 저장되어 재설정 링크를 보낼 수 없습니다. 이 기기에 저장된 비밀번호를 사용하세요. 서버 없이는 이메일 소유권을 확인할 수 없습니다.",
-    authDemoOnlyHint: "Google 로그인은 로컬 데모일 뿐 실제 Google 인증이 아닙니다.",
-    authProfileSaved: "계정 설정을 이 기기에 저장했습니다.",
-    authAvatarStorageError: "이미지가 로컬 저장소에 너무 큽니다. 1MB 미만의 이미지를 선택하세요.",
-    authFavoriteAdded: "명소를 즐겨찾기에 추가했습니다.", authFavoriteRemoved: "명소를 즐겨찾기에서 삭제했습니다.",
-    authNoFavorites: "아직 저장한 명소가 없습니다.", authPasswordHashError: "비밀번호를 보호하지 못해 계정을 저장하지 않았습니다."
-  }
-};
-Object.entries(additionalAuthTranslations).forEach(([language, dictionary]) => {
-  Object.assign(translations[language], dictionary);
-});
 
 function featureTranslation(key) {
   const lang = document.documentElement.lang || "ar";
-  return translations[lang]?.[key] || translationUnavailableText[lang] || translations.en[key] || key;
+  return translations[lang]?.[key] || translations.en[key] || translationUnavailableText[lang] || key;
 }
 
-function getSupabaseSetupMessage() {
-  const message = featureTranslation(supabaseSetupProblem || "configMissing");
-  return supabaseInitializationError ? `${message} ${supabaseInitializationError}` : message;
+function safeT(key, fallbackText = "", vars = {}) {
+  const lang = document.documentElement.lang || "en";
+  const value = translations[lang]?.[key] || translations.en?.[key] || fallbackText || translationUnavailableText[lang] || "";
+  return String(value).replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(vars, name) ? String(vars[name]) : match);
 }
 
-function setFeatureStatus(element, message, type = "") {
+﻿function setFeatureStatus(element, message, type = "") {
   element.textContent = message;
   element.classList.toggle("error", type === "error");
   element.classList.toggle("success", type === "success");
 }
-
 function openFeatureOverlay(overlay) {
-  [accountOverlay, plannerOverlay, personalityQuizOverlay].forEach(item => {
-    item.classList.remove("open");
-    item.setAttribute("aria-hidden", "true");
-  });
-  overlay.classList.add("open");
-  overlay.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
+  [plannerOverlay, personalityQuizOverlay].forEach(item => { item.classList.remove("open"); item.setAttribute("aria-hidden", "true"); });
+  overlay.classList.add("open"); overlay.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
   overlay.querySelector("input, button")?.focus();
 }
-
 function closeFeatureOverlay(overlay) {
-  overlay.classList.remove("open");
-  overlay.setAttribute("aria-hidden", "true");
-  if (!document.querySelector(".feature-overlay.open, .info-modal.open")) {
-    document.body.style.overflow = "";
-  }
+  if (!overlay) return;
+  overlay.classList.remove("open"); overlay.setAttribute("aria-hidden", "true");
+  if (!document.querySelector(".feature-overlay.open, .info-modal.open")) document.body.style.overflow = "";
 }
-
-function setAuthMode(mode) {
-  authMode = mode;
-  const signingUp = mode === "signup";
-  document.getElementById("accountTitle").textContent =
-    featureTranslation(signingUp ? "createAccount" : "accountTitle");
-  document.getElementById("authSubmit").textContent =
-    featureTranslation(signingUp ? "signUpButton" : "signInButton");
-  authModeToggle.textContent =
-    featureTranslation(signingUp ? "hasAccount" : "createAccount");
-  document.getElementById("authPassword").autocomplete =
-    signingUp ? "new-password" : "current-password";
-}
-
-function updateAccountView() {
-  const configured = Boolean(supabaseClient);
-  authForm.hidden = !configured || Boolean(activeUser);
-  authModeToggle.hidden = !configured || Boolean(activeUser);
-  accountSession.hidden = !configured || !activeUser;
-  document.getElementById("accountTitle").textContent = featureTranslation(
-    activeUser ? "myAccount" : authMode === "signup" ? "createAccount" : "accountTitle"
-  );
-  document.getElementById("accountDisplayName").textContent =
-    activeUser?.user_metadata?.display_name || activeUser?.email || "";
-  document.getElementById("accountEmail").textContent = activeUser?.email || "";
-  const displayName = activeUser?.user_metadata?.display_name || "";
-  profileNameInput.value = displayName;
-  renderAccountAvatar(activeUser);
-  document.getElementById("accountToggle").textContent = activeUser
-    ? featureTranslation("myAccount")
-    : featureTranslation("signInButton");
-  if (!configured) {
-    setFeatureStatus(accountStatus, getSupabaseSetupMessage(), "error");
-  } else if (activeUser) {
-    setFeatureStatus(accountStatus, featureTranslation("authSuccess"), "success");
-  }
-}
-
-function renderAccountAvatar(user) {
-  const displayName = user?.user_metadata?.display_name || user?.email || "";
-  const avatarUrl = user?.user_metadata?.avatar_url || "";
-  const initial = [...displayName.trim()][0] || "•";
-  accountAvatarFallback.textContent = initial.toLocaleUpperCase();
-  accountAvatarFallback.hidden = Boolean(avatarUrl);
-  accountAvatar.hidden = !avatarUrl;
-  accountAvatar.alt = featureTranslation("accountAvatarAlt");
-  accountAvatar.onerror = () => {
-    accountAvatar.hidden = true;
-    accountAvatarFallback.hidden = false;
-  };
-  if (avatarUrl) accountAvatar.src = avatarUrl;
-  else accountAvatar.removeAttribute("src");
-}
-
 function setGeneratedTripBusy(isBusy) {
   document.getElementById("generateTripButton").disabled = isBusy;
   document.getElementById("plannerForm").setAttribute("aria-busy", String(isBusy));
 }
-
-async function plannerFunctionErrorMessage(error) {
-  const response = error?.context;
-  if (response && typeof response.status === "number") {
-    if (response.status === 404) return featureTranslation("plannerFunctionMissing");
-    if (response.status === 401) return featureTranslation("plannerSignInRequired");
-    if (typeof response.clone === "function") {
-      try {
-        const body = await response.clone().json();
-        if (typeof body?.error === "string" && body.error.trim()) return body.error;
-      } catch {
-        return error?.message || featureTranslation("planError");
-      }
-    }
-  }
-  return error?.message || featureTranslation("planError");
-}
-
-function normalizeClientItinerary(value, durationDays) {
-  if (!value || typeof value.title !== "string" || !Array.isArray(value.days)) {
-    throw new Error(featureTranslation("invalidItinerary"));
-  }
-  const days = value.days.slice(0, durationDays).map((day, index) => {
-    if (!day || !Array.isArray(day.activities)) {
-      throw new Error(featureTranslation("invalidItinerary"));
-    }
-    return {
-      day: Math.min(durationDays, Math.max(1, Number(day.day) || index + 1)),
-      title: String(day.title || "").slice(0, 120),
-      activities: day.activities.slice(0, 8).map(activity => ({
-        time: String(activity?.time || "").slice(0, 40),
-        title: String(activity?.title || "").slice(0, 120),
-        description: String(activity?.description || "").slice(0, 500)
-      })).filter(activity => activity.title)
-    };
-  }).filter(day => day.activities.length > 0);
-  if (!days.length || !String(value.title).trim()) {
-    throw new Error(featureTranslation("invalidItinerary"));
-  }
-  return { title: String(value.title).slice(0, 160), days };
-}
-
 function renderGeneratedItinerary(trip) {
   currentGeneratedTrip = trip;
-  document.getElementById("generatedTripTitle").textContent =
-    `${trip.plan.title} · ${trip.destination}`;
+  document.getElementById("generatedTripTitle").textContent = [trip.plan.title, trip.destination].filter(Boolean).join(" · ");
   const daysContainer = document.getElementById("generatedTripDays");
   daysContainer.replaceChildren();
-
   trip.plan.days.forEach(day => {
-    const section = document.createElement("section");
-    section.className = "generated-day";
+    const section = document.createElement("section"); section.className = "generated-day";
     const heading = document.createElement("h4");
-    heading.textContent = `${featureTranslation("dayLabel")} ${day.day}: ${day.title}`;
+    heading.textContent = featureTranslation("dayLabel") + " " + new Intl.NumberFormat(document.documentElement.lang).format(day.day) + ": " + day.title;
     section.appendChild(heading);
     day.activities.forEach(activity => {
-      const item = document.createElement("div");
-      item.className = "generated-activity";
-      const title = document.createElement("strong");
-      title.textContent = activity.time ? `${activity.time} · ${activity.title}` : activity.title;
-      const description = document.createElement("span");
-      description.textContent = ` — ${activity.description}`;
-      item.append(title, description);
-      section.appendChild(item);
+      const item = document.createElement("div"); item.className = "generated-activity";
+      const title = document.createElement("strong"); title.textContent = activity.time ? activity.time + " · " + activity.title : activity.title;
+      const description = document.createElement("span"); description.textContent = " — " + activity.description;
+      item.append(title, description); section.appendChild(item);
     });
     daysContainer.appendChild(section);
   });
-
-  generatedTrip.hidden = false;
-  saveTripButton.disabled = Boolean(trip.id);
-  saveTripButton.textContent = featureTranslation(trip.id ? "tripSaved" : "saveTrip");
+  generatedTrip.hidden = false; saveTripButton.disabled = false;
+  saveTripButton.textContent = featureTranslation("saveTripLocal");
 }
-
+function createLocalItinerary(request) {
+  const destination = request.destination.toLocaleLowerCase();
+  const matches = homepageLandmarks.filter(landmark => {
+    const text = [homepageLandmarkName(landmark), homepageLandmarkCountry(landmark), localizedWorldText(landmark.city, landmark, "city")].join(" ").toLocaleLowerCase();
+    return text.includes(destination);
+  });
+  const selected = matches.length ? matches : homepageLandmarks.filter(landmark => {
+    const budget = homepageProfile(landmark).dailyBudgetUsd || 100;
+    return request.budget === "budget" ? budget <= 50 : request.budget === "comfortable" ? budget >= 100 : budget > 35;
+  });
+  const picks = (selected.length ? selected : homepageLandmarks).slice(0, Math.max(1, Math.min(request.durationDays, 30)));
+  const days = Array.from({ length: request.durationDays }, (_, index) => {
+    const landmark = picks[index % picks.length];
+    return { day: index + 1, title: featureTranslation("dayVisitTitle") + " " + (index + 1), activities: [
+      { time: "09:00", title: homepageLandmarkName(landmark), description: localizedWorldText(landmark.description, landmark, "description") },
+      { time: "13:00", title: featureTranslation("dayLocalBreak"), description: homepageLandmarkCountry(landmark) + " · " + localizedWorldText(landmark.city, landmark, "city") },
+      { time: "16:00", title: featureTranslation("dayFlexibleTime"), description: request.interests || featureTranslation("dayExploreNote") }
+    ] };
+  });
+  return { title: featureTranslation("localTripPlanTitle"), days };
+}
 function formatTripDate(dateValue) {
   if (!dateValue) return featureTranslation("dateNotSet");
-  const locale = { ar: "ar", en: "en", es: "es", ru: "ru", zh: "zh-CN" }[
-    document.documentElement.lang
-  ] || "en";
-  return new Date(`${dateValue}T00:00:00`).toLocaleDateString(locale);
+  return new Intl.DateTimeFormat(localeTags[document.documentElement.lang] || "en", { dateStyle: "medium" }).format(new Date(dateValue + "T00:00:00"));
 }
-
-function renderTripHistory(trips) {
-  tripHistory.replaceChildren();
-  document.getElementById("savedTripCount").textContent = trips.length.toLocaleString(document.documentElement.lang);
-  const plannedDays = trips.reduce((total, trip) => total + (Number(trip.duration_days) || 0), 0);
-  document.getElementById("plannedDayCount").textContent = plannedDays.toLocaleString(document.documentElement.lang);
-  if (!trips.length) {
-    const empty = document.createElement("p");
-    empty.className = "trip-history-empty";
-    empty.textContent = featureTranslation("noTrips");
-    tripHistory.appendChild(empty);
-    return;
-  }
-
-  trips.forEach(trip => {
-    const item = document.createElement("article");
-    item.className = "trip-history-item";
-    const summary = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = `${trip.itinerary.title} · ${trip.destination}`;
-    const date = document.createElement("small");
-    date.textContent = `${formatTripDate(trip.start_date)} · ${trip.duration_days} ${featureTranslation("tripDays")}`;
-    summary.append(title, date);
-
-    const actions = document.createElement("div");
-    actions.className = "trip-history-actions";
-    const viewButton = document.createElement("button");
-    viewButton.type = "button";
-    viewButton.dataset.tripAction = "view";
-    viewButton.dataset.tripId = trip.id;
-    viewButton.textContent = featureTranslation("viewTrip");
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "delete-trip";
-    deleteButton.dataset.tripAction = "delete";
-    deleteButton.dataset.tripId = trip.id;
-    deleteButton.textContent = featureTranslation("deleteTrip");
-    actions.append(viewButton, deleteButton);
-    item.append(summary, actions);
-    tripHistory.appendChild(item);
-  });
-}
-
-async function loadTripHistory() {
-  if (!supabaseClient || !activeUser) return;
-  setFeatureStatus(accountStatus, featureTranslation("loadingTrips"));
-  const { data, error } = await supabaseClient
-    .from("trips")
-    .select("id,destination,start_date,duration_days,budget,interests,itinerary,created_at")
-    .order("created_at", { ascending: false });
-  if (error) {
-    setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${error.message}`, "error");
-    return;
-  }
-  savedTrips = data || [];
-  renderTripHistory(savedTrips);
-  setFeatureStatus(accountStatus, featureTranslation("authSuccess"), "success");
-}
-
-function handleAuthSession(session) {
-  const nextUser = session?.user || null;
-  if (activeUser?.id !== nextUser?.id) {
-    savedTrips = [];
-    renderTripHistory(savedTrips);
-  }
-  activeUser = nextUser;
-  updateAccountView();
-  if (activeUser) {
-    window.setTimeout(() => {
-      loadTripHistory().catch(error => {
-        setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${error.message}`, "error");
-      });
-    }, 0);
-  } else {
-    renderTripHistory([]);
-  }
-}
-
-function initializeAccount() {
-  setAuthMode("signin");
-  updateAccountView();
-  if (!supabaseClient) return;
-  supabaseClient.auth.onAuthStateChange((_event, session) => handleAuthSession(session));
-  supabaseClient.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      setFeatureStatus(accountStatus, error.message, "error");
-      return;
-    }
-    handleAuthSession(data.session);
-  }).catch(error => {
-    setFeatureStatus(accountStatus, error.message, "error");
-  });
-}
-
-document.getElementById("accountToggle").addEventListener("click", () => {
-  openFeatureOverlay(accountOverlay);
-  if (!supabaseClient) setFeatureStatus(accountStatus, getSupabaseSetupMessage(), "error");
-  else if (activeUser) loadTripHistory().catch(error => {
-    setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${error.message}`, "error");
-  });
-  else setFeatureStatus(accountStatus, "");
-});
-
-document.getElementById("plannerToggle").addEventListener("click", () => {
-  openFeatureOverlay(plannerOverlay);
-  if (!supabaseClient) setFeatureStatus(plannerStatus, getSupabaseSetupMessage(), "error");
-  else if (!activeUser) setFeatureStatus(plannerStatus, featureTranslation("plannerSignInRequired"), "error");
-  else setFeatureStatus(plannerStatus, "");
-});
-
-document.querySelectorAll("[data-close-overlay]").forEach(button => {
-  button.addEventListener("click", () => {
-    closeFeatureOverlay(document.getElementById(button.dataset.closeOverlay));
-  });
-});
-
+document.getElementById("plannerToggle").addEventListener("click", () => { openFeatureOverlay(plannerOverlay); setFeatureStatus(plannerStatus, ""); });
+document.querySelectorAll("[data-close-overlay]").forEach(button => button.addEventListener("click", () => closeFeatureOverlay(document.getElementById(button.dataset.closeOverlay))));
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeFeatureOverlay(accountOverlay);
-    closeFeatureOverlay(plannerOverlay);
-    closeFeatureOverlay(personalityQuizOverlay);
-  }
+  if (event.key !== "Escape") return;
+  closeFeatureOverlay(plannerOverlay); closeFeatureOverlay(personalityQuizOverlay);
+  const modal = document.getElementById("infoModal");
+  if (modal.classList.contains("open")) document.getElementById("infoModalClose").click();
+  const story = document.getElementById("storyViewer");
+  if (!story.hidden) document.getElementById("storyViewerClose").click();
 });
-
-authModeToggle.addEventListener("click", () => {
-  setAuthMode(authMode === "signin" ? "signup" : "signin");
-  setFeatureStatus(accountStatus, "");
-});
-
-authForm.addEventListener("submit", async event => {
+document.getElementById("plannerForm").addEventListener("input", () => { currentGeneratedTrip = null; generatedTrip.hidden = true; saveTripButton.disabled = false; });
+document.getElementById("plannerForm").addEventListener("submit", event => {
   event.preventDefault();
-  if (!supabaseClient) {
-    setFeatureStatus(accountStatus, getSupabaseSetupMessage(), "error");
-    return;
-  }
-
-  const submitButton = document.getElementById("authSubmit");
-  submitButton.disabled = true;
-  setFeatureStatus(accountStatus, "");
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  try {
-    const result = authMode === "signup"
-      ? await supabaseClient.auth.signUp({ email, password })
-      : await supabaseClient.auth.signInWithPassword({ email, password });
-    if (result.error) throw result.error;
-    if (authMode === "signup" && !result.data.session) {
-      setFeatureStatus(accountStatus, featureTranslation("signupCheckEmail"), "success");
-      return;
-    }
-    handleAuthSession(result.data.session);
-    authForm.reset();
-  } catch (error) {
-    setFeatureStatus(accountStatus, error.message || featureTranslation("authError"), "error");
-  } finally {
-    submitButton.disabled = false;
-  }
-});
-
-document.getElementById("githubSigninButton").addEventListener("click", async () => {
-  if (!supabaseClient) {
-    setFeatureStatus(accountStatus, getSupabaseSetupMessage(), "error");
-    return;
-  }
-  try {
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "github",
-      options: {
-        redirectTo: window.location.origin + window.location.pathname,
-      },
-    });
-    if (error) throw error;
-  } catch (error) {
-    setFeatureStatus(accountStatus, error.message || featureTranslation("authError"), "error");
-  }
-});
-
-document.getElementById("signOutButton").addEventListener("click", async () => {
-  if (!supabaseClient) return;
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) throw error;
-    setFeatureStatus(accountStatus, featureTranslation("signOutSuccess"), "success");
-  } catch (error) {
-    setFeatureStatus(accountStatus, error.message || featureTranslation("authError"), "error");
-  }
-});
-
-document.getElementById("avatarChangeButton").addEventListener("click", () => avatarFileInput.click());
-
-avatarFileInput.addEventListener("change", () => {
-  const file = avatarFileInput.files?.[0] || null;
-  selectedAvatarFile = null;
-  if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
-  avatarPreviewUrl = "";
-  if (!file) {
-    renderAccountAvatar(activeUser);
-    return;
-  }
-  const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-  if (!validTypes.includes(file.type)) {
-    avatarFileInput.value = "";
-    renderAccountAvatar(activeUser);
-    setFeatureStatus(accountStatus, featureTranslation("avatarTypeError"), "error");
-    return;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    avatarFileInput.value = "";
-    renderAccountAvatar(activeUser);
-    setFeatureStatus(accountStatus, featureTranslation("avatarSizeError"), "error");
-    return;
-  }
-  selectedAvatarFile = file;
-  avatarPreviewUrl = URL.createObjectURL(file);
-  accountAvatar.src = avatarPreviewUrl;
-  accountAvatar.alt = featureTranslation("accountAvatarAlt");
-  accountAvatar.hidden = false;
-  accountAvatarFallback.hidden = true;
-  setFeatureStatus(accountStatus, "");
-});
-
-profileForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!supabaseClient || !activeUser) return;
-  const saveButton = document.getElementById("saveProfileButton");
-  saveButton.disabled = true;
-  setFeatureStatus(accountStatus, featureTranslation("savingProfile"));
-  try {
-    let avatarUrl = activeUser.user_metadata?.avatar_url || null;
-    if (selectedAvatarFile) {
-      const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
-      const path = `${activeUser.id}/avatar.${extensions[selectedAvatarFile.type]}`;
-      const { error: uploadError } = await supabaseClient.storage
-        .from("avatars")
-        .upload(path, selectedAvatarFile, {
-          cacheControl: "3600",
-          contentType: selectedAvatarFile.type,
-          upsert: true
-        });
-      if (uploadError) throw new Error(`${featureTranslation("avatarUploadFailed")} ${uploadError.message}`);
-      avatarUrl = `${supabaseClient.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
-    }
-
-    const { data, error } = await supabaseClient.auth.updateUser({
-      data: {
-        ...activeUser.user_metadata,
-        display_name: profileNameInput.value.trim(),
-        avatar_url: avatarUrl
-      }
-    });
-    if (error) throw error;
-    activeUser = data.user;
-    selectedAvatarFile = null;
-    avatarFileInput.value = "";
-    if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
-    avatarPreviewUrl = "";
-    updateAccountView();
-    setFeatureStatus(accountStatus, featureTranslation("profileUpdated"), "success");
-  } catch (error) {
-    setFeatureStatus(accountStatus, `${featureTranslation("profileSaveFailed")} ${error.message || ""}`.trim(), "error");
-  } finally {
-    saveButton.disabled = false;
-  }
-});
-
-tripHistory.addEventListener("click", async event => {
-  const button = event.target.closest("[data-trip-action]");
-  if (!button || !supabaseClient || !activeUser) return;
-  const tripId = button.dataset.tripId;
-  if (button.dataset.tripAction === "view") {
-    try {
-      const { data, error } = await supabaseClient
-        .from("trips")
-        .select("id,destination,start_date,duration_days,budget,interests,itinerary")
-        .eq("id", tripId)
-        .single();
-      if (error) throw error;
-      const trip = {
-        id: data.id,
-        destination: data.destination,
-        startDate: data.start_date,
-        durationDays: data.duration_days,
-        budget: data.budget,
-        interests: data.interests || [],
-        plan: normalizeClientItinerary(data.itinerary, data.duration_days)
-      };
-      document.getElementById("tripDestination").value = trip.destination;
-      document.getElementById("tripStartDate").value = trip.startDate || "";
-      document.getElementById("tripDuration").value = trip.durationDays;
-      document.getElementById("tripBudget").value = trip.budget;
-      document.getElementById("tripInterests").value = trip.interests.join(", ");
-      renderGeneratedItinerary(trip);
-      closeFeatureOverlay(accountOverlay);
-      openFeatureOverlay(plannerOverlay);
-    } catch (error) {
-      setFeatureStatus(accountStatus, error.message, "error");
-    }
-    return;
-  }
-
-  if (button.dataset.tripAction === "delete" && window.confirm(featureTranslation("confirmDeleteTrip"))) {
-    button.disabled = true;
-    try {
-      const { error } = await supabaseClient.from("trips").delete().eq("id", tripId);
-      if (error) throw error;
-      setFeatureStatus(accountStatus, featureTranslation("tripDeleted"), "success");
-      await loadTripHistory();
-    } catch (error) {
-      button.disabled = false;
-      setFeatureStatus(accountStatus, error.message || featureTranslation("tripsLoadFailed"), "error");
-    }
-  }
-});
-
-document.getElementById("plannerForm").addEventListener("input", () => {
-  currentGeneratedTrip = null;
-  generatedTrip.hidden = true;
-  saveTripButton.disabled = false;
-});
-
-document.getElementById("plannerForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!supabaseClient) {
-    setFeatureStatus(plannerStatus, getSupabaseSetupMessage(), "error");
-    return;
-  }
-  if (!activeUser) {
-    setFeatureStatus(plannerStatus, featureTranslation("plannerSignInRequired"), "error");
-    return;
-  }
-
-  const durationDays = Number(document.getElementById("tripDuration").value);
   const request = {
     destination: document.getElementById("tripDestination").value.trim(),
     startDate: document.getElementById("tripStartDate").value,
-    durationDays,
+    durationDays: Math.min(30, Math.max(1, Number(document.getElementById("tripDuration").value) || 1)),
     budget: document.getElementById("tripBudget").value,
-    interests: document.getElementById("tripInterests").value.trim(),
-    language: document.documentElement.lang || "ar"
+    interests: document.getElementById("tripInterests").value.trim()
   };
   setGeneratedTripBusy(true);
-  setFeatureStatus(plannerStatus, featureTranslation("generatingPlan"));
-  try {
-    const { data, error } = await supabaseClient.functions.invoke("plan-trip", { body: request });
-    if (error) throw error;
-    const plan = normalizeClientItinerary(data?.itinerary, durationDays);
-    renderGeneratedItinerary({
-      destination: request.destination,
-      startDate: request.startDate,
-      durationDays,
-      budget: request.budget,
-      interests: request.interests.split(/[,،\n]/).map(value => value.trim()).filter(Boolean),
-      plan,
-      id: null
-    });
-    setFeatureStatus(plannerStatus, "");
-  } catch (error) {
-    setFeatureStatus(plannerStatus, await plannerFunctionErrorMessage(error), "error");
-  } finally {
-    setGeneratedTripBusy(false);
-  }
+  try { renderGeneratedItinerary({ ...request, plan: createLocalItinerary(request), id: null }); setFeatureStatus(plannerStatus, ""); }
+  catch (error) { setFeatureStatus(plannerStatus, featureTranslation("planError"), "error"); console.error("Could not build a local itinerary.", error); }
+  finally { setGeneratedTripBusy(false); }
 });
-
-saveTripButton.addEventListener("click", async () => {
-  if (!supabaseClient || !activeUser || !currentGeneratedTrip || currentGeneratedTrip.id) return;
-  saveTripButton.disabled = true;
-  setFeatureStatus(plannerStatus, featureTranslation("savingTrip"));
-  const trip = currentGeneratedTrip;
+saveTripButton.addEventListener("click", () => {
+  if (!currentGeneratedTrip) return;
   try {
-    const { data, error } = await supabaseClient
-      .from("trips")
-      .insert({
-        destination: trip.destination,
-        start_date: trip.startDate || null,
-        duration_days: trip.durationDays,
-        budget: trip.budget,
-        interests: trip.interests,
-        itinerary: trip.plan
-      })
-      .select("id")
-      .single();
-    if (error) throw error;
-    currentGeneratedTrip.id = data.id;
-    saveTripButton.textContent = featureTranslation("tripSaved");
-    setFeatureStatus(plannerStatus, featureTranslation("tripSaved"), "success");
-    loadTripHistory().catch(loadError => {
-      setFeatureStatus(accountStatus, `${featureTranslation("tripsLoadFailed")} ${loadError.message}`, "error");
-    });
-  } catch (error) {
-    saveTripButton.disabled = false;
-    setFeatureStatus(plannerStatus, error.message, "error");
-  }
+    const saved = JSON.parse(localStorage.getItem("worldGuideSavedTrips") || "[]");
+    saved.unshift({ ...currentGeneratedTrip, savedAt: new Date().toISOString() });
+    localStorage.setItem("worldGuideSavedTrips", JSON.stringify(saved.slice(0, 20)));
+    setFeatureStatus(plannerStatus, featureTranslation("tripSavedLocal"), "success");
+  } catch (error) { setFeatureStatus(plannerStatus, featureTranslation("storageUnavailable"), "error"); }
 });
 
 const homepageTravelTranslations = {
@@ -5567,7 +4851,8 @@ const homepageLandmarks = [...worldLandmarks, ...homepageStaticLandmarks].map(la
   const generated = homepageDataFactory
     ? homepageDataFactory(landmark.id, landmark.country, category, landmark.city.en, localizedWorldText(landmark.name, landmark, "name"))
     : {};
-  const profile = Object.assign(generated, existing);
+  const genericGuide = window.WORLD_GUIDE_ADDITIONAL_DATA.createGenericVisitorGuide(landmark.id, landmark.country, category, landmark.city?.en || "");
+  const profile = Object.assign(generated, genericGuide, existing);
   landmarkExperiences[landmark.id] = profile;
   homepageProfiles.set(landmark.id, profile);
   return landmark;
@@ -5650,7 +4935,25 @@ function homeTravelText(key) {
 }
 
 function homepageLandmarkName(landmark) {
-  return localizedWorldText(landmark.name, landmark, "name");
+  const lang = (document.documentElement.lang || "en").toLowerCase();
+  const name = landmark?.name;
+  if (name && typeof name === "object") {
+    if (lang.startsWith("en")) {
+      const englishName = typeof name.en === "string" ? name.en.trim() : "";
+      if (englishName && !/[\u0400-\u04FF]/.test(englishName)) return englishName;
+      const rowEnglishName = homepageRowsById.get(landmark.id)?.[4];
+      if (typeof rowEnglishName === "string" && rowEnglishName.trim() && !/[\u0400-\u04FF]/.test(rowEnglishName)) return rowEnglishName;
+      return landmark.id;
+    }
+    const translated = name[lang];
+    if (typeof translated === "string" && translated.trim()) return translated;
+    const supplemental = window.WORLD_GUIDE_ADDITIONAL_DATA?.landmarkNames?.[landmark.id]?.[lang];
+    if (typeof supplemental === "string" && supplemental.trim()) return supplemental;
+    const worldName = worldTranslations[lang]?.[landmark.id]?.name;
+    if (typeof worldName === "string" && worldName.trim()) return worldName;
+    if (typeof name.en === "string" && name.en.trim()) return name.en;
+  }
+  return localizedWorldText(name, landmark, "name");
 }
 
 function homepageLandmarkCountry(landmark) {
@@ -5955,7 +5258,8 @@ function renderDiscoveryFilters() {
   });
   const monthList = document.getElementById("monthFilterList");
   monthList.replaceChildren();
-  const monthNames = homeTravelText("monthNames").split(",");
+  const monthLocale = localeTags[document.documentElement.lang] || "en";
+  const monthNames = Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat(monthLocale, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2024, index, 1))));
   monthNames.forEach((month, index) => {
     const button = makeToolButton(month, {
       "aria-pressed": String(homepageDiscoveryState.month === index + 1),
@@ -6011,6 +5315,121 @@ function renderSpotlight() {
     [editor, "editorPick"]
   ].filter(([landmark]) => Boolean(landmark)).forEach(([landmark, label]) => {
     grid.appendChild(renderSpotlightCard(landmark, label));
+  });
+}
+
+const highlightDefinitions = [
+  ["highlightTallest", landmark => homepageProfile(landmark).dimensions?.heightMeters || 0],
+  ["highlightLargest", landmark => homepageProfile(landmark).dimensions?.areaSquareMeters || homepageProfile(landmark).dimensions?.volumeCubicMeters || 0],
+  ["highlightOldest", landmark => Number(homepageProfile(landmark).yearEstablished) || 0],
+  ["highlightToday", landmark => (homepageProfile(landmark).bestMonths?.includes(new Date().getMonth() + 1) ? 10 : 0) + (homepageProfile(landmark).worldHeritage ? 2 : 0)],
+  ["highlightElevation", landmark => homepageProfile(landmark).elevationMeters || 0],
+  ["highlightIconic", landmark => (homepageProfile(landmark).worldHeritage ? 5 : 0) + (homepageProfile(landmark).personalityTags?.includes("culture") ? 2 : 0)],
+  ["highlightPhoto", landmark => homepageProfile(landmark).personalityTags?.includes("photography") ? 5 : 1],
+  ["highlightQuick", landmark => -(homepageProfile(landmark).recommendedDays || 99)],
+  ["highlightAdventure", landmark => homepageProfile(landmark).personalityTags?.includes("adventure") ? 5 : 0],
+  ["highlightCalm", landmark => homepageProfile(landmark).crowdLevel === "low" ? 5 : 0],
+  ["highlightOneDay", landmark => -(Math.abs((homepageProfile(landmark).recommendedDays || 1) - 1))],
+  ["highlightBudget", landmark => -(homepageProfile(landmark).dailyBudgetUsd || 9999)]
+];
+const snapshotFacts = ["snapshotFactOne", "snapshotFactTwo", "snapshotFactThree"];
+let snapshotIndex = 0;
+function renderHighlights() {
+  const grid = document.getElementById("highlightsGrid");
+  if (!grid) return;
+  grid.replaceChildren();
+  highlightDefinitions.forEach(([label, score]) => {
+    const landmark = [...homepageLandmarks].sort((a, b) => score(b) - score(a))[0];
+    if (!landmark) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "highlight-card";
+    button.dataset.landmark = landmark.id;
+    const labelNode = document.createElement("span");
+    labelNode.textContent = homeTravelText(label);
+    const title = document.createElement("strong");
+    title.textContent = homepageLandmarkName(landmark);
+    const meta = document.createElement("small");
+    meta.textContent = homepageLandmarkCountry(landmark);
+    button.append(labelNode, title, meta);
+    grid.appendChild(button);
+  });
+  renderFavoriteCount();
+  document.getElementById("snapshotFact").textContent = homeTravelText(snapshotFacts[snapshotIndex % snapshotFacts.length]);
+}
+function renderFavoriteCount() {
+  const count = document.getElementById("favoriteCount");
+  if (count) count.textContent = new Intl.NumberFormat(document.documentElement.lang || "en").format(favoriteLandmarks.size);
+  const sideCount = document.getElementById("sideFavoriteCount");
+  if (sideCount) sideCount.textContent = new Intl.NumberFormat(document.documentElement.lang || "en").format(favoriteLandmarks.size);
+}
+
+const sideFacts = ["snapshotFact", "sideFactOne", "sideFactTwo", "sideFactThree"];
+let sideFactIndex = 0;
+function rotateSideFact() {
+  const target = document.getElementById("sideFactText");
+  if (!target) return;
+  const source = document.getElementById("snapshotFact");
+  target.textContent = source?.textContent || featureTranslation("sideFactFallback");
+}
+function updateSideDeal(landmarkId = "") {
+  const place = document.getElementById("sideDealPlace");
+  const link = document.getElementById("sideDealLink");
+  const label = document.getElementById("sideDealLabel");
+  if (!place || !link) return;
+  let lastVisited = "";
+  try { lastVisited = localStorage.getItem("lastVisitedLandmark") || ""; } catch {}
+  const landmark = worldLandmarks.find(item => item.id === landmarkId) || worldLandmarks.find(item => item.id === lastVisited) || worldLandmarks[0];
+  if (!landmark) return;
+  place.textContent = localizedWorldText(landmark.name, landmark, "name");
+  label.textContent = featureTranslation("sideDealSearchLabel");
+  link.textContent = featureTranslation("sideDealSearchButton");
+  link.href = `https://www.google.com/search?q=${encodeURIComponent(`${place.textContent} tickets offers`)}`;
+}
+
+document.getElementById("sideShowFavorites")?.addEventListener("click", () => {
+  favoriteOnly = !favoriteOnly;
+  document.getElementById("favoritesToggle")?.setAttribute("aria-pressed", String(favoriteOnly));
+  document.getElementById("quickFavoritesToggle")?.setAttribute("aria-pressed", String(favoriteOnly));
+  filterLandmarks();
+});
+document.getElementById("sideRandomPick")?.addEventListener("click", () => document.getElementById("randomPickButton")?.click());
+document.getElementById("sideFactButton")?.addEventListener("click", () => {
+  sideFactIndex++;
+  document.getElementById("nextSnapshot")?.click();
+  rotateSideFact();
+});
+document.getElementById("sideDealDismiss")?.addEventListener("click", () => document.getElementById("sideDeal")?.classList.add("is-dismissed"));
+document.querySelectorAll("[data-side-mood]").forEach(button => button.addEventListener("click", () => {
+  document.querySelectorAll("[data-side-mood]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+  const terms = { adventure: "temple", calm: "island", photo: "pyramid", culture: "museum" };
+  const search = document.getElementById("destinationSearch");
+  if (search) { search.value = terms[button.dataset.sideMood] || ""; filterLandmarks(search.value); }
+}));
+function openGuideFaq(tab = "start") {
+  const overlay = document.getElementById("guideFaqOverlay");
+  overlay.hidden = false;
+  document.querySelectorAll("[data-guide-tab]").forEach(button => button.setAttribute("aria-selected", String(button.dataset.guideTab === tab)));
+  const content = document.getElementById("guideFaqContent");
+  content.replaceChildren();
+  if (tab === "faq") {
+    ["faqFree", "faqSaved", "faqReset", "faqLanguage"].forEach((key, index) => {
+      const item = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = homeTravelText(key);
+      const answer = document.createElement("p");
+      answer.textContent = homeTravelText(`${key}Answer`);
+      item.append(summary, answer);
+      if (index === 0) item.open = true;
+      content.appendChild(item);
+    });
+    return;
+  }
+  const keys = tab === "start" ? ["guideStepOne", "guideStepTwo", "guideStepThree"] : ["aboutText"];
+  keys.forEach(key => {
+    const p = document.createElement("p");
+    p.textContent = homeTravelText(key);
+    content.appendChild(p);
   });
 }
 
@@ -6074,7 +5493,7 @@ function renderLandmarkComparison() {
   if (!first || !second) return;
   document.getElementById("compareHeaderOne").textContent = homepageLandmarkName(first);
   document.getElementById("compareHeaderTwo").textContent = homepageLandmarkName(second);
-  const getMonthLabel = profile => (profile.bestMonths || []).map(month => homeTravelText("monthNames").split(",")[month - 1]).join(", ");
+  const getMonthLabel = profile => (profile.bestMonths || []).map(month => new Intl.DateTimeFormat(localeTags[document.documentElement.lang] || "en", { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2024, month - 1, 1)))).join(", ");
   const rows = [
     [homeTravelText("metricCountry"), homepageLandmarkCountry(first), homepageLandmarkCountry(second)],
     [homeTravelText("metricHeight"), `${homepageProfile(first).dimensions?.heightMeters || "—"} m`, `${homepageProfile(second).dimensions?.heightMeters || "—"} m`],
@@ -6399,7 +5818,8 @@ const standaloneFeatureTargets = {
   compare: ["toolPanelCompare"],
   costs: ["toolPanelCosts"],
   packing: ["toolPanelPacking"],
-  game: ["toolPanelGame"]
+  game: ["toolPanelGame"],
+  postcard: ["toolPanelPostcard"]
 };
 const standaloneFeaturePositions = new Map();
 let activeFeatureLauncher = null;
@@ -6466,7 +5886,9 @@ function refreshHomepageFeatures() {
   renderSeasonalTicker();
   renderDiscoveryFilters();
   renderHomepageToolSelects();
+  refreshHomepageSelect(document.getElementById("postcardDestination"));
   renderSpotlight();
+  renderHighlights();
   document.getElementById("guessGameScore").textContent = guessGameScore.toLocaleString(document.documentElement.lang);
   if (!currentGuessLandmarkId) startLandmarkGuess();
 }
@@ -6507,6 +5929,53 @@ function requestHomepageGeolocation() {
       : homeTravelText("locationUnavailable");
   }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
 }
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-favorite-landmark]");
+  if (!button) return;
+  const id = button.dataset.favoriteLandmark;
+  if (favoriteLandmarks.has(id)) favoriteLandmarks.delete(id); else favoriteLandmarks.add(id);
+  const saved = saveFavoriteLandmarks(); const active = favoriteLandmarks.has(id);
+  button.textContent = active ? "♥" : "♡"; button.setAttribute("aria-pressed", String(active));
+  button.setAttribute("aria-label", featureTranslation(active ? "removeFavorite" : "addFavorite"));
+  renderFavoriteCount();
+  if (!saved) setFeatureStatus(plannerStatus, featureTranslation("storageUnavailable"), "error");
+  if (favoriteOnly) filterLandmarks();
+});
+document.getElementById("favoritesToggle").addEventListener("click", event => {
+  favoriteOnly = !favoriteOnly; event.currentTarget.setAttribute("aria-pressed", String(favoriteOnly));
+  event.currentTarget.classList.toggle("active", favoriteOnly); filterLandmarks();
+});
+document.getElementById("quickFavoritesToggle").addEventListener("click", () => {
+  document.getElementById("favoritesToggle").click();
+  document.getElementById("landmarks").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.getElementById("randomPickButton").addEventListener("click", () => {
+  const picks = homepageLandmarks.filter(landmark => homepageCard(landmark.id));
+  if (picks.length) homepageOpenLandmark(picks[Math.floor(Math.random() * picks.length)].id);
+});
+document.getElementById("highlightsGrid").addEventListener("click", event => {
+  const button = event.target.closest("[data-landmark]");
+  if (button) homepageOpenLandmark(button.dataset.landmark);
+});
+document.getElementById("nextSnapshot").addEventListener("click", () => {
+  snapshotIndex = (snapshotIndex + 1) % snapshotFacts.length;
+  renderHighlights();
+});
+document.getElementById("guideFaqOpen").addEventListener("click", () => openGuideFaq("start"));
+document.getElementById("guideFaqClose").addEventListener("click", () => { document.getElementById("guideFaqOverlay").hidden = true; });
+document.getElementById("guideFaqOverlay").addEventListener("click", event => {
+  if (event.target.id === "guideFaqOverlay") event.currentTarget.hidden = true;
+  const tab = event.target.closest("[data-guide-tab]");
+  if (tab) openGuideFaq(tab.dataset.guideTab);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") document.getElementById("guideFaqOverlay").hidden = true;
+});
+document.getElementById("resetEmptyFilters").addEventListener("click", resetHomepageFilters);
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => { backToTop.hidden = window.scrollY < 500; }, { passive: true });
+backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
 document.getElementById("dailyWonderOpen").addEventListener("click", event => homepageOpenLandmark(event.currentTarget.dataset.landmark));
 document.getElementById("seasonalTickerButton").addEventListener("click", event => homepageOpenLandmark(event.currentTarget.dataset.landmark));
@@ -6554,6 +6023,39 @@ document.getElementById("travelToolsLauncher").addEventListener("click", event =
   if (launcher) openStandaloneFeature(launcher.dataset.featureView, launcher);
 });
 document.getElementById("backFromFeature").addEventListener("click", closeStandaloneFeature);
+function updatePostcardPreview() {
+  const landmark = homepageLandmarks.find(item => item.id === document.getElementById("postcardDestination").value);
+  const name = landmark ? homepageLandmarkName(landmark) : "";
+  document.getElementById("postcardPlace").textContent = name;
+  document.getElementById("postcardMessagePreview").textContent = document.getElementById("postcardMessage").value || homeTravelText("postcardDefaultMessage");
+  document.getElementById("postcardPreview").dataset.style = document.getElementById("postcardStyle").value;
+}
+document.getElementById("postcardDestination").addEventListener("change", updatePostcardPreview);
+document.getElementById("postcardMessage").addEventListener("input", updatePostcardPreview);
+document.getElementById("postcardStyle").addEventListener("change", updatePostcardPreview);
+document.getElementById("downloadPostcard").addEventListener("click", () => {
+  updatePostcardPreview();
+  const escapeXml = text => text.replace(/[<>&"']/g, char => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;", "'": "&apos;" })[char]);
+  const title = escapeXml(document.getElementById("postcardPlace").textContent);
+  const message = escapeXml(document.getElementById("postcardMessagePreview").textContent);
+  const style = document.getElementById("postcardStyle").value;
+  const colors = { sunset: ["#7c3654", "#eda875"], sea: ["#164b65", "#77c7c4"], forest: ["#234c3b", "#b7d19b"] }[style];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><defs><linearGradient id="g"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs><rect width="1200" height="700" rx="36" fill="url(#g)"/><text x="70" y="130" fill="white" font-size="34" font-family="sans-serif">${escapeXml(homeTravelText("postcardTitle"))}</text><text x="70" y="330" fill="white" font-size="64" font-family="sans-serif">${title}</text><text x="70" y="430" fill="white" font-size="32" font-family="sans-serif">${message}</text></svg>`;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  link.download = "travel-postcard.svg";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+document.getElementById("sharePostcard").addEventListener("click", async () => {
+  updatePostcardPreview();
+  const text = `${document.getElementById("postcardPlace").textContent} — ${document.getElementById("postcardMessagePreview").textContent}`;
+  const status = document.getElementById("postcardStatus");
+  try {
+    if (navigator.share) await navigator.share({ title: homeTravelText("postcardTitle"), text });
+    else { await navigator.clipboard.writeText(text); status.textContent = homeTravelText("postcardCopied"); }
+  } catch (error) { console.warn("Could not share the travel postcard.", error); status.textContent = homeTravelText("postcardShareFailed"); }
+});
 document.getElementById("copyGlobalGreeting").addEventListener("click", async event => {
   const phrase = event.currentTarget.dataset.phrase || "";
   const status = document.getElementById("globalGreetingStatus");
@@ -6650,7 +6152,74 @@ window.setInterval(() => {
   renderSeasonalTicker();
 }, 12_000);
 
-initializeAccount();
+translations.en.showFavorites = "Favorites";
+translations.ar.showFavorites = "المفضلة";
+translations.ar.addFavorite = "أضف إلى المفضلة";
+translations.ar.removeFavorite = "أزل من المفضلة";
+translations.ar.backToTop = "العودة إلى الأعلى";
+translations.ar.plannerLocalKicker = "خطط رحلتك واحفظها على هذا الجهاز";
+translations.ar.detailTabOverview = "نظرة عامة";
+translations.ar.detailTabPractical = "دليل المسافر العملي";
+translations.ar.detailTabWeather = "الطقس والتوقيت";
+translations.ar.detailTabCulture = "قصص وثقافة";
+translations.ar.saveTripLocal = "احفظ الرحلة على هذا الجهاز";
+translations.ar.tripSavedLocal = "حُفظت الرحلة على هذا الجهاز.";
+translations.ar.dayVisitTitle = "استكشف الوجهة";
+translations.ar.dayLocalBreak = "وجبة محلية واستراحة";
+translations.ar.dayFlexibleTime = "وقت مرن بعد الظهر";
+translations.ar.dayExploreNote = "اترك وقتاً لاستكشاف الشوارع والمعالم القريبة.";
+translations.ar.localTripPlanTitle = "خطة رحلة محلية";
+translations.en.addFavorite = "Add to favorites";
+translations.en.removeFavorite = "Remove from favorites";
+translations.en.backToTop = "Back to top";
+translations.en.plannerLocalKicker = "Plan your trip on this device";
+translations.en.detailTabOverview = "Overview";
+translations.en.detailTabPractical = "Practical guide";
+translations.en.detailTabWeather = "Weather & time";
+translations.en.detailTabCulture = "Stories & culture";
+translations.en.saveTripLocal = "Save trip on this device";
+translations.en.tripSavedLocal = "Trip saved on this device.";
+translations.en.dayVisitTitle = "Explore the destination";
+translations.en.dayLocalBreak = "Local food and a rest break";
+translations.en.dayFlexibleTime = "Flexible afternoon";
+translations.en.dayExploreNote = "Leave time to explore nearby streets and viewpoints.";
+translations.en.localTripPlanTitle = "A locally generated trip plan";
+for (const dictionary of Object.values(translations)) for (const key of ["showFavorites", "addFavorite", "removeFavorite", "backToTop", "plannerLocalKicker", "detailTabOverview", "detailTabPractical", "detailTabWeather", "detailTabCulture", "saveTripLocal", "tripSavedLocal", "dayVisitTitle", "dayLocalBreak", "dayFlexibleTime", "dayExploreNote", "localTripPlanTitle"]) dictionary[key] ||= translations.en[key];
+
+Object.assign(translations.en, {
+  highlightsKicker: "Quick inspiration", highlightsTitle: "Landmark highlights", savedFavorites: "Saved favorites", randomPickButton: "Pick for me",
+  snapshotTitle: "Quick snapshot", nextSnapshot: "Next", guideFaqButton: "Guide & FAQ", guideTabStart: "How to start", guideTabAbout: "About the site", guideTabFaq: "FAQ",
+  guideStepOne: "Search by landmark name or choose a country from the list.", guideStepTwo: "Use smart filters, the side panel, and travel tools to narrow your choices.", guideStepThree: "Save places you like with the heart button.",
+  aboutText: "An interactive world guide with many languages and three lighting modes. It works in your browser and does not require an account.",
+  faqFree: "Is the site free?", faqFreeAnswer: "Yes. The guide is free to use in your browser.", faqSaved: "Where are favorites stored?", faqSavedAnswer: "Favorites are stored in localStorage on this device and browser.",
+  faqReset: "How do I reset filters?", faqResetAnswer: "Use the Reset all filters button in the discovery filters.", faqLanguage: "How do I change language or lighting?", faqLanguageAnswer: "Use the language picker at the top and the lighting button in the navigation.",
+  highlightTallest: "Tallest landmark", highlightLargest: "Largest by area or volume", highlightOldest: "Oldest in history", highlightToday: "Today's top pick", highlightElevation: "Highest elevation", highlightIconic: "Most iconic", highlightPhoto: "Best photo spot now", highlightQuick: "One-hour quick stop", highlightAdventure: "Adventure & action", highlightCalm: "Calmest escape", highlightOneDay: "One-day hero pick", highlightBudget: "Best daily budget",
+  snapshotFactOne: "Explore a new landmark and discover a story from another culture.", snapshotFactTwo: "A saved favorite stays on this device for your next visit.", snapshotFactThree: "Try a different month or continent in the discovery filters.",
+  postcardTool: "Travel postcard", postcardTitle: "Virtual travel postcard", postcardNote: "Create a small keepsake for a destination.", postcardMessageLabel: "Your message", postcardMessagePlaceholder: "Write a short greeting", postcardStyleLabel: "Card style", postcardSunset: "Sunset", postcardSea: "Sea", postcardForest: "Forest", postcardDefaultMessage: "Greetings from my travels!", downloadPostcard: "Download card", sharePostcard: "Share card", postcardCopied: "Postcard text copied.", postcardShareFailed: "Could not share this postcard."
+});
+Object.assign(translations.ar, {
+  highlightsKicker: "إلهام سريع", highlightsTitle: "أبرز المعالم", savedFavorites: "المفضلة المحفوظة", randomPickButton: "اختر لي", snapshotTitle: "لقطة سريعة", nextSnapshot: "التالي", guideFaqButton: "الدليل والأسئلة الشائعة", guideTabStart: "كيف تبدأ؟", guideTabAbout: "عن الموقع", guideTabFaq: "الأسئلة الشائعة",
+  guideStepOne: "ابحث باسم المعلم أو اختر دولة من القائمة.", guideStepTwo: "استخدم الفلاتر الذكية واللائحة الجانبية وأدوات السفر لتضييق الخيارات.", guideStepThree: "احفظ الأماكن التي تعجبك بزر القلب.", aboutText: "دليل عالمي تفاعلي يدعم لغات عديدة وثلاثة أوضاع للإضاءة. يعمل في المتصفح دون الحاجة إلى حساب.",
+  faqFree: "هل الموقع مجاني؟", faqFreeAnswer: "نعم، يمكنك استخدام الدليل مجاناً في المتصفح.", faqSaved: "أين تُحفظ المفضلة؟", faqSavedAnswer: "تُحفظ المفضلة في التخزين المحلي لهذا الجهاز والمتصفح.", faqReset: "كيف أعيد ضبط الفلاتر؟", faqResetAnswer: "استخدم زر إعادة ضبط كل الفلاتر ضمن أدوات الاستكشاف.", faqLanguage: "كيف أغيّر اللغة أو الإضاءة؟", faqLanguageAnswer: "استخدم قائمة اللغة أعلى الصفحة وزر الإضاءة في شريط التنقل.",
+  highlightTallest: "أطول معلم", highlightLargest: "الأكبر مساحة أو حجماً", highlightOldest: "أقدم معلم تاريخياً", highlightToday: "أفضل اختيار اليوم", highlightElevation: "أعلى معلم ارتفاعاً", highlightIconic: "الأكثر شهرة", highlightPhoto: "أفضل موقع للتصوير الآن", highlightQuick: "زيارة سريعة في ساعة", highlightAdventure: "مغامرة وحركة", highlightCalm: "أهدأ مكان للهروب", highlightOneDay: "اختيار اليوم الواحد", highlightBudget: "الأقل تكلفة يومية",
+  snapshotFactOne: "اكتشف معلماً جديداً وحكاية من ثقافة أخرى.", snapshotFactTwo: "تبقى المفضلة المحفوظة على هذا الجهاز لزيارتك القادمة.", snapshotFactThree: "جرّب شهراً أو قارة مختلفة في فلاتر الاستكشاف.",
+  postcardTool: "بطاقة الرحلة البريدية", postcardTitle: "أنشئ بطاقة بريدية لرحلتك", postcardNote: "صمّم ذكرى بسيطة من وجهتك.", postcardMessageLabel: "رسالتك", postcardMessagePlaceholder: "اكتب تحية قصيرة", postcardStyleLabel: "نمط البطاقة", postcardSunset: "غروب", postcardSea: "بحر", postcardForest: "غابة", postcardDefaultMessage: "تحياتي من رحلتي!", downloadPostcard: "تنزيل البطاقة", sharePostcard: "مشاركة البطاقة", postcardCopied: "تم نسخ نص البطاقة.", postcardShareFailed: "تعذرت مشاركة البطاقة."
+});
+for (const dictionary of Object.values(translations)) for (const [key, value] of Object.entries(translations.en)) dictionary[key] ||= value;
+
+translations.en.sideToolsTitle = "Quick tools";
+translations.en.sideFactTitle = "Did you know?";
+translations.en.sideFactFallback = "Explore a landmark to discover a fact.";
+translations.en.sideDealSearchLabel = "No listed discount · offers for";
+translations.en.sideDealSearchButton = "Search tickets and offers";
+translations.en.moodAdventure = "Adventure"; translations.en.moodCalm = "Calm"; translations.en.moodPhoto = "Photography"; translations.en.moodCulture = "Culture";
+translations.ar.sideToolsTitle = "أدوات سريعة";
+translations.ar.sideFactTitle = "هل تعلم؟";
+translations.ar.sideFactFallback = "اكتشف معلماً لتتعرف على معلومة عنه.";
+translations.ar.sideDealSearchLabel = "لا يوجد خصم معلن · ابحث عن عروض لـ";
+translations.ar.sideDealSearchButton = "ابحث عن التذاكر والعروض";
+translations.ar.moodAdventure = "مغامرة"; translations.ar.moodCalm = "هدوء"; translations.ar.moodPhoto = "تصوير"; translations.ar.moodCulture = "ثقافة";
+
 let initialLanguage = "en";
 try {
   const savedLanguage = localStorage.getItem("siteLanguage");
